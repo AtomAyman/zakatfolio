@@ -40,7 +40,7 @@ export function FAQ() {
     return (
         <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 py-20 sm:py-24">
             <div className="mx-auto grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
-                <SectionHead id="faq-title" eyebrow="Questions" title="Asked, and answered plainly." />
+                <SectionHead id="faq-title" title="Asked, and answered plainly" />
                 <div className="divide-y divide-border border-y border-border">
                     {FAQ_ITEMS.map((f) => (
                         <details key={f.q} className="mk-faq group">

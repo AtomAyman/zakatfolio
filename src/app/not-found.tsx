@@ -16,7 +16,7 @@ export default function NotFound() {
                     <div className="max-w-[60ch]">
                         <Eyebrow>404</Eyebrow>
                         <h1 className="mt-3 font-display text-[2.75rem] leading-[1.05] text-foreground sm:text-[3.5rem]">
-                            This page isn&rsquo;t in <em className="text-primary">the folio.</em>
+                            This page isn&rsquo;t in the folio.
                         </h1>
                         <p className="mt-5 text-[17px] leading-[1.65] text-muted-foreground">
                             The link may be old, or the address mistyped. Your figures are safe in your own spreadsheet either way.

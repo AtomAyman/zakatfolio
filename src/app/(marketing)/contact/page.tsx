@@ -53,7 +53,7 @@ export default function ContactPage() {
             <div className="max-w-[65ch]">
                 <Eyebrow>Contact</Eyebrow>
                 <h1 className="mt-3 font-display text-[2.75rem] leading-[1.05] text-foreground sm:text-[3.5rem]">
-                    Talk to a <em className="text-primary">person.</em>
+                    Talk to a person.
                 </h1>
                 <p className="mt-5 text-[17px] leading-[1.65] text-muted-foreground">
                     Email <a href={mailto('Hello')} className="font-semibold text-primary underline-offset-4 hover:underline">{SITE.email}</a>.

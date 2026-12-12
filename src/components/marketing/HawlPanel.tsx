@@ -41,8 +41,8 @@ export function HawlPanel() {
                 <div>
                     <p className="font-display text-[1.75rem] leading-tight text-foreground">{info?.hijri ?? ' '}</p>
                     <p className="mt-1 text-[14px] text-muted-foreground">{info ? `≈ ${info.greg}` : ' '}</p>
-                    <p className="mt-3 inline-flex rounded-full bg-brass-soft px-2.5 py-1 text-[12.5px] font-semibold text-brass-ink">
-                        {info ? `In ${info.days} days` : ' '}
+                    <p className={`mt-3 text-[15px] font-semibold ${info && info.days <= 30 ? 'text-warning' : 'text-primary'}`}>
+                        {info ? `in ${info.days} days` : ' '}
                     </p>
                 </div>
             </div>

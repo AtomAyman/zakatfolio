@@ -50,7 +50,7 @@ export default function HowItWorksPage() {
             <div className="max-w-[65ch]">
                 <Eyebrow>How it works</Eyebrow>
                 <h1 className="mt-3 font-display text-[2.75rem] leading-[1.05] text-foreground sm:text-[3.5rem]">
-                    Know what you owe, <em className="text-primary">and why.</em>
+                    Know what you owe, and why.
                 </h1>
                 <p className="mt-5 text-[17px] leading-[1.65] text-muted-foreground">
                     {BRAND.name} weighs your wealth carefully, shows the working for your madhab, and keeps every year&rsquo;s record in a spreadsheet
