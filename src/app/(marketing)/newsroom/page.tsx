@@ -134,7 +134,7 @@ export default function NewsroomPage() {
                 </h1>
                 <p className="mt-5 text-[17px] leading-[1.65] text-muted-foreground">
                     For press enquiries, email{' '}
-                    <a href={mailto('Press enquiry')} className="font-semibold text-primary underline-offset-4 hover:underline">
+                    <a href={mailto('Press enquiry')} className="text-foreground underline decoration-brass underline-offset-4">
                         {SITE.email}
                     </a>
                     .

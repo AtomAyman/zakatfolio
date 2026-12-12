@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 const L = ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <Link href={href} className="font-semibold text-primary underline-offset-4 hover:underline">
+    <Link href={href} className="text-foreground underline decoration-brass underline-offset-4">
         {children}
     </Link>
 );

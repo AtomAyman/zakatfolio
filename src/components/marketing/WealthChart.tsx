@@ -63,7 +63,7 @@ export function WealthChart({ folio: given }: { folio?: Folio }) {
                         onClick={() => setHighlightZakat((h) => !h)}
                         className={cn(
                             'h-10 rounded-lg border px-3 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-ring',
-                            highlightZakat ? 'border-primary bg-primary-soft text-primary' : 'border-border bg-card text-foreground hover:bg-muted'
+                            highlightZakat ? 'border-brass bg-brass-soft text-brass-ink' : 'border-border bg-card text-foreground hover:bg-muted'
                         )}
                     >
                         Highlight Zakat

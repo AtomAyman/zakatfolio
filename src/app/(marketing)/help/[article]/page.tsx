@@ -88,7 +88,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
                 {article.links && (
                     <div className="mt-6 flex flex-wrap gap-4">
                         {article.links.map((l) => (
-                            <Link key={l.href} href={l.href} className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4">
+                            <Link key={l.href} href={l.href} className="inline-flex items-center gap-1.5 text-foreground underline decoration-brass underline-offset-4">
                                 {l.label} <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
                             </Link>
                         ))}
@@ -124,7 +124,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<Para
                 />
             </div>
 
-            <Link href="/help" className="mt-12 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4">
+            <Link href="/help" className="mt-12 inline-flex items-center gap-1.5 text-foreground underline decoration-brass underline-offset-4">
                 <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden /> All help topics
             </Link>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />

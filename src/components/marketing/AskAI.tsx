@@ -1,4 +1,4 @@
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { SITE } from './site';
 import { cn } from '@/lib/utils';
 
@@ -40,18 +40,15 @@ export function AskAI({
     const q = encodeURIComponent(prompt);
     return (
         <div className={cn(!compact && 'rounded-xl border border-border bg-card p-5', className)}>
-            <p className={cn('flex items-center gap-2 font-semibold text-foreground', compact ? 'text-[14px]' : 'text-[16px]')}>
-                <Sparkles className="size-4 text-brass" strokeWidth={1.75} aria-hidden />
-                {heading}
-            </p>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <p className={cn(compact ? 'text-[14px] text-muted-foreground' : 'text-[16px] font-semibold text-foreground')}>{heading}</p>
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
                 {AI_ASSISTANTS.map((a) => (
                     <li key={a.name}>
                         <a
                             href={a.url(q)}
                             target="_blank"
                             rel="noopener noreferrer nofollow"
-                            className="inline-flex h-9 items-center gap-1 rounded-full border border-border bg-background px-3.5 text-[13.5px] font-semibold text-foreground transition-colors duration-[120ms] hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+                            className="inline-flex items-center gap-0.5 text-[14px] text-foreground underline decoration-border-strong underline-offset-4 transition-colors duration-[120ms] hover:decoration-brass focus-visible:outline-2 focus-visible:outline-ring"
                         >
                             {a.name}
                             <ArrowUpRight className="size-3.5 text-muted-foreground" strokeWidth={1.75} aria-hidden />

@@ -101,7 +101,7 @@ export function ToBeConfirmed({ what }: { what: string }) {
 }
 
 export const A = ({ href, children }: { href: string; children: ReactNode }) => (
-    <a href={href} className="font-semibold text-primary underline-offset-4 hover:underline">
+    <a href={href} className="text-foreground underline decoration-brass underline-offset-4">
         {children}
     </a>
 );
