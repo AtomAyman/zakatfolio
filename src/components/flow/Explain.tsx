@@ -12,7 +12,7 @@ export default function Explain({ label = 'Why?', children }: { label?: string; 
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
-                className="inline-flex items-center gap-1.5 text-primary font-semibold hover:text-primary-hover"
+                className="inline-flex items-center gap-1.5 text-foreground underline decoration-brass underline-offset-4"
             >
                 <HelpCircle size={16} strokeWidth={1.75} />
                 {label}

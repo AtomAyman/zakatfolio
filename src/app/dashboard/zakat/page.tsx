@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, AlertTriangle, Lock, Plus } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import { ArrowRight, CheckCircle2, AlertTriangle, Lock } from 'lucide-react';
 import { useZakatStore } from '@/lib/store';
 import YearSelector from '@/components/YearSelector';
 import Stepper from '@/components/flow/Stepper';
@@ -126,11 +127,11 @@ export default function ZakatYearPage() {
     };
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div className="mx-auto max-w-[1000px] space-y-5 pb-10">
+            <div className="flex flex-col gap-5 pb-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">This Year’s Zakat</h1>
-                    <p className="text-sm text-muted-foreground">Five steps. Go in order, or jump to any step.</p>
+                    <h1 className="font-display text-[2.5rem] leading-none text-foreground sm:text-title">This year’s Zakat</h1>
+                    <p className="mt-2.5 text-[15px] text-muted-foreground">Folio {selectedYear} · five steps; go in order or jump to any</p>
                 </div>
                 <YearSelector />
             </div>
@@ -211,7 +212,7 @@ export default function ZakatYearPage() {
                     <div className="pt-2 border-t border-border flex justify-end">
                         <button
                             onClick={() => go(nextOf(active)!)}
-                            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10"
+                            className="inline-flex items-center gap-1.5 py-2 text-sm text-foreground underline decoration-brass underline-offset-4"
                         >
                             Next: {ZAKAT_STEPS.find((s) => s.id === nextOf(active))?.title}
                             <ArrowRight size={15} />
@@ -228,26 +229,26 @@ export default function ZakatYearPage() {
 function StepHead({ title, sub }: { title: string; sub?: string }) {
     return (
         <div className="space-y-1">
-            <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-            {sub && <p className="text-sm text-muted-foreground">{sub}</p>}
+            <h2 className="font-display text-[1.75rem] leading-none text-foreground">{title}</h2>
+            {sub && <p className="pt-1 text-[15px] leading-6 text-muted-foreground">{sub}</p>}
         </div>
     );
 }
 
 function SummaryBar({ due, paid, left, currency, atLeast }: { due: number; paid: number; left: number; currency: string; atLeast: boolean }) {
     return (
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <dl className="grid grid-cols-3 gap-x-6 rounded-xl border border-border bg-card px-5 py-4 tabular-nums sm:px-7">
             {[
-                { label: atLeast ? 'Due (at least)' : 'Zakat due', value: due, tone: 'text-foreground' },
-                { label: 'Paid', value: paid, tone: 'text-success' },
-                { label: 'Left to pay', value: left, tone: left > 0.005 ? 'text-primary' : 'text-muted-foreground' },
+                { label: atLeast ? 'Due, at least' : 'Zakat due', value: due },
+                { label: 'Paid', value: paid },
+                { label: 'Left to pay', value: left },
             ].map((c) => (
-                <div key={c.label} className="rounded-xl border border-border bg-card px-3 py-3 sm:px-4">
-                    <p className="text-[11px] sm:text-xs font-medium text-muted-foreground">{c.label}</p>
-                    <p className={`mt-1 text-base sm:text-xl font-bold tabular-nums ${c.tone}`}>{money(c.value, currency)}</p>
+                <div key={c.label}>
+                    <dt className="text-[13px] text-muted-foreground sm:text-sm">{c.label}</dt>
+                    <dd className="mt-1 text-base font-medium text-foreground sm:text-total">{money(c.value, currency)}</dd>
                 </div>
             ))}
-        </div>
+        </dl>
     );
 }
 
@@ -284,13 +285,13 @@ function OwnStep({ assets, currency, suggested }: { assets: Asset[]; currency: s
             <div className="flex flex-wrap gap-2">
                 <Link
                     href="/dashboard/assets"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                    className={buttonVariants()}
                 >
-                    <Plus size={16} /> {assets.length ? 'Add or edit' : 'Add what I own'}
+                    {assets.length ? 'Add or edit' : 'Add what I own'}
                 </Link>
                 <Link
                     href="/dashboard/import"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary"
+                    className={buttonVariants({ variant: 'outline' })}
                 >
                     Import from a statement
                 </Link>
@@ -346,14 +347,14 @@ function OweStep({
             <div className="flex flex-wrap gap-2">
                 <Link
                     href="/dashboard/liabilities"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                    className={buttonVariants()}
                 >
-                    <Plus size={16} /> {count ? 'Add or edit debts' : 'Add a debt'}
+                    {count ? 'Add or edit debts' : 'Add a debt'}
                 </Link>
                 {count === 0 && (
                     <button
                         onClick={() => setNoDebts(!noDebts)}
-                        className="rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary"
+                        className={buttonVariants({ variant: 'outline' })}
                     >
                         {noDebts ? 'Undo' : 'I have no debts to deduct'}
                     </button>
@@ -414,7 +415,7 @@ function ReviewStep({
 
     const rows: { label: string; value: number; strong?: boolean; minus?: boolean }[] = [
         { label: 'Everything you own', value: d.totalGrossAssets },
-        { label: 'Not Zakatable (e.g. the part of shares that isn’t, tax on retirement)', value: d.totalDeductions, minus: true },
+        { label: 'Not zakatable (such as the part of shares that isn’t, tax on retirement)', value: d.totalDeductions, minus: true },
         { label: 'Debts deducted', value: d.liabilityDeduction, minus: true },
         { label: 'Zakatable wealth', value: d.netZakatableWealth, strong: true },
         ...(pricesMissing
@@ -427,7 +428,7 @@ function ReviewStep({
             <StepHead title="Review" sub="Check the figures before you pay." />
 
             {pricesMissing && (
-                <div className="rounded-xl border border-warning/40 bg-warning/5 p-4">
+                <div className="rounded-lg border border-warning/40 bg-warning/5 p-4">
                     <p className="flex items-start gap-2 text-sm font-medium text-foreground">
                         <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
                         Today’s gold and silver prices couldn’t be loaded, so Nisab and your Zakat can’t be worked out yet. We
@@ -437,7 +438,7 @@ function ReviewStep({
             )}
 
             {pending.length > 0 && (
-                <div className="space-y-3 rounded-xl border border-warning/40 bg-warning/5 p-4">
+                <div className="space-y-3 rounded-lg border border-warning/40 bg-warning/5 p-4">
                     <p className="flex items-start gap-2 text-sm font-medium text-foreground">
                         <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
                         {pending.length === 1
@@ -464,7 +465,7 @@ function ReviewStep({
             )}
 
             {missingRates.length > 0 && (
-                <div className="space-y-3 rounded-xl border border-warning/40 bg-warning/5 p-4">
+                <div className="space-y-3 rounded-lg border border-warning/40 bg-warning/5 p-4">
                     <p className="flex items-start gap-2 text-sm font-medium text-foreground">
                         <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
                         {baseMissing
@@ -491,11 +492,11 @@ function ReviewStep({
                         </dd>
                     </div>
                 ))}
-                <div className="flex justify-between gap-3 px-3 py-3 bg-primary/5">
-                    <dt className="font-semibold text-foreground">
+                <div className="flex justify-between gap-3 border-t border-foreground/60 px-3 py-3">
+                    <dt className="flex items-center gap-2 font-semibold text-foreground"><span className="portion-mark" aria-hidden />
                         Zakat at {(d.zakatRate * 100).toFixed(d.zakatRate === 0.025 ? 1 : 3)}%
                     </dt>
-                    <dd className="tabular-nums text-lg font-bold text-primary">{money(d.zakatDue, currency)}</dd>
+                    <dd className="tabular-nums text-total font-semibold text-brass-ink">{money(d.zakatDue, currency)}</dd>
                 </div>
             </dl>
             )}
@@ -542,7 +543,7 @@ function ReviewStep({
             {estimated.length > 0 && pending.length === 0 && (
                 <p className="text-sm text-muted-foreground">
                     {estimated.length === 1 ? '1 holding uses' : `${estimated.length} holdings use`} the 30% estimate. Open{' '}
-                    <Link href="/dashboard/assets" className="text-primary hover:underline underline-offset-4">
+                    <Link href="/dashboard/assets" className="text-foreground underline decoration-brass underline-offset-4">
                         What I own
                     </Link>{' '}
                     to look them up for an exact figure.
@@ -553,9 +554,9 @@ function ReviewStep({
                 <button
                     onClick={() => setReviewed(!reviewed)}
                     disabled={blocked}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                    className={buttonVariants()}
                 >
-                    <CheckCircle2 size={16} /> {reviewed ? 'Reviewed (undo)' : 'These figures look right'}
+                    {reviewed ? 'Reviewed. Undo' : 'These figures look right'}
                 </button>
             )}
         </div>
@@ -590,7 +591,7 @@ function FinalizeStep({
                         {money(left, currency)} is still to pay. Record payments in the Pay step.
                     </p>
                 )}
-                <Link href="/dashboard/history" className="inline-flex text-sm font-medium text-primary hover:underline underline-offset-4">
+                <Link href="/dashboard/history" className="inline-flex text-sm text-foreground underline decoration-brass underline-offset-4">
                     See it in History
                 </Link>
                 <ModuleSlot slot="finalize" />
@@ -611,7 +612,7 @@ function FinalizeStep({
                             <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" /> {b}
                         </p>
                     ))}
-                    <button onClick={onFix} className="text-sm font-medium text-primary hover:underline underline-offset-4">
+                    <button onClick={onFix} className="text-sm text-foreground underline decoration-brass underline-offset-4">
                         Fix this
                     </button>
                 </div>
@@ -623,18 +624,18 @@ function FinalizeStep({
                             onFinalize();
                             setConfirming(false);
                         }}
-                        className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                        className={buttonVariants({ size: 'sm' })}
                     >
                         Yes, finalize
                     </button>
-                    <button onClick={() => setConfirming(false)} className="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary">
+                    <button onClick={() => setConfirming(false)} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
                         Cancel
                     </button>
                 </div>
             ) : (
                 <button
                     onClick={() => setConfirming(true)}
-                    className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                    className={buttonVariants()}
                 >
                     Finalize {year}
                 </button>

@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useZakatStore } from '@/lib/store';
-import { Calendar, CheckCircle2, Clock, ArrowRight, History, X, Edit3 } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
-import YearSelector from '@/components/YearSelector';
 
 // ─── Approximate historical gold & silver per gram (USD) ──
 // Used as defaults for past year nisab estimates
@@ -156,216 +157,114 @@ export default function HistoryPage() {
     const selectedYearLiabilities = getLiabilitiesForYear(selectedYear);
     const selectedYearHasData = selectedYearAssets.length > 0 || selectedYearLiabilities.length > 0;
 
+    // One row per year: finalized years from History, the selected year live, other years with entries.
+    const allYears = [...new Set([...history.map((h) => h.year), ...yearsWithData, selectedYear])].sort((x, y) => y.localeCompare(x));
+    const fmtDay = (d: string) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
     return (
-        <div className="max-w-2xl mx-auto space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1">
-                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground flex items-center gap-2">
-                        <History size={24} className="text-chart-3" />
-                        History
-                    </h1>
-                    <p className="text-sm font-medium text-muted-foreground">Year-by-year Zakat records</p>
+        <div className="mx-auto max-w-[1000px] space-y-5 pb-10">
+            <header className="flex flex-col gap-5 pb-2 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <h1 className="font-display text-[2.5rem] leading-none text-foreground sm:text-title">Past years</h1>
+                    <p className="mt-2.5 text-[15px] text-muted-foreground">Every year&rsquo;s Zakat, kept in your sheet</p>
                 </div>
-                <div className="flex items-center gap-3 flex-wrap sm:justify-end">
-                    <button
-                        onClick={openQuickAdd}
-                        className="inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors border border-border"
-                    >
-                        <Edit3 size={16} />
-                        Quick Add
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onClick={openQuickAdd} className={buttonVariants({ variant: 'outline' })}>
+                        Add a past year
+                    </button>
+                    <button type="button" onClick={() => setShowBackfill(true)} className={buttonVariants({ variant: 'outline' })}>
+                        Fill in a past year
                     </button>
                     <button
-                        onClick={() => setShowBackfill(true)}
-                        className="inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors border border-border"
-                    >
-                        <History size={16} />
-                        Backfill
-                    </button>
-                    <button
+                        type="button"
                         onClick={openFinalizeModal}
                         disabled={!selectedYearHasData}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-action text-action-foreground hover:bg-action/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className={cn(buttonVariants(), 'order-first w-full sm:order-none sm:w-auto')}
                     >
-                        <CheckCircle2 size={16} />
                         Finalize {selectedYear}
                     </button>
                 </div>
-            </div>
+            </header>
 
-            {/* Year selector + current year preview */}
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-6">
-                <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-2">
-                        <Clock size={16} className="text-primary" />
-                        <h3 className="text-sm font-bold text-primary">
-                            {selectedYear} (Live)
-                        </h3>
-                    </div>
-                    <YearSelector showCopyPrompt={false} />
+            <section className="rounded-xl border border-border bg-card px-5 pt-2 pb-3 sm:px-7" aria-label="Years">
+                <div className="hidden grid-cols-[120px_1fr_130px_120px_120px_120px] gap-4 border-b border-border pt-4 pb-2 text-[13px] text-muted-foreground md:grid">
+                    <span>Year</span>
+                    <span />
+                    <span className="text-right">Owned</span>
+                    <span className="text-right">Owed</span>
+                    <span className="text-right">Nisab</span>
+                    <span className="flex items-center justify-end gap-2"><span className="portion-mark" aria-hidden />Zakat</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1">Net zakatable</p>
-                        <p className="text-xl font-bold text-foreground">
-                            {formatCurrency(dashboard.netZakatableWealth)}
-                        </p>
-                    </div>
-                    <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1">Zakat due</p>
-                        <p className="text-xl font-bold text-primary">
-                            {formatCurrency(dashboard.zakatDue)}
-                        </p>
-                    </div>
-                    <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1">Nisab ({settings.nisabStandard})</p>
-                        <p className="text-base font-medium text-muted-foreground">
-                            {formatCurrency(dashboard.nisabThreshold)}
-                        </p>
-                    </div>
-                    <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1">Assets / Debt</p>
-                        <p className="text-base font-medium text-muted-foreground">
-                            {selectedYearAssets.length} assets · {selectedYearLiabilities.length} debts
-                        </p>
-                    </div>
-                </div>
-                {!selectedYearHasData && (
-                    <div className="mt-5 p-3 rounded-lg bg-warning/10 border border-warning/20">
-                        <p className="text-sm font-medium text-warning flex items-center gap-2">
-                            <span>No data for {selectedYear} yet.</span>
+                {allYears.map((year) => {
+                    const entry = history.find((h) => h.year === year);
+                    const live = !entry && year === selectedYear;
+                    const counts = `${getAssetsForYear(year).length} assets · ${getLiabilitiesForYear(year).length} debts`;
+                    const figures = entry
+                        ? [entry.totalAssets, entry.totalLiabilities, entry.nisabThresholdUsed, entry.zakatPaid]
+                        : live && selectedYearHasData
+                          ? [dashboard.totalGrossAssets, dashboard.totalLiabilities, dashboard.nisabThreshold, dashboard.zakatDue]
+                          : null;
+                    return (
+                        <div
+                            key={year}
+                            className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 border-t border-border py-4 text-[15px] tabular-nums first-of-type:border-t-0 md:grid-cols-[120px_1fr_130px_120px_120px_120px] md:first-of-type:border-t-0"
+                        >
                             <button
+                                type="button"
                                 onClick={() => {
-                                    setSelectedYear(selectedYear);
+                                    setSelectedYear(year);
                                     router.push('/dashboard/assets');
                                 }}
-                                className="underline hover:no-underline underline-offset-2"
+                                className="text-left font-display text-[1.5rem] leading-none text-foreground hover:underline decoration-brass underline-offset-4"
+                                aria-label={`Open ${year}`}
                             >
-                                Add assets &rarr;
+                                {year}
                             </button>
-                        </p>
-                    </div>
-                )}
-            </div>
-
-            {/* Years with data overview */}
-            {yearsWithData.length > 0 && (
-                <div className="rounded-xl border border-border bg-card text-card-foreground p-5">
-                    <h3 className="text-sm font-semibold text-foreground mb-3">
-                        Years with Data
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                        {yearsWithData.map((year) => {
-                            const assetCount = getAssetsForYear(year).length;
-                            const liabilityCount = getLiabilitiesForYear(year).length;
-                            const isFinalized = history.some((h) => h.year === year);
-                            return (
-                                <button
-                                    key={year}
-                                    onClick={() => setSelectedYear(year)}
-                                    className={`px-3 py-2 rounded-md text-sm font-medium transition-all border ${year === selectedYear
-                                        ? 'bg-primary/10 text-primary border-primary/30'
-                                        : 'bg-secondary text-secondary-foreground border-border hover:bg-secondary/80'
-                                        }`}
-                                >
-                                    <span className="font-semibold">{year}</span>
-                                    <span className={`ml-2 text-xs ${year === selectedYear ? 'opacity-80' : 'text-muted-foreground'}`}>
-                                        {assetCount}A · {liabilityCount}L
-                                        {isFinalized && ' ✓'}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
-
-            {/* History entries */}
-            {history.length > 0 ? (
-                <div className="space-y-4">
-                    {[...history].reverse().map((entry, i) => (
-                        <div
-                            key={i}
-                            className="rounded-xl border border-border bg-card text-card-foreground p-6"
-                        >
-                            <div className="flex items-center gap-4 mb-5 pb-5 border-b border-border">
-                                <div className="w-10 h-10 rounded-xl bg-chart-3/10 flex items-center justify-center flex-shrink-0">
-                                    <Calendar size={20} className="text-chart-3" />
-                                </div>
-                                <div className="flex-1">
-                                    <p className="text-lg font-bold text-foreground">{entry.year}</p>
-                                    <p className="text-xs font-medium text-muted-foreground mt-0.5">
-                                        Finalized: {new Date(entry.dateFinalized).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
-                                    </p>
-                                </div>
-                                <button
-                                    onClick={() => {
-                                        setSelectedYear(entry.year);
-                                        router.push('/dashboard/assets');
-                                    }}
-                                    className="inline-flex items-center gap-1.5 text-sm font-medium text-chart-3 hover:text-chart-3 transition-colors"
-                                >
-                                    View assets <ArrowRight size={14} />
-                                </button>
-                            </div>
-
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-                                <div>
-                                    <p className="text-xs font-medium text-muted-foreground mb-1">Total Assets</p>
-                                    <p className="text-base font-semibold text-foreground">
-                                        {formatCurrency(entry.totalAssets)}
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-medium text-muted-foreground mb-1">Liabilities</p>
-                                    <p className="text-base font-semibold text-foreground">
-                                        {formatCurrency(entry.totalLiabilities)}
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-medium text-muted-foreground mb-1">Nisab Used</p>
-                                    <p className="text-base font-semibold text-foreground">
-                                        {formatCurrency(entry.nisabThresholdUsed)}
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-xs font-medium text-primary mb-1">Zakat Paid</p>
-                                    <p className="text-lg font-bold text-primary">
-                                        {formatCurrency(entry.zakatPaid)}
-                                    </p>
-                                </div>
-                            </div>
+                            <span className="order-last col-span-2 text-[13px] text-muted-foreground md:order-none md:col-span-1">
+                                {entry
+                                    ? `Finalized ${fmtDay(entry.dateFinalized)}`
+                                    : live
+                                      ? selectedYearHasData
+                                          ? `In progress, today’s prices · ${counts}`
+                                          : 'Nothing added yet'
+                                      : `Not finalized · ${counts}`}
+                            </span>
+                            {figures ? (
+                                <>
+                                    <span className="hidden text-right text-foreground md:block">{formatCurrency(figures[0])}</span>
+                                    <span className="hidden text-right text-muted-foreground md:block">{figures[1] ? `−${formatCurrency(figures[1])}` : '–'}</span>
+                                    <span className="hidden text-right text-muted-foreground md:block">{formatCurrency(figures[2])}</span>
+                                    <span className="text-right font-medium text-brass-ink">{formatCurrency(figures[3])}</span>
+                                </>
+                            ) : (
+                                <span className="text-right text-muted-foreground md:col-span-4">–</span>
+                            )}
                         </div>
-                    ))}
-                </div>
-            ) : (
-                <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-chart-3/10 flex items-center justify-center">
-                        <Calendar size={28} className="text-chart-3" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-foreground mb-2">
-                        No finalized years yet
-                    </h3>
-                    <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-                        When you finalize a year&rsquo;s calculation, it will be saved here. Use &ldquo;Quick Add&rdquo; to record past years with just the zakat amount.
-                    </p>
-                </div>
+                    );
+                })}
+            </section>
+
+            {history.length === 0 && (
+                <p className="text-[15px] leading-6 text-muted-foreground">
+                    When you finalize a year, its figures are saved here and don&rsquo;t change if prices move. To record an earlier year
+                    with just the amount you paid, use Add a past year.
+                </p>
             )}
 
             {/* ─── Finalize Confirmation Modal ──────────────── */}
             {showFinalizeModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setShowFinalizeModal(false)} />
-                    <div className="relative w-full max-w-md rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6">
+                <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
+                    <div className="absolute inset-0 bg-foreground/25 dark:bg-black/50" onClick={() => setShowFinalizeModal(false)} />
+                    <div className="absolute inset-x-0 bottom-0 top-16 overflow-y-auto rounded-t-[20px] bg-card text-card-foreground shadow-overlay px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:top-0 sm:w-[520px] sm:rounded-none sm:border-l sm:border-border sm:px-8 sm:pt-8">
                         <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-lg font-semibold text-foreground">Finalize {selectedYear}</h2>
-                            <button onClick={() => setShowFinalizeModal(false)} className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
+                            <h2 className="font-display text-[2rem] leading-none text-foreground">Finalize {selectedYear}</h2>
+                            <button onClick={() => setShowFinalizeModal(false)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
                                 <X size={20} />
                             </button>
                         </div>
 
                         {/* Summary */}
-                        <div className="rounded-lg bg-secondary/50 border border-border p-4 mb-6">
+                        <div className="rounded-lg border border-border p-4 mb-6">
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <p className="text-xs font-medium text-muted-foreground mb-1">Gross assets</p>
@@ -382,7 +281,7 @@ export default function HistoryPage() {
                             {/* Nisab — editable */}
                             <div>
                                 <label className="field-label">
-                                    Nisab Threshold ({settings.nisabStandard})
+                                    Nisab ({settings.nisabStandard})
                                     {selectedYear !== currentYear.toString() && (
                                         <span className="ml-2 text-warning text-xs">
                                             — auto-filled with ~{selectedYear} avg
@@ -405,7 +304,7 @@ export default function HistoryPage() {
 
                             {/* Zakat Paid — editable */}
                             <div>
-                                <label className="field-label">Zakat Paid / Due</label>
+                                <label className="field-label">Zakat paid or due</label>
                                 <input
                                     type="number"
                                     value={fZakatPaid}
@@ -429,7 +328,7 @@ export default function HistoryPage() {
 
                             <button
                                 onClick={handleFinalize}
-                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 transition-colors"
+                                className={cn(buttonVariants(), 'mt-4 w-full')}
                             >
                                 Finalize {selectedYear}
                             </button>
@@ -438,14 +337,14 @@ export default function HistoryPage() {
                 </div>
             )}
 
-            {/* ─── Quick Add History Modal ──────────────────── */}
+            {/* ─── Add a past year Modal ──────────────────── */}
             {showQuickAdd && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setShowQuickAdd(false)} />
-                    <div className="relative w-full max-w-md rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6">
+                <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
+                    <div className="absolute inset-0 bg-foreground/25 dark:bg-black/50" onClick={() => setShowQuickAdd(false)} />
+                    <div className="absolute inset-x-0 bottom-0 top-16 overflow-y-auto rounded-t-[20px] bg-card text-card-foreground shadow-overlay px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:top-0 sm:w-[520px] sm:rounded-none sm:border-l sm:border-border sm:px-8 sm:pt-8">
                         <div className="flex items-center justify-between mb-3">
-                            <h2 className="text-lg font-semibold text-foreground">Quick Add History</h2>
-                            <button onClick={() => setShowQuickAdd(false)} className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
+                            <h2 className="font-display text-[2rem] leading-none text-foreground">Add a past year</h2>
+                            <button onClick={() => setShowQuickAdd(false)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
                                 <X size={20} />
                             </button>
                         </div>
@@ -467,7 +366,7 @@ export default function HistoryPage() {
                                                 onClick={() => handleQaYearChange(y)}
                                                 disabled={isFinalized}
                                                 className={`px-2 py-2 rounded-lg text-sm font-medium transition-all border ${qaYear === y
-                                                    ? 'bg-primary/10 text-primary border-primary/30 '
+                                                    ? 'border-primary bg-primary/8 text-foreground'
                                                     : isFinalized
                                                         ? 'bg-secondary/50 text-muted-foreground opacity-50 cursor-not-allowed border-transparent'
                                                         : 'bg-background text-foreground border-border hover:bg-secondary/50'
@@ -484,7 +383,7 @@ export default function HistoryPage() {
                             {/* Nisab */}
                             <div>
                                 <label className="field-label">
-                                    Nisab Threshold ({settings.nisabStandard})
+                                    Nisab ({settings.nisabStandard})
                                     {qaNisab && (
                                         <span className="ml-2 text-warning text-xs">
                                             — auto-filled with ~{qaYear} avg
@@ -539,9 +438,9 @@ export default function HistoryPage() {
                             <button
                                 onClick={handleQuickAdd}
                                 disabled={!qaYear || !qaZakatPaid}
-                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className={cn(buttonVariants(), 'mt-4 w-full')}
                             >
-                                Add {qaYear} History
+                                Add {qaYear}
                             </button>
                         </div>
                     </div>
@@ -550,14 +449,14 @@ export default function HistoryPage() {
 
             {/* Backfill modal */}
             {showBackfill && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setShowBackfill(false)} />
-                    <div className="relative w-full max-w-sm rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6">
+                <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
+                    <div className="absolute inset-0 bg-foreground/25 dark:bg-black/50" onClick={() => setShowBackfill(false)} />
+                    <div className="absolute inset-x-0 bottom-0 top-16 overflow-y-auto rounded-t-[20px] bg-card text-card-foreground shadow-overlay px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:top-0 sm:w-[520px] sm:rounded-none sm:border-l sm:border-border sm:px-8 sm:pt-8">
                         <div className="flex items-center justify-between mb-3">
-                            <h3 className="text-lg font-semibold text-foreground">
-                                Backfill a Previous Year
+                            <h3 className="font-display text-[2rem] leading-none text-foreground">
+                                Fill in a past year
                             </h3>
-                            <button onClick={() => setShowBackfill(false)} className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
+                            <button onClick={() => setShowBackfill(false)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
                                 <X size={20} />
                             </button>
                         </div>
@@ -573,18 +472,18 @@ export default function HistoryPage() {
                                     <button
                                         key={year}
                                         onClick={() => handleBackfillYear(year)}
-                                        className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-background border border-border text-sm font-medium text-foreground hover:bg-secondary/50 transition-all"
+                                        className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-background border border-border text-sm font-medium text-foreground hover:bg-accent transition-all"
                                     >
                                         <span>{year}</span>
                                         <div className="flex items-center gap-2">
                                             {hasData && (
-                                                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-[10px] font-semibold text-primary">
-                                                    Has data
+                                                <span className="text-[13px] text-muted-foreground">
+                                                    Has entries
                                                 </span>
                                             )}
                                             {isFinalized && (
-                                                <span className="px-2 py-0.5 rounded-md bg-chart-3/10 text-[10px] font-semibold text-chart-3">
-                                                    Finalized
+                                                <span className="text-[13px] text-muted-foreground">
+                                                    · finalized
                                                 </span>
                                             )}
                                             <ArrowRight size={14} className="text-muted-foreground" />

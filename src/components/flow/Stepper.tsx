@@ -33,17 +33,17 @@ export default function Stepper({
                             aria-current={isActive ? 'step' : undefined}
                             className={cn(
                                 'w-full flex flex-col items-center gap-1.5 rounded-lg px-1 py-2 transition-colors',
-                                isActive ? 'bg-primary/10' : 'hover:bg-secondary/60'
+                                isActive ? 'bg-accent' : 'hover:bg-accent/60'
                             )}
                         >
                             <span
                                 className={cn(
-                                    'flex size-8 items-center justify-center rounded-full border text-sm font-semibold',
-                                    s.state === 'done' && 'border-success bg-success text-success-foreground',
-                                    s.state === 'blocked' && 'border-warning bg-warning text-warning-foreground',
-                                    s.state === 'in_progress' && 'border-primary text-primary bg-background',
+                                    'flex size-8 items-center justify-center rounded-full border text-sm font-medium tabular-nums',
+                                    s.state === 'done' && 'border-primary bg-primary text-primary-foreground',
+                                    s.state === 'blocked' && 'border-warning bg-background text-warning',
+                                    s.state === 'in_progress' && 'border-primary bg-background text-foreground',
                                     s.state === 'todo' && 'border-border text-muted-foreground bg-background',
-                                    isActive && s.state !== 'done' && s.state !== 'blocked' && 'ring-2 ring-primary/30'
+                                    isActive && s.state !== 'done' && s.state !== 'blocked' && 'border-action bg-action text-action-foreground'
                                 )}
                             >
                                 {s.state === 'done' ? (
@@ -56,8 +56,8 @@ export default function Stepper({
                             </span>
                             <span
                                 className={cn(
-                                    'text-[11px] sm:text-xs font-medium text-center leading-tight',
-                                    isActive ? 'text-foreground' : 'text-muted-foreground'
+                                    'text-[12px] sm:text-[13px] text-center leading-tight',
+                                    isActive ? 'font-semibold text-foreground' : 'text-muted-foreground'
                                 )}
                             >
                                 <span className="sm:hidden">{s.short}</span>

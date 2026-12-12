@@ -152,13 +152,13 @@ export default function ImportPage() {
     const years = Array.from(new Set([selectedYear, String(new Date().getFullYear()), String(new Date().getFullYear() - 1)])).sort().reverse();
 
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">Import</h1>
-                <p className="text-sm font-medium text-muted-foreground">
+        <div className="mx-auto max-w-[1000px] space-y-5 pb-10">
+            <div className="pb-2">
+                <h1 className="font-display text-[2.5rem] leading-none text-foreground sm:text-title">Import a statement</h1>
+                <p className="mt-2.5 text-[15px] text-muted-foreground">
                     Bring in holdings, account balances or past Zakat years from a CSV export, a spreadsheet or a screenshot.
                 </p>
-                <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-primary">
+                <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
                     <Lock size={12} /> Files and screenshots are read in your browser. Nothing is saved until you add rows to your Sheet.
                 </p>
             </div>
@@ -175,7 +175,7 @@ export default function ImportPage() {
                         onClick={() => inputRef.current?.click()}
                         onDragOver={(e) => e.preventDefault()}
                         onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) onFile(f); }}
-                        className="w-full rounded-xl border-2 border-dashed border-border bg-card p-10 text-center hover:border-primary transition-colors"
+                        className="w-full rounded-xl border border-dashed border-border-strong bg-card p-10 text-center hover:border-primary transition-colors"
                     >
                         <Upload className="mx-auto mb-3 text-muted-foreground" size={28} />
                         <p className="font-semibold text-foreground">Drop a file or screenshot, or click to choose</p>
@@ -189,13 +189,13 @@ export default function ImportPage() {
                             <div key={k} className="rounded-xl border border-border bg-card p-4">
                                 <FileSpreadsheet size={16} className="text-muted-foreground mb-2" />
                                 <p className="text-sm font-semibold text-foreground">{KIND_LABELS[k]}</p>
-                                <button onClick={() => downloadTemplate(k)} className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                                <button onClick={() => downloadTemplate(k)} className="mt-2 inline-flex items-center gap-1 text-xs text-foreground underline decoration-brass underline-offset-4">
                                     <Download size={12} /> Download a template
                                 </button>
                             </div>
                         ))}
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[13px] leading-5 text-muted-foreground">
                         Moving from another app? Export its accounts, balances or holdings as CSV and drop the file here. Column names are matched for you, and you review every row before it is saved.
                     </p>
                 </>
@@ -332,7 +332,7 @@ export default function ImportPage() {
                     <CheckCircle2 className="mx-auto text-primary" size={28} />
                     <p className="text-sm text-foreground">Added {status.added} {status.added === 1 ? 'row' : 'rows'} to your Sheet.</p>
                     {status.failed > 0 && <p className="text-xs text-destructive">{status.failed} not saved yet. They stay queued: use Retry in the banner at the top of the page.</p>}
-                    <button onClick={reset} className="text-sm text-primary hover:underline">Import another file</button>
+                    <button onClick={reset} className="text-sm text-foreground underline decoration-brass underline-offset-4">Import another file</button>
                 </div>
             )}
         </div>

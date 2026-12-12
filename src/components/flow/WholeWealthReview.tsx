@@ -1,17 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronDown, Info } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Info } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
 import { money } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { AssetLine, LiabilityLine, ZakatResult } from '@/lib/zakat-data/whole-wealth-types';
 import type { Asset } from '@/lib/types';
 
 const STATUS_LABEL: Record<string, { text: string; tone: string }> = {
-    calculated: { text: 'Calculated', tone: 'text-success' },
+    calculated: { text: 'Calculated', tone: 'text-muted-foreground' },
     estimated: { text: 'Estimate', tone: 'text-warning' },
     your_figure: { text: 'Your figure', tone: 'text-muted-foreground' },
-    not_zakatable: { text: 'Not Zakatable', tone: 'text-muted-foreground' },
+    not_zakatable: { text: 'Not zakatable', tone: 'text-muted-foreground' },
     not_deducted: { text: 'Not deducted', tone: 'text-muted-foreground' },
     not_calculated: { text: 'Needs input', tone: 'text-warning' },
 };
@@ -56,14 +57,14 @@ export default function WholeWealthReview({
             <div
                 className={cn(
                     'rounded-xl border p-4 space-y-1',
-                    o.status === 'incomplete' ? 'border-warning/40 bg-warning/5' : 'border-primary/30 bg-primary/5'
+                    o.status === 'incomplete' ? 'border-warning/40 bg-warning/5' : 'border-border'
                 )}
             >
-                <p className="flex items-center gap-2 text-lg font-bold text-foreground">
+                <p className="flex items-center gap-2 text-total font-medium text-foreground">
                     {o.status === 'incomplete' ? (
                         <AlertTriangle size={18} className="text-warning" />
                     ) : (
-                        <CheckCircle2 size={18} className="text-success" />
+                        <span className="portion-mark" aria-hidden />
                     )}
                     {headline}
                 </p>
@@ -203,7 +204,7 @@ export function RateInput({ code, base, onSave }: { code: string; base: string; 
                 type="button"
                 disabled={!ok}
                 onClick={() => onSave(n)}
-                className="rounded-md bg-primary px-3 py-1.5 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className={buttonVariants({ size: 'sm' })}
             >
                 Use this rate
             </button>

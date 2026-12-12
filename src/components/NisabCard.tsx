@@ -149,7 +149,7 @@ export default function NisabCard({
 
                 {/* Status */}
                 <div className={`mt-6 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border ${isAboveNisab
-                        ? 'bg-primary-soft text-primary border-primary/30'
+                        ? 'border-primary bg-primary/8 text-foreground'
                         : 'bg-brass-soft text-warning border-warning/30'
                     }`}>
                     <div className={`w-2 h-2 rounded-full ${isAboveNisab ? 'bg-primary animate-pulse' : 'bg-warning'

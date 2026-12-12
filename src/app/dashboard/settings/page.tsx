@@ -9,7 +9,9 @@ import {
 } from '@/lib/types';
 import { HIJRI_MONTHS, gregorianToHijri, formatHijriDate } from '@/lib/hijri-calendar';
 import { ALL_STATES_PROVINCES } from '@/lib/tax-data';
-import { Save, Check, ExternalLink, Calendar, Wallet, MapPin, Wrench, ShieldCheck } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Save, Check, ExternalLink, MapPin, Wrench, ShieldCheck } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import CalculationRules from '@/components/CalculationRules';
 
@@ -75,25 +77,25 @@ export default function SettingsPage() {
     };
 
     return (
-        <div className="max-w-2xl mx-auto space-y-8">
+        <div className="mx-auto max-w-[860px] space-y-5 pb-10">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">Settings</h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                        Configure your Zakat calculation preferences
+                    <h1 className="font-display text-[2.5rem] leading-none text-foreground sm:text-title">Settings</h1>
+                    <p className="mt-2.5 text-[15px] text-muted-foreground">
+                        How your Zakat is worked out, and where it’s kept
                     </p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                 <button
                     onClick={handleSave}
                     disabled={saving}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all active:scale-[0.98] disabled:opacity-60 ${saved
-                        ? 'bg-primary/10 text-primary border border-primary/20'
+                    className={`flex h-11 items-center gap-2 px-5 rounded-lg font-medium text-sm transition-all disabled:opacity-60 ${saved
+                        ? 'border-primary bg-primary/8 text-foreground'
                         : 'bg-action hover:bg-action/90 text-action-foreground '
                         }`}
                 >
                     {saved ? <Check size={14} /> : <Save size={14} />}
-                    {saved ? 'Saved!' : saving ? 'Saving…' : 'Save Settings'}
+                    {saved ? 'Saved' : saving ? 'Saving…' : 'Save settings'}
                 </button>
                 {saveError && (
                     <p role="alert" className="text-xs text-destructive">{saveError}</p>
@@ -102,33 +104,32 @@ export default function SettingsPage() {
             </div>
 
             {/* Madhab */}
-            <section className="rounded-xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground mb-1">
-                    School of Thought (Madhab)
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7">
+                <h2 className="font-display text-[1.5rem] leading-none text-foreground mb-2">
+                    School of thought
                 </h2>
-                <p className="text-xs text-muted-foreground mb-4">
-                    Sets the defaults for debts and jewelry. You can change each one under Calculation rules.
+                <p className="text-[15px] leading-6 text-muted-foreground mb-4">
+                    Sets the defaults for debts and jewellery. You can change each one under Calculation rules.
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                     {(
                         [
-                            { value: 'Hanafi', desc: 'Deduct 12 months of debt. Jewelry is zakatable.' },
-                            { value: 'Shafi', label: "Shafi'i", desc: 'Minimal debt deduction. Worn jewelry exempt.' },
-                            { value: 'Maliki', desc: 'Only immediate debts. Worn jewelry exempt.' },
-                            { value: 'Hanbali', desc: 'Strictest debt rules. Worn jewelry exempt.' },
+                            { value: 'Hanafi', desc: 'Takes off 12 months of debt payments. Worn jewellery is zakatable.' },
+                            { value: 'Shafi', label: "Shafi'i", desc: 'Takes off only debts due now. Worn jewellery isn’t zakatable.' },
+                            { value: 'Maliki', desc: 'Takes off only debts due now. Worn jewellery isn’t zakatable.' },
+                            { value: 'Hanbali', desc: 'Takes off only debts due now. Worn jewellery isn’t zakatable.' },
                         ] as { value: Madhab; label?: string; desc: string }[]
                     ).map((m) => (
                         <button
                             key={m.value}
                             onClick={() => updateSetting('madhab', m.value)}
-                            className={`text-left p-4 rounded-xl transition-all ${settings.madhab === m.value
-                                ? 'bg-primary/10 border border-primary/20  ring-1 ring-primary/30'
-                                : 'bg-background border border-border hover:bg-secondary/50'
+                            className={`text-left p-4 rounded-lg transition-all ${settings.madhab === m.value
+                                ? 'border border-primary bg-primary/8 ring-1 ring-primary'
+                                : 'bg-background border border-border hover:bg-accent'
                                 }`}
                         >
                             <p
-                                className={`text-sm font-semibold mb-1 ${settings.madhab === m.value ? 'text-primary' : 'text-foreground'
-                                    }`}
+                                className={`text-sm font-semibold mb-1 text-foreground`}
                             >
                                 {m.label ?? m.value}
                             </p>
@@ -140,12 +141,12 @@ export default function SettingsPage() {
 
             <CalculationRules settings={settings} onChange={setSettings} />
 
-            {/* Nisab Standard */}
-            <section className="rounded-xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground mb-1">
-                    Nisab Standard
+            {/* Nisab */}
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7">
+                <h2 className="font-display text-[1.5rem] leading-none text-foreground mb-2">
+                    Nisab
                 </h2>
-                <p className="text-xs text-muted-foreground mb-4">
+                <p className="text-[15px] leading-6 text-muted-foreground mb-4">
                     The minimum wealth threshold. Gold nisab is recommended for those with mixed assets (gold + silver + cash).
                 </p>
                 <div className="grid grid-cols-2 gap-3">
@@ -158,14 +159,13 @@ export default function SettingsPage() {
                         <button
                             key={n.value}
                             onClick={() => updateSetting('nisabStandard', n.value)}
-                            className={`text-left p-4 rounded-xl transition-all ${settings.nisabStandard === n.value
-                                ? 'bg-primary-soft border border-primary/30 ring-1 ring-primary/30'
-                                : 'bg-background border border-border hover:bg-secondary/50'
+                            className={`text-left p-4 rounded-lg transition-all ${settings.nisabStandard === n.value
+                                ? 'border border-primary bg-primary/8 ring-1 ring-primary'
+                                : 'bg-background border border-border hover:bg-accent'
                                 }`}
                         >
                             <p
-                                className={`text-sm font-semibold mb-0.5 ${settings.nisabStandard === n.value ? 'text-primary' : 'text-foreground'
-                                    }`}
+                                className={`text-sm font-semibold mb-0.5 text-foreground`}
                             >
                                 {n.value}
                             </p>
@@ -176,11 +176,11 @@ export default function SettingsPage() {
             </section>
 
             {/* Calculation Basis */}
-            <section className="rounded-xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground mb-1">
-                    Calendar Year
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7">
+                <h2 className="font-display text-[1.5rem] leading-none text-foreground mb-2">
+                    Which year you count
                 </h2>
-                <p className="text-xs text-muted-foreground mb-4">
+                <p className="text-[15px] leading-6 text-muted-foreground mb-4">
                     Islāmic (Hijri) year is the standard. Gregorian option adjusts rate for the extra ~11 days.
                 </p>
                 <div className="grid grid-cols-2 gap-3">
@@ -193,14 +193,13 @@ export default function SettingsPage() {
                         <button
                             key={c.value}
                             onClick={() => updateSetting('calculationBasis', c.value)}
-                            className={`text-left p-4 rounded-xl transition-all ${settings.calculationBasis === c.value
-                                ? 'bg-primary/10 border border-primary/20 ring-1 ring-primary/30'
-                                : 'bg-background border border-border hover:bg-secondary/50'
+                            className={`text-left p-4 rounded-lg transition-all ${settings.calculationBasis === c.value
+                                ? 'border border-primary bg-primary/8 ring-1 ring-primary'
+                                : 'bg-background border border-border hover:bg-accent'
                                 }`}
                         >
                             <p
-                                className={`text-sm font-semibold mb-0.5 ${settings.calculationBasis === c.value ? 'text-primary' : 'text-foreground'
-                                    }`}
+                                className={`text-sm font-semibold mb-0.5 text-foreground`}
                             >
                                 {c.value}
                             </p>
@@ -212,12 +211,12 @@ export default function SettingsPage() {
                 </div>
             </section>
 
-            {/* Base Currency */}
-            <section className="rounded-xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground mb-1">
-                    Base Currency
+            {/* Your currency */}
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7">
+                <h2 className="font-display text-[1.5rem] leading-none text-foreground mb-2">
+                    Your currency
                 </h2>
-                <p className="text-xs text-muted-foreground mb-4">
+                <p className="text-[15px] leading-6 text-muted-foreground mb-4">
                     All values will be converted to this currency for Zakat calculation
                 </p>
                 <div className="grid grid-cols-4 gap-2">
@@ -226,8 +225,8 @@ export default function SettingsPage() {
                             key={cur}
                             onClick={() => updateSetting('baseCurrency', cur)}
                             className={`px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${settings.baseCurrency === cur
-                                ? 'bg-primary/10 text-primary border border-primary/20 ring-1 ring-primary/30'
-                                : 'bg-background text-muted-foreground border border-border hover:bg-secondary/50'
+                                ? 'border border-primary bg-primary/8 ring-1 ring-primary text-foreground'
+                                : 'bg-background text-muted-foreground border border-border hover:bg-accent'
                                 }`}
                         >
                             {cur}
@@ -237,23 +236,23 @@ export default function SettingsPage() {
             </section>
 
             {/* Zakat Anniversary (Hijri) */}
-            <section className="rounded-xl bg-card border border-border p-6">
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7">
                 <div className="flex items-center gap-2 mb-1">
-                    <Calendar size={16} className="text-primary" />
-                    <h2 className="text-sm font-semibold text-foreground">
-                        Zakat Anniversary (Hawl)
+                    
+                    <h2 className="font-display text-[1.5rem] leading-none text-foreground">
+                        Your Zakat date (hawl)
                     </h2>
                 </div>
                 <p className="text-xs text-muted-foreground mb-1">
                     The Hijri date when your wealth first crossed Nisab. Your Hawl cycle resets annually on this date.
                 </p>
-                <p className="text-[10px] text-muted-foreground/70 mb-4">
+                <p className="text-[13px] text-muted-foreground mb-4">
                     Today: {currentHijri}
                 </p>
 
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="field-label">Hijri Month</label>
+                        <label className="field-label">Hijri month</label>
                         <select
                             value={annivMonth}
                             onChange={(e) => {
@@ -271,7 +270,7 @@ export default function SettingsPage() {
                         </select>
                     </div>
                     <div>
-                        <label className="field-label">Hijri Day</label>
+                        <label className="field-label">Hijri day</label>
                         <select
                             value={annivDay}
                             onChange={(e) => {
@@ -291,18 +290,18 @@ export default function SettingsPage() {
                 </div>
 
                 {annivMonth > 0 && (
-                    <p className="text-[10px] font-semibold text-primary mt-3">
+                    <p className="text-[13px] text-foreground mt-3">
                         Anniversary: {annivDay} {HIJRI_MONTHS[annivMonth - 1]} each year
                     </p>
                 )}
             </section>
 
-            {/* Tax & Retirement Settings */}
-            <section className="rounded-xl bg-card border border-border p-6">
+            {/* Tax and retirement */}
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7">
                 <div className="flex items-center gap-2 mb-1">
-                    <Wallet size={16} className="text-primary" />
-                    <h2 className="text-sm font-semibold text-foreground">
-                        Tax & Retirement Settings
+                    
+                    <h2 className="font-display text-[1.5rem] leading-none text-foreground">
+                        Tax and retirement
                     </h2>
                 </div>
                 <p className="text-xs text-muted-foreground mb-5">
@@ -311,7 +310,7 @@ export default function SettingsPage() {
 
                 {/* Income Level */}
                 <div className="mb-5">
-                    <label className="field-label">Annual Income Level (approx.)</label>
+                    <label className="field-label">Yearly income, roughly</label>
                     <div className="flex items-center gap-4">
                         <input
                             type="range"
@@ -326,7 +325,7 @@ export default function SettingsPage() {
                             ${((settings.incomeLevel ?? 75000) / 1000).toFixed(0)}k
                         </span>
                     </div>
-                    <p className="text-[10px] text-muted-foreground/70 mt-2">
+                    <p className="text-[13px] text-muted-foreground mt-2">
                         This is used to estimate your marginal tax rate. It is not stored externally.
                     </p>
                 </div>
@@ -335,7 +334,7 @@ export default function SettingsPage() {
                 <div className="mb-5">
                     <div className="flex items-center gap-2 mb-1.5">
                         <MapPin size={12} className="text-muted-foreground" />
-                        <label className="text-xs text-muted-foreground">State / Province</label>
+                        <label className="text-xs text-muted-foreground">State or province</label>
                     </div>
                     <select
                         value={settings.stateProvince ?? ''}
@@ -386,10 +385,10 @@ export default function SettingsPage() {
                             />
                         </button>
                         <div>
-                            <p className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">
+                            <p className="text-xs font-medium text-foreground transition-colors">
                                 Under retirement age (59½ in US / 65 in Canada)
                             </p>
-                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                            <p className="text-[13px] text-muted-foreground mt-0.5">
                                 {settings.isUnderRetirementAge
                                     ? 'Early withdrawal penalty will be applied to taxable retirement accounts'
                                     : 'No early withdrawal penalty applied'}
@@ -400,11 +399,11 @@ export default function SettingsPage() {
             </section>
 
             {/* Data Storage & Backups */}
-            <section className="rounded-xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground mb-1">
-                    Your Data
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7">
+                <h2 className="font-display text-[1.5rem] leading-none text-foreground mb-2">
+                    Your data
                 </h2>
-                <p className="text-xs text-muted-foreground mb-4">
+                <p className="text-[15px] leading-6 text-muted-foreground mb-4">
                     Everything you enter is saved to a spreadsheet in your own {file?.providerName ?? 'Google'} account.
                     We don&apos;t keep a copy on our servers, and nothing is stored in this browser after you close the tab.
                 </p>
@@ -413,17 +412,17 @@ export default function SettingsPage() {
                         href={file?.url ?? '#'}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between p-4 rounded-xl transition-all bg-background border border-border hover:bg-secondary/50 group"
+                        className="flex items-center justify-between p-4 rounded-lg transition-all bg-background border border-border hover:bg-accent group"
                     >
                         <div>
-                            <p className="text-sm font-semibold text-primary mb-0.5">
+                            <p className="text-sm font-semibold text-foreground underline decoration-brass underline-offset-4 mb-0.5">
                                 Open my spreadsheet
                             </p>
-                            <p className="text-[10px] text-muted-foreground group-hover:text-foreground transition-colors">
+                            <p className="text-[13px] text-muted-foreground group-hover:text-foreground transition-colors">
                                 Start with the Summary tab. Make changes here in the app so nothing gets out of step.
                             </p>
                         </div>
-                        <ExternalLink size={16} className="text-muted-foreground group-hover:text-primary-hover transition-colors" />
+                        <ExternalLink size={16} className="text-muted-foreground group-hover:text-foreground transition-colors" />
                     </a>
 
                     <div className="flex items-start gap-3 p-4 rounded-xl bg-background border border-border">
@@ -449,13 +448,13 @@ export default function SettingsPage() {
                         <button
                             onClick={handleRepair}
                             disabled={repairing || !file}
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80 disabled:opacity-60 shrink-0"
+                            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}
                         >
                             <Wrench size={14} /> {repairing ? 'Repairing…' : 'Repair'}
                         </button>
                     </div>
                     {repairMessage && (
-                        <p role="status" className={`text-xs ${repairMessage.ok ? 'text-primary' : 'text-destructive'}`}>
+                        <p role="status" className={`text-xs ${repairMessage.ok ? 'text-success' : 'text-destructive'}`}>
                             {repairMessage.text}
                         </p>
                     )}

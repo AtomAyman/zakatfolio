@@ -1,7 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Percent, Plus, Trash2, HandCoins, Info } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useZakatStore } from '@/lib/store';
 import { interestBalance, interestByAccount } from '@/lib/donations';
 import { convertToBaseCurrency } from '@/lib/price-service';
@@ -29,92 +31,87 @@ export default function InterestPage() {
     const interestAccounts = assets.filter((a) => a.earnsInterest && a.zakatYear === selectedYear);
 
     return (
-        <div className="max-w-3xl mx-auto space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1">
-                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground flex items-center gap-2">
-                        <Percent size={24} className="text-warning" />
-                        Interest
-                    </h1>
-                    <p className="text-sm font-medium text-muted-foreground">Track interest your accounts paid you, and give all of it away</p>
+        <div className="mx-auto max-w-[1000px] space-y-5 pb-10">
+            <header className="flex flex-col gap-5 pb-2 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <h1 className="font-display text-[2.5rem] leading-none text-foreground sm:text-title">Interest</h1>
+                    <p className="mt-2.5 text-[15px] text-muted-foreground">What your accounts paid you, so you can give all of it away</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onClick={() => setAdding(true)} className={buttonVariants({ variant: allTime.outstanding > 0 ? 'outline' : 'default' })}>
+                        Add interest
+                    </button>
                     {allTime.outstanding > 0 && (
-                        <button onClick={() => setGivingAway(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-warning text-warning-foreground hover:bg-warning/90">
-                            <HandCoins size={16} /> Give it away
+                        <button type="button" onClick={() => setGivingAway(true)} className={cn(buttonVariants(), 'order-first w-full sm:order-none sm:w-auto')}>
+                            Give it away
                         </button>
                     )}
-                    <button onClick={() => setAdding(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-secondary border border-border hover:bg-secondary/80">
-                        <Plus size={16} /> Add interest
-                    </button>
                 </div>
-            </div>
+            </header>
 
-            <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm text-foreground flex gap-3">
-                <Info size={18} className="text-warning flex-shrink-0 mt-0.5" />
-                <p>
-                    Interest (ribā) is not yours to keep. Give <strong>all</strong> of it away: it does not count as Zakat or Sadaqah, and
-                    is given without expecting reward. Until it is given away it is not counted as your wealth, so it is taken off your
-                    Zakatable total. &ldquo;Interest&rdquo; added to a mandatory employer pension is not ribā and does not belong here.
-                </p>
-            </div>
+            <p className="max-w-3xl border-l-2 border-warning/60 pl-4 text-[15px] leading-6 text-foreground">
+                Interest (ribā) is not yours to keep. Give <strong>all</strong> of it away: it does not count as Zakat or Sadaqah, and
+                is given without expecting reward. Until it is given away it is not counted as your wealth, so it is taken off your
+                Zakatable total. &ldquo;Interest&rdquo; added to a mandatory employer pension is not ribā and does not belong here.
+            </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs font-medium text-muted-foreground mb-1">Still to give away</p>
-                    <p className="text-2xl font-bold tabular-nums text-warning">{fmt(allTime.outstanding)}</p>
+            <section className="grid grid-cols-1 gap-x-8 gap-y-4 rounded-xl border border-border bg-card px-5 py-5 tabular-nums sm:grid-cols-3 sm:px-7" aria-label="Totals">
+                <div>
+                    <p className="text-sm text-muted-foreground">Still to give away</p>
+                    <p className="mt-1 text-total font-medium text-foreground">{fmt(allTime.outstanding)}</p>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs font-medium text-muted-foreground mb-1">Earned (all time)</p>
-                    <p className="text-2xl font-bold tabular-nums text-foreground">{fmt(allTime.earned)}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{fmt(thisYear)} in {selectedYear}</p>
+                <div>
+                    <p className="text-sm text-muted-foreground">Earned, all time</p>
+                    <p className="mt-1 text-total font-medium text-foreground">{fmt(allTime.earned)}</p>
+                    <p className="mt-0.5 text-[13px] text-muted-foreground">{fmt(thisYear)} in {selectedYear}</p>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs font-medium text-muted-foreground mb-1">Given away</p>
-                    <p className="text-2xl font-bold tabular-nums text-primary">{fmt(allTime.givenAway)}</p>
+                <div>
+                    <p className="text-sm text-muted-foreground">Given away</p>
+                    <p className="mt-1 text-total font-medium text-foreground">{fmt(allTime.givenAway)}</p>
                 </div>
-            </div>
+            </section>
 
             {accounts.length > 0 && (
-                <section className="space-y-2">
-                    <h2 className="text-sm font-semibold text-muted-foreground">By account</h2>
-                    <div className="rounded-xl border border-border bg-card divide-y divide-border">
-                        {accounts.map((a) => (
-                            <div key={a.key} className="flex items-center justify-between px-4 py-3 text-sm">
-                                <span className="text-foreground">{a.accountName}</span>
-                                <span className="tabular-nums font-medium">{fmt(a.earned)}</span>
-                            </div>
-                        ))}
-                    </div>
+                <section className="rounded-xl border border-border bg-card px-5 pt-2 pb-3 sm:px-7" aria-label="By account">
+                    <h2 className="border-b border-border pt-4 pb-3 font-display text-[1.6rem] leading-none text-foreground">By account</h2>
+                    {accounts.map((a) => (
+                        <div key={a.key} className="flex items-center justify-between border-t border-border py-3 text-[15px] first-of-type:border-t-0">
+                            <span className="text-foreground">{a.accountName}</span>
+                            <span className="tabular-nums text-foreground">{fmt(a.earned)}</span>
+                        </div>
+                    ))}
                 </section>
             )}
 
-            <section className="space-y-2">
-                <h2 className="text-sm font-semibold text-muted-foreground">Entries</h2>
-                {entries.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-border bg-card/50 p-10 text-center text-sm text-muted-foreground">
-                        No interest recorded. Turn on &ldquo;Earns interest&rdquo; when you add a bank account, or add an entry here from your statement.
-                    </div>
-                ) : (
-                    entries.map((e) => (
-                        <div key={e.id} className="group rounded-xl border border-border bg-card p-4 flex items-center gap-4">
-                            <div className="flex-1 min-w-0">
-                                <p className="font-medium text-foreground truncate">{e.accountName}</p>
-                                <p className="text-xs text-muted-foreground">
+            {entries.length === 0 ? (
+                <section className="rounded-xl border border-dashed border-border-strong bg-card px-6 py-12 text-center">
+                    <h2 className="font-display text-[1.75rem] text-foreground">No interest recorded</h2>
+                    <p className="mx-auto mt-2 max-w-md text-[15px] leading-6 text-muted-foreground">
+                        Turn on &ldquo;Earns interest&rdquo; when you add a bank account, or add an entry here from your statement.
+                    </p>
+                </section>
+            ) : (
+                <section className="rounded-xl border border-border bg-card px-5 pt-2 pb-3 sm:px-7" aria-label="Entries">
+                    <h2 className="border-b border-border pt-4 pb-3 font-display text-[1.6rem] leading-none text-foreground">Entries</h2>
+                    {entries.map((e) => (
+                        <div key={e.id} className="group flex items-center gap-4 border-t border-border py-3.5 first-of-type:border-t-0">
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate text-[15px] text-foreground">{e.accountName}</p>
+                                <p className="text-[13px] text-muted-foreground">
                                     {PERIOD_LABEL[e.period]} ending{' '}
                                     {new Date(`${e.date}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}
                                     {' '}· Zakat year {e.zakatYear}
                                     {e.notes && ` · ${e.notes}`}
                                 </p>
                             </div>
-                            <p className="font-bold tabular-nums">{fmt(e.amount, e.currency)}</p>
-                            <button onClick={() => deleteInterest(e.id).catch(() => {})} aria-label="Delete entry" className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10">
-                                <Trash2 size={16} />
+                            <p className="text-[15px] tabular-nums text-foreground">{fmt(e.amount, e.currency)}</p>
+                            <button type="button" onClick={() => deleteInterest(e.id).catch(() => {})} aria-label="Delete entry" className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100">
+                                <Trash2 size={16} strokeWidth={1.75} />
                             </button>
                         </div>
-                    ))
-                )}
-            </section>
+                    ))}
+                </section>
+            )}
 
             {adding && (
                 <InterestForm

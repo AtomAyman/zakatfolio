@@ -28,7 +28,7 @@ const RETIREMENT_BASES: Choice<RetirementBasis>[] = [
 
 const JEWELRY_RULES: Choice<JewelryRule>[] = [
     { value: 'Zakatable', label: 'Zakatable', desc: 'Gold and silver jewelry is Zakatable even if worn (Hanafi).' },
-    { value: 'Exempt', label: 'Exempt if worn', desc: 'Jewelry you wear is exempt (Shafi‘i, Maliki, Hanbali).' },
+    { value: 'Exempt', label: 'Not zakatable if worn', desc: 'Jewellery you wear isn’t zakatable (Shafi‘i, Maliki, Hanbali).' },
 ];
 
 const DEBT_RULES: Choice<DebtRule>[] = [
@@ -37,9 +37,9 @@ const DEBT_RULES: Choice<DebtRule>[] = [
 ];
 
 const card = (active: boolean) =>
-    `text-left p-3 rounded-xl transition-all ${active
-        ? 'bg-primary/10 border border-primary/20  ring-1 ring-primary/30'
-        : 'bg-background border border-border hover:bg-secondary/50'}`;
+    `text-left p-3 rounded-lg transition-all ${active
+        ? 'border border-primary bg-primary/8 ring-1 ring-primary'
+        : 'bg-background border border-border hover:bg-accent'}`;
 
 function RuleGroup<T extends string>({
     title, setting, choices, current, isDefault, defaultLabel, settings, onPick,
@@ -58,7 +58,7 @@ function RuleGroup<T extends string>({
         <div className="space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
                 <p className="text-xs font-semibold text-foreground">{title}</p>
-                {isDefault && <span className="text-[10px] text-muted-foreground">{defaultLabel}</span>}
+                {isDefault && <span className="text-[13px] text-muted-foreground">{defaultLabel}</span>}
                 {changed && settings.preset && (
                     <span className="text-[10px] font-medium text-warning">
                         Changed from {PRESETS[settings.preset].name}
@@ -68,8 +68,8 @@ function RuleGroup<T extends string>({
             <div className={`grid gap-2 ${choices.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'}`}>
                 {choices.map((c) => (
                     <button key={c.value} type="button" onClick={() => onPick(c.value)} className={card(current === c.value)}>
-                        <p className={`text-sm font-semibold mb-0.5 ${current === c.value ? 'text-primary' : 'text-foreground'}`}>{c.label}</p>
-                        <p className="text-[10px] text-muted-foreground leading-relaxed">{c.desc}</p>
+                        <p className={`text-sm font-semibold mb-0.5 text-foreground`}>{c.label}</p>
+                        <p className="text-[13px] text-muted-foreground leading-relaxed">{c.desc}</p>
                     </button>
                 ))}
             </div>
@@ -86,22 +86,22 @@ export default function CalculationRules({ settings, onChange }: { settings: Set
 
     return (
         <>
-            <section className="rounded-xl bg-card border border-border p-6 space-y-4">
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7 space-y-4">
                 <div>
-                    <h2 className="text-sm font-semibold text-foreground mb-1">Follow a scholar</h2>
-                    <p className="text-xs text-muted-foreground">
+                    <h2 className="font-display text-[1.5rem] leading-none text-foreground mb-2">Follow a scholar</h2>
+                    <p className="text-[15px] leading-6 text-muted-foreground">
                         If you follow a scholar or body, pick them to set the rules they’ve ruled on. You can still change any rule below.
                     </p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <button type="button" onClick={() => pickPreset(undefined)} className={card(!settings.preset)}>
-                        <p className={`text-sm font-semibold mb-0.5 ${!settings.preset ? 'text-primary' : 'text-foreground'}`}>I’ll choose</p>
-                        <p className="text-[10px] text-muted-foreground">Set each rule yourself, or keep the defaults.</p>
+                        <p className={`text-sm font-semibold mb-0.5 text-foreground`}>I’ll choose</p>
+                        <p className="text-[13px] text-muted-foreground">Set each rule yourself, or keep the defaults.</p>
                     </button>
                     {PRESET_LIST.map((p) => (
                         <button key={p.id} type="button" onClick={() => pickPreset(p.id)} className={card(settings.preset === p.id)}>
-                            <p className={`text-sm font-semibold mb-0.5 ${settings.preset === p.id ? 'text-primary' : 'text-foreground'}`}>{p.name}</p>
-                            <p className="text-[10px] text-muted-foreground">{p.description}</p>
+                            <p className={`text-sm font-semibold mb-0.5 text-foreground`}>{p.name}</p>
+                            <p className="text-[13px] text-muted-foreground">{p.description}</p>
                         </button>
                     ))}
                 </div>
@@ -142,11 +142,11 @@ export default function CalculationRules({ settings, onChange }: { settings: Set
                 )}
             </section>
 
-            <section className="rounded-xl bg-card border border-border p-6 space-y-5">
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7 space-y-5">
                 <div>
-                    <h2 className="text-sm font-semibold text-foreground mb-1">Calculation rules</h2>
-                    <p className="text-xs text-muted-foreground">
-                        Where scholars differ. Jewelry and debts follow your madhab unless you change them.
+                    <h2 className="font-display text-[1.5rem] leading-none text-foreground mb-2">Calculation rules</h2>
+                    <p className="text-[15px] leading-6 text-muted-foreground">
+                        Where scholars differ. Jewellery and debts follow your madhab unless you change them.
                     </p>
                 </div>
                 <RuleGroup title="Retirement accounts: when is Zakat due?" setting="retirementApproach"
@@ -167,7 +167,7 @@ export default function CalculationRules({ settings, onChange }: { settings: Set
                     settings={settings} onPick={(v) => set({ debtRule: v })} />
                 {(settings.jewelryRule || settings.debtRule) && (
                     <button type="button" onClick={() => set({ jewelryRule: undefined, debtRule: undefined })}
-                        className="text-xs text-primary hover:underline">
+                        className="text-xs text-foreground underline decoration-brass underline-offset-4">
                         Reset jewelry and debts to follow {settings.madhab}
                     </button>
                 )}

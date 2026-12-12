@@ -81,7 +81,7 @@ export default function NisabThermometer({
                 {/* Status badge */}
                 <div
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border ${isAboveNisab
-                            ? 'bg-primary-soft text-primary border-primary/30'
+                            ? 'border-primary bg-primary/8 text-foreground'
                             : 'bg-brass-soft text-warning border-warning/30'
                         }`}
                 >
