@@ -28,7 +28,7 @@ export default function SyncStatus() {
     }
 
     return (
-        <div className="mx-3 mb-2 flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-muted-foreground" aria-live="polite">
+        <div className="mb-2 flex items-center justify-between gap-2 px-1 py-1.5 text-xs text-muted-foreground" aria-live="polite">
             <span className="flex items-center gap-2 min-w-0">
                 {icon}
                 <span className="truncate">{label}</span>

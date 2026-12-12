@@ -5,9 +5,11 @@ import { describeLock, effectiveRates, itemToBase } from '@/lib/zakat-data/curre
 import { useZakatStore } from '@/lib/store';
 import Switch from '@/components/ui/switch';
 import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
-import { ownershipFraction, resolveRules } from '@/lib/zakat-engine';
+import { calculateLiabilityDeduction, ownershipFraction, resolveRules } from '@/lib/zakat-engine';
+import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
-    Plus,
     Trash2,
     Home,
     CreditCard,
@@ -31,8 +33,8 @@ import MoneyInput from '@/components/ui/money-input';
 type LiabilityTab = 'Bills' | 'Loans';
 
 const LIABILITY_TABS: { key: LiabilityTab; label: string; icon: typeof CreditCard; types: LiabilityType[] }[] = [
-    { key: 'Bills', label: 'Bills & Cards', icon: CreditCard, types: ['Credit_Balance', 'Utility_Bills', 'Medical_Bills'] },
-    { key: 'Loans', label: 'Loans & Debts', icon: Landmark, types: ['Mortgage', 'Student_Loan', 'Personal_Loan', 'Commercial_Loan', 'Dowry', 'Salary_Service_Fee', 'Other'] },
+    { key: 'Bills', label: 'Bills and cards', icon: CreditCard, types: ['Credit_Balance', 'Utility_Bills', 'Medical_Bills'] },
+    { key: 'Loans', label: 'Loans', icon: Landmark, types: ['Mortgage', 'Student_Loan', 'Personal_Loan', 'Commercial_Loan', 'Dowry', 'Salary_Service_Fee', 'Other'] },
 ];
 
 const typeIcons: Record<LiabilityType, typeof Home> = {
@@ -49,16 +51,29 @@ const typeIcons: Record<LiabilityType, typeof Home> = {
 };
 
 const typeLabels: Record<LiabilityType, string> = {
-    Mortgage: 'Mortgage / Rent',
-    Utility_Bills: 'Utility Bills',
-    Medical_Bills: 'Medical Bills',
-    Credit_Balance: 'Credit Balance',
-    Personal_Loan: 'Personal Loan',
-    Student_Loan: 'Student Loan',
-    Commercial_Loan: 'Commercial Loan',
-    Dowry: 'Dowry (Mahr)',
-    Salary_Service_Fee: 'Salary / Fees',
-    Other: 'Other',
+    Mortgage: 'Mortgage or rent',
+    Utility_Bills: 'Utility bills',
+    Medical_Bills: 'Medical bills',
+    Credit_Balance: 'Credit card',
+    Personal_Loan: 'Personal loan',
+    Student_Loan: 'Student loan',
+    Commercial_Loan: 'Business loan',
+    Dowry: 'Mahr',
+    Salary_Service_Fee: 'Wages or fees you owe',
+    Other: 'Something else',
+};
+
+const typeHints: Record<LiabilityType, string> = {
+    Credit_Balance: 'The balance on the statement',
+    Utility_Bills: 'Bills you’ve received and not paid',
+    Medical_Bills: 'Bills you’ve received and not paid',
+    Mortgage: 'We’ll ask for the monthly payment',
+    Student_Loan: 'We’ll ask for the monthly payment',
+    Personal_Loan: 'Money you borrowed from someone',
+    Commercial_Loan: 'We’ll ask for the monthly payment',
+    Dowry: 'Deferred mahr you intend to pay',
+    Salary_Service_Fee: 'Wages or fees due to someone',
+    Other: 'Any other debt',
 };
 
 
@@ -70,10 +85,10 @@ export default function LiabilitiesPage() {
     const yearLiabilities = getLiabilitiesForYear(selectedYear);
     const [activeTab, setActiveTab] = useState<LiabilityTab>('Bills');
     const [showForm, setShowForm] = useState(false);
+    const [picking, setPicking] = useState(false);
     const [editingLiability, setEditingLiability] = useState<Liability | null>(null);
 
     const activeTabConfig = LIABILITY_TABS.find((t) => t.key === activeTab)!;
-    const filteredLiabilities = yearLiabilities.filter((l) => activeTabConfig.types.includes(l.type));
 
     const [newType, setNewType] = useState<LiabilityType>(activeTabConfig.types[0]);
     const [newName, setNewName] = useState('');
@@ -90,14 +105,6 @@ export default function LiabilitiesPage() {
             maximumFractionDigits: 0,
         }).format(n);
 
-    const handleTabSwitch = (tab: LiabilityTab) => {
-        setActiveTab(tab);
-        const tabConfig = LIABILITY_TABS.find((t) => t.key === tab)!;
-        setNewType(tabConfig.types[0]);
-        setShowForm(false);
-        setEditingLiability(null);
-    };
-
     const resetForm = () => {
         setNewName('');
         setNewTotal('');
@@ -106,16 +113,33 @@ export default function LiabilitiesPage() {
         setJoint(EMPTY_JOINT_OWNERSHIP);
     };
 
-    const openFormForTab = () => {
+    const openFormForTab = (tab?: LiabilityTab) => {
         setEditingLiability(null);
-        setNewType(activeTabConfig.types[0]);
+        const key = tab ?? activeTab;
+        setActiveTab(key);
+        setNewType(LIABILITY_TABS.find((t) => t.key === key)!.types[0]);
         setNewCurrency(settings.baseCurrency);
         resetForm();
+        setPicking(!tab);
         setShowForm(true);
+    };
+
+    const pickType = (t: LiabilityType) => {
+        setActiveTab(LIABILITY_TABS.find((g) => g.types.includes(t))!.key);
+        setNewType(t);
+        setPicking(false);
+    };
+
+    const closeForm = () => {
+        setShowForm(false);
+        setEditingLiability(null);
+        setPicking(false);
     };
 
     const openEditModal = (liability: Liability) => {
         setEditingLiability(liability);
+        setActiveTab(LIABILITY_TABS.find((t) => t.types.includes(liability.type))?.key ?? activeTab);
+        setPicking(false);
         setNewType(liability.type);
         setNewName(liability.name);
         setNewTotal(liability.totalAmount.toString());
@@ -169,248 +193,204 @@ export default function LiabilitiesPage() {
         removeLiability(id);
     };
 
-    // Quick toggle immediate — inline without opening modal
-    const toggleImmediate = (liability: Liability) => {
-        const updated = { ...liability, isImmediate: !liability.isImmediate };
-        updateLiability(updated);
-    };
-
-    // Tab counts & totals
-    const tabCounts = LIABILITY_TABS.reduce((acc, tab) => {
-        acc[tab.key] = yearLiabilities.filter((l) => tab.types.includes(l.type)).length;
-        return acc;
-    }, {} as Record<LiabilityTab, number>);
-
     // Each debt in the home currency, at the rate locked when it was entered; your share of joint debts only.
     const rates = effectiveRates(prices.exchangeRates, settings.fxRates, settings.baseCurrency);
     const inBase = (amount: number, l: Liability) => itemToBase(amount, l, settings.baseCurrency, rates) * ownershipFraction(l);
-    const tabTotal = filteredLiabilities.reduce((s, l) => s + inBase(l.totalAmount, l), 0);
     const totalDebt = yearLiabilities.reduce((s, l) => s + inBase(l.totalAmount, l), 0);
-    const totalMonthly = yearLiabilities.reduce((s, l) => s + inBase(l.monthlyPayment, l), 0);
+    const rule = resolveRules(settings).debtRule;
+    const ruleName = settings.debtRule ? 'Your setting' : `${settings.madhab} school`;
+    const ruleLine =
+        rule === 'Twelve_Months'
+            ? 'Debts due now are taken off in full; for longer debts, twelve months of payments.'
+            : 'Only debts due now are taken off.';
+    // Per debt, the same function the dashboard total uses, so the rows add up to it.
+    const takenOff = (l: Liability) => calculateLiabilityDeduction([l], rule, settings.baseCurrency, rates);
+    const reasonOf = (l: Liability): string => {
+        if (l.isImmediate) return 'due now, taken off in full';
+        if (rule === 'Due_Now') return 'not due yet, not taken off';
+        return l.monthlyPayment > 0 ? '12 months of payments taken off' : 'no monthly payment entered, nothing taken off';
+    };
+    const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1">
-                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground flex items-center gap-2">
-                        Debts
-                    </h1>
-                    <p className="text-sm font-medium text-muted-foreground">
-                        {yearLiabilities.length} debt{yearLiabilities.length !== 1 ? 's' : ''} in {selectedYear}
+        <div className="mx-auto max-w-[1160px] space-y-5 pb-10">
+            <header className="flex flex-col gap-5 pb-2 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <h1 className="font-display text-[2.5rem] leading-none text-foreground sm:text-title">What you owe</h1>
+                    <p className="mt-2.5 text-[15px] text-muted-foreground">
+                        Folio {selectedYear} · {ruleName}: {ruleLine.charAt(0).toLowerCase() + ruleLine.slice(1)}
                     </p>
                 </div>
-                <div className="flex items-center gap-3 sm:justify-end">
+                <div className="flex flex-wrap items-center gap-2.5">
                     <YearSelector />
-                    <button
-                        onClick={openFormForTab}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-action text-action-foreground hover:bg-action/90 transition-colors"
-                    >
-                        <Plus size={16} />
-                        Add Debt
+                    <button type="button" onClick={() => openFormForTab()} className={cn(buttonVariants(), 'order-first w-full sm:order-none sm:w-auto')}>
+                        Add a debt
                     </button>
                 </div>
-            </div>
+            </header>
 
-            {/* Section Tabs */}
-            <div className="flex overflow-x-auto gap-2 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 custom-scrollbar hide-scrollbar-sm">
-                {LIABILITY_TABS.map((tab) => {
-                    const isActive = activeTab === tab.key;
-                    const count = tabCounts[tab.key];
-                    return (
-                        <button
-                            key={tab.key}
-                            onClick={() => handleTabSwitch(tab.key)}
-                            className={`flex whitespace-nowrap items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all border ${isActive
-                                ? 'bg-primary/10 text-primary border-primary/30 '
-                                : 'bg-transparent text-muted-foreground border-transparent hover:bg-secondary/50 hover:text-foreground'
-                                }`}
-                        >
-                            <tab.icon size={16} className={isActive ? 'text-primary' : 'opacity-70'} />
-                            {tab.label}
-                            {count > 0 && (
-                                <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${isActive ? 'bg-primary/20 text-primary' : 'bg-secondary text-secondary-foreground'}`}>
-                                    {count}
-                                </span>
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
-
-            {/* Madhab notice */}
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-5">
-                <div className="flex gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <GraduationCap size={16} className="text-primary" />
+            {yearLiabilities.length > 0 && (
+                <section className="grid grid-cols-2 gap-x-8 gap-y-4 rounded-xl border border-border bg-card px-5 py-5 tabular-nums sm:px-7 lg:grid-cols-3" aria-label="Totals">
+                    <div>
+                        <p className="text-sm text-muted-foreground">Everything you owe</p>
+                        <p className="mt-1 text-total font-medium text-foreground">{formatCurrency(totalDebt)}</p>
                     </div>
                     <div>
-                        <p className="text-sm font-medium text-foreground">
-                            <strong className="text-primary">{settings.debtRule ? 'Your setting' : `${settings.madhab} school`}:</strong>{' '}
-                            {resolveRules(settings).debtRule === 'Twelve_Months'
-                                ? 'Deducting 12 months of payments for long-term debts + full amount of immediate debts.'
-                                : 'Only immediately due debts are deductible from your zakatable wealth.'}
-                        </p>
-                        <p className="text-sm font-semibold text-foreground mt-2">
-                            Deduction applied: <span className="text-primary">{formatCurrency(dashboard.liabilityDeduction)}</span>
+                        <p className="text-sm text-muted-foreground">Taken off this year</p>
+                        <p className="mt-1 text-total font-medium text-foreground">−{formatCurrency(dashboard.liabilityDeduction)}</p>
+                    </div>
+                    <div className="col-span-2 lg:col-span-1">
+                        <p className="text-sm text-muted-foreground">Your rule</p>
+                        <p className="mt-1 text-[15px] leading-6 text-foreground">
+                            {ruleName}.{' '}
+                            <Link href="/dashboard/settings" className="underline decoration-brass underline-offset-4">
+                                Change
+                            </Link>
                         </p>
                     </div>
-                </div>
-            </div>
-
-            {/* Tab total */}
-            {filteredLiabilities.length > 0 && (
-                <div className="flex items-center justify-between px-2 text-sm font-semibold text-foreground">
-                    <span>{activeTabConfig.label} Total</span>
-                    <span>{formatCurrency(tabTotal)}</span>
-                </div>
+                </section>
             )}
 
-            {/* Liabilities list for active tab */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredLiabilities.map((liability) => {
-                    const Icon = typeIcons[liability.type] || CircleDollarSign;
-                    return (
-                        <div
-                            key={liability.id}
-                            className="group rounded-xl border border-border bg-card text-card-foreground p-5 hover:border-primary/30 transition-all focus-within:ring-2 focus-within:ring-primary/20"
+            {LIABILITY_TABS.map((group) => {
+                const items = yearLiabilities.filter((l) => group.types.includes(l.type));
+                if (items.length === 0) return null;
+                return (
+                    <section key={group.key} className="rounded-xl border border-border bg-card px-5 pt-2 pb-3 sm:px-7" aria-label={group.label}>
+                        <div className="flex items-baseline justify-between border-b border-border pt-4 pb-3">
+                            <h2 className="font-display text-[1.6rem] leading-none text-foreground">{group.label}</h2>
+                            <span className="text-sm text-muted-foreground tabular-nums">{formatCurrency(items.reduce((t, l) => t + inBase(l.totalAmount, l), 0))}</span>
+                        </div>
+                        <div className="hidden grid-cols-[1fr_120px_120px_130px_72px] gap-4 pt-3 pb-1.5 text-[13px] text-muted-foreground md:grid">
+                            <span>Debt</span>
+                            <span className="text-right">Owed</span>
+                            <span className="text-right">Monthly</span>
+                            <span className="text-right">Taken off</span>
+                            <span />
+                        </div>
+                        {items.map((l) => {
+                            const lock = describeLock(l, settings.baseCurrency);
+                            const off = takenOff(l);
+                            const bits = [typeLabels[l.type], reasonOf(l)];
+                            if (l.ownership === 'Joint') bits.push(`joint, my share ${Math.round(ownershipFraction(l) * 100)}%${l.coOwnerName ? ` with ${l.coOwnerName}` : ''}`);
+                            if (lock) bits.push(`${l.currency} ${l.totalAmount.toLocaleString()} at ${lock}`);
+                            else if (l.currency !== settings.baseCurrency) bits.push(l.currency);
+                            return (
+                                <div
+                                    key={l.id}
+                                    className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-t border-border py-3.5 text-[15px] tabular-nums first-of-type:border-t-0 md:grid-cols-[1fr_120px_120px_130px_72px]"
+                                >
+                                    <div className="min-w-0">
+                                        <p className="text-foreground"><button type="button" onClick={() => openEditModal(l)} className="text-left md:pointer-events-none">{l.name}</button></p>
+                                        <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{bits.join(' · ')}</p>
+                                    </div>
+                                    <span className="text-right text-foreground">{n0(inBase(l.totalAmount, l))}</span>
+                                    <span className="hidden text-right text-muted-foreground md:block">{l.monthlyPayment > 0 ? n0(inBase(l.monthlyPayment, l)) : '–'}</span>
+                                    <span className="hidden text-right text-foreground md:block">{off > 0.5 ? `−${n0(off)}` : '–'}</span>
+                                    <span className="hidden justify-end gap-0.5 md:flex">
+                                        <button
+                                            type="button"
+                                            onClick={() => openEditModal(l)}
+                                            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                                            aria-label={`Edit ${l.name}`}
+                                        >
+                                            <Pencil size={16} strokeWidth={1.75} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDelete(l.id)}
+                                            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                                            aria-label={`Delete ${l.name}`}
+                                        >
+                                            <Trash2 size={16} strokeWidth={1.75} />
+                                        </button>
+                                    </span>
+                                </div>
+                            );
+                        })}
+                        <button
+                            type="button"
+                            onClick={() => openFormForTab(group.key)}
+                            className="flex w-full items-center gap-2 border-t border-border pt-3.5 pb-1.5 text-left text-sm text-muted-foreground"
                         >
-                            <div className="flex flex-col h-full justify-between gap-4">
-                                <div className="flex items-start gap-4">
-                                    <div className={`w-12 h-12 rounded-xl bg-muted text-muted-foreground flex items-center justify-center flex-shrink-0`}>
-                                        <Icon size={20} strokeWidth={1.75} />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center justify-between gap-2 mb-1">
-                                            <p className="text-base font-bold text-foreground truncate">{liability.name}</p>
-                                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all focus-within:opacity-100">
-                                                <button
-                                                    onClick={() => openEditModal(liability)}
-                                                    className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary"
-                                                    title="Edit Liability"
-                                                >
-                                                    <Pencil size={14} />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(liability.id)}
-                                                    className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-destructive"
-                                                    title="Delete Liability"
-                                                >
-                                                    <Trash2 size={14} />
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2 items-center mb-3">
-                                            <span className="px-2 py-0.5 rounded-md bg-secondary text-[10px] font-semibold text-secondary-foreground">
-                                                {typeLabels[liability.type]}
-                                            </span>
-                                            {/* Clickable immediate toggle */}
-                                            <button
-                                                onClick={() => toggleImmediate(liability)}
-                                                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all border outline-none focus:ring-2 ${liability.isImmediate
-                                                    ? 'bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20 focus:ring-destructive'
-                                                    : 'bg-secondary text-secondary-foreground border-border hover:bg-secondary/80 focus:ring-secondary-foreground/50'
-                                                    }`}
-                                                title={liability.isImmediate ? 'Click to mark as long-term' : 'Click to mark as immediate'}
-                                            >
-                                                {liability.isImmediate ? '⚡ Immediate' : '○ Long-term'}
-                                            </button>
-                                            {liability.currency !== settings.baseCurrency && (
-                                                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-[10px] font-semibold text-primary">
-                                                    {liability.currency}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
-                                    <div>
-                                        <p className="text-xs font-medium text-muted-foreground mb-1">Total</p>
-                                        <p className="text-sm font-semibold text-foreground truncate">
-                                            {liability.currency} {liability.totalAmount.toLocaleString()}
-                                        </p>
-                                        {liability.ownership === 'Joint' && (
-                                            <p className="text-[11px] text-primary mt-0.5">
-                                                Joint · my share {Math.round(ownershipFraction(liability) * 100)}%{liability.coOwnerName ? ` · with ${liability.coOwnerName}` : ''}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-medium text-muted-foreground mb-1">Monthly</p>
-                                        <p className="text-sm font-semibold text-foreground truncate">
-                                            {liability.currency} {liability.monthlyPayment.toLocaleString()}
-                                        </p>
-                                    </div>
-                                </div>
-                                {describeLock(liability, settings.baseCurrency) && (
-                                    <p className="mt-3 text-xs text-muted-foreground" title="Converted once, when you entered it. Edit the amount or currency to use a new rate.">
-                                        {formatCurrency(inBase(liability.totalAmount, liability))} at {describeLock(liability, settings.baseCurrency)}
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
+                            +{' '}
+                            <span className="text-foreground underline decoration-brass underline-offset-4">
+                                Add {group.key === 'Bills' ? 'a bill or card' : 'a loan'}
+                            </span>
+                        </button>
+                    </section>
+                );
+            })}
 
-            {/* Empty state */}
-            {filteredLiabilities.length === 0 && (
-                <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-primary/10 flex items-center justify-center">
-                        <activeTabConfig.icon size={28} className="text-primary" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-foreground mb-2">
-                        No {activeTabConfig.label.toLowerCase()} for {selectedYear}
-                    </h3>
-                    <p className="text-sm text-muted-foreground mb-6 max-w-sm mx-auto leading-relaxed">
-                        {activeTab === 'Bills' && 'Add credit card balances, utility bills, or medical bills.'}
-                        {activeTab === 'Loans' && 'Add mortgages, student loans, personal loans, or other debts.'}
+            {yearLiabilities.length === 0 && (
+                <section className="rounded-xl border border-dashed border-border-strong bg-card px-6 py-12 text-center">
+                    <h2 className="font-display text-[1.75rem] text-foreground">No debts for {selectedYear}</h2>
+                    <p className="mx-auto mt-2 max-w-md text-[15px] leading-6 text-muted-foreground">
+                        If you owe money, add it here. {ruleLine}
                     </p>
-                    <button
-                        onClick={openFormForTab}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors border border-border"
-                    >
-                        <Plus size={16} />
-                        Add {activeTabConfig.label.split(' ')[0]}
-                    </button>
-                </div>
-            )}
-
-            {/* Summary */}
-            {yearLiabilities.length > 0 && (
-                <div className="rounded-xl border border-border bg-card text-card-foreground p-6 mt-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 divide-y sm:divide-y-0 sm:divide-x divide-border text-center">
-                        <div className="flex flex-col items-center justify-center">
-                            <p className="text-xs font-semibold text-muted-foreground mb-2">Total debt</p>
-                            <p className="text-2xl font-bold text-foreground">{formatCurrency(totalDebt)}</p>
-                        </div>
-                        <div className="flex flex-col items-center justify-center pt-6 sm:pt-0">
-                            <p className="text-xs font-semibold text-muted-foreground mb-2">Monthly payments</p>
-                            <p className="text-2xl font-bold text-foreground">{formatCurrency(totalMonthly)}</p>
-                        </div>
-                        <div className="flex flex-col items-center justify-center pt-6 sm:pt-0">
-                            <p className="text-xs font-semibold text-primary mb-2">Zakat deduction</p>
-                            <p className="text-2xl font-bold text-primary">{formatCurrency(dashboard.liabilityDeduction)}</p>
-                        </div>
+                    <div className="mt-6 flex justify-center">
+                        <button type="button" onClick={() => openFormForTab()} className={buttonVariants()}>
+                            Add a debt
+                        </button>
                     </div>
-                </div>
+                </section>
             )}
 
             {/* ─── Add / Edit Form Modal ───────────────────────── */}
             {showForm && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => { setShowForm(false); setEditingLiability(null); }} />
-                    <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6 custom-scrollbar">
-                        <div className="flex items-center justify-between mb-6 sticky top-0 bg-card z-10 py-2 border-b border-border">
-                            <h2 className="text-lg font-semibold text-foreground">
-                                {editingLiability ? 'Edit Liability' : `Add ${activeTabConfig.label}`}
+                <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="debt-panel-title">
+                    <div className="absolute inset-0 bg-foreground/25 dark:bg-black/50" onClick={closeForm} />
+                    <div className="absolute inset-x-0 bottom-0 top-16 flex flex-col rounded-t-[20px] bg-card shadow-overlay sm:inset-y-0 sm:left-auto sm:top-0 sm:w-[520px] sm:rounded-none sm:border-l sm:border-border">
+                        <div className="border-b border-border px-6 pt-5 pb-4 sm:px-8 sm:pt-7">
+                            <div className="mb-2 flex items-center justify-between text-[13px] text-muted-foreground">
+                                {editingLiability ? (
+                                    <span>Edit · {typeLabels[newType]}</span>
+                                ) : picking ? (
+                                    <span>Add a debt · 1 of 2</span>
+                                ) : (
+                                    <button type="button" onClick={() => setPicking(true)} className="hover:text-foreground">
+                                        ‹ {typeLabels[newType]} · 2 of 2
+                                    </button>
+                                )}
+                                <button type="button" onClick={closeForm} className="rounded-lg p-1.5 hover:bg-accent hover:text-foreground" aria-label="Close">
+                                    <X size={18} />
+                                </button>
+                            </div>
+                            <h2 id="debt-panel-title" className="font-display text-[2rem] leading-none text-foreground">
+                                {editingLiability ? editingLiability.name : picking ? 'What is it?' : typeLabels[newType]}
                             </h2>
-                            <button onClick={() => { setShowForm(false); setEditingLiability(null); }} className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
-                                <X size={20} />
-                            </button>
                         </div>
 
-                        <div className="space-y-5">
+                        {picking ? (
+                            <div className="flex-1 overflow-y-auto px-6 py-5 sm:px-8">
+                                {LIABILITY_TABS.map((group) => (
+                                    <div key={group.key} className="mb-4">
+                                        <p className="mb-2 text-[13px] text-muted-foreground">{group.label}</p>
+                                        {group.types.map((t) => {
+                                            const Icon = typeIcons[t];
+                                            return (
+                                                <button
+                                                    key={t}
+                                                    type="button"
+                                                    onClick={() => pickType(t)}
+                                                    className="mb-2 flex w-full items-center gap-4 rounded-lg border border-border px-4 py-3 text-left transition-colors hover:border-primary hover:bg-primary/5"
+                                                >
+                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
+                                                        <Icon size={18} strokeWidth={1.6} />
+                                                    </span>
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block text-[15px] font-medium text-foreground">{typeLabels[t]}</span>
+                                                        <span className="block text-[13px] text-muted-foreground">{typeHints[t]}</span>
+                                                    </span>
+                                                    <span className="text-muted-foreground" aria-hidden>›</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                        <>
+                        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6 sm:px-8">
                             {/* Type — only show types for current tab */}
                             <div>
                                 <label className="field-label">Type</label>
@@ -421,8 +401,8 @@ export default function LiabilitiesPage() {
                                             type="button"
                                             onClick={() => setNewType(t)}
                                             className={`h-10 px-3 rounded-lg text-sm font-medium transition-colors border ${newType === t
-                                                ? 'bg-primary-soft text-primary border-primary/30'
-                                                : 'bg-background text-muted-foreground border-border hover:bg-secondary/50'
+                                                ? 'border-primary bg-primary/8 text-foreground'
+                                                : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground'
                                                 }`}
                                         >
                                             {typeLabels[t]}
@@ -453,9 +433,9 @@ export default function LiabilitiesPage() {
                                                 key={cur}
                                                 type="button"
                                                 onClick={() => setNewCurrency(cur)}
-                                                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all border ${newCurrency === cur
-                                                    ? 'bg-primary/10 text-primary border-primary/30 '
-                                                    : 'bg-background text-muted-foreground border-border hover:bg-secondary/50'
+                                                className={`h-9 px-3 rounded-lg text-[13px] font-medium transition-all border ${newCurrency === cur
+                                                    ? 'border-primary bg-primary/8 text-foreground'
+                                                    : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground'
                                                     }`}
                                             >
                                                 {cur}
@@ -484,21 +464,40 @@ export default function LiabilitiesPage() {
                             <JointOwnershipFields value={joint} onChange={setJoint} kind="liability" />
 
                             {/* Due this year: deducted in full */}
-                            <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-secondary/30">
+                            <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
                                 <div>
-                                    <p className="text-sm font-medium text-foreground">Due this year</p>
-                                    <p className="field-help">Deduct the whole amount, where your madhab allows it</p>
+                                    <p className="text-sm font-medium text-foreground">Due now</p>
+                                    <p className="field-help">
+                                        {rule === 'Twelve_Months'
+                                            ? 'Taken off in full. Otherwise twelve months of payments are taken off.'
+                                            : 'Taken off in full. Debts that aren’t due yet aren’t taken off in your school.'}
+                                    </p>
                                 </div>
-                                <Switch checked={newIsImmediate} onChange={setNewIsImmediate} label="Due this year" />
+                                <Switch checked={newIsImmediate} onChange={setNewIsImmediate} label="Due now" />
                             </div>
 
-                            <button
-                                onClick={editingLiability ? handleUpdate : handleAdd}
-                                className="w-full mt-6 py-2.5 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 transition-colors"
-                            >
-                                {editingLiability ? 'Save Changes' : `Add ${activeTabConfig.label.split(' ')[0]}`}
+                        </div>
+                        <div className="flex items-center justify-end gap-2.5 border-t border-border px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
+                            {editingLiability ? (
+                                <button
+                                    type="button"
+                                    onClick={() => { handleDelete(editingLiability.id); closeForm(); }}
+                                    className="mr-auto text-sm text-destructive underline-offset-4 hover:underline"
+                                >
+                                    Delete
+                                </button>
+                            ) : (
+                                <span className="mr-auto hidden text-[13px] text-muted-foreground sm:block">Saved to your sheet</span>
+                            )}
+                            <button type="button" onClick={closeForm} className={cn(buttonVariants({ variant: 'outline' }), 'hidden sm:inline-flex')}>
+                                Cancel
+                            </button>
+                            <button type="button" onClick={editingLiability ? handleUpdate : handleAdd} className={cn(buttonVariants(), 'flex-1 sm:flex-none')}>
+                                {editingLiability ? 'Save changes' : `Add ${typeLabels[newType].toLowerCase()}`}
                             </button>
                         </div>
+                        </>
+                        )}
                     </div>
                 </div>
             )}
