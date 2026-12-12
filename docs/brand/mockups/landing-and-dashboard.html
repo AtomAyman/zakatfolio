@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zakatfolio mockups: landing and dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<style>
+/* Reference mockup for brand guide v2. Values mirror docs/brand/tokens.css. */
+:root {
+  --bg: #F4F7F7; --surface: #FFFFFF; --ink: #10292B; --ink-2: #4A6466; --ink-3: #6B8183;
+  --rule: rgb(16 41 43 / .11); --rule-strong: rgb(16 41 43 / .5);
+  --lagoon: #0E6A66; --brass: #A87B2F; --brass-ink: #7D5A1E; --portion: #F0D594;
+  --btn: #10292B; --btn-ink: #F4F7F7;
+  --flow: rgb(16 41 43 / .10); --flow-ex: rgb(16 41 43 / .05); --thread: #C9973A;
+  --c1: #00897D; --c2: #C08A1E; --c3: #2F78C4; --c4: #4E9A3E; --c5: #A957A6;
+  --serif: 'Instrument Serif', Georgia, serif; --sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+.dark {
+  --bg: #0F1817; --surface: #152120; --ink: #E7EEEC; --ink-2: #A2B4B2; --ink-3: #7F9391;
+  --rule: rgb(231 238 236 / .09); --rule-strong: rgb(231 238 236 / .45);
+  --lagoon: #4CC0B4; --brass: #D8B166; --brass-ink: #D8B166;
+  --btn: #E7EEEC; --btn-ink: #0F1817;
+  --flow: rgb(231 238 236 / .08); --flow-ex: rgb(231 238 236 / .04); --thread: #D8B166;
+  --c1: #1FA89C; --c2: #BE9038; --c3: #5590D8; --c4: #62A855; --c5: #BC70BA;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #DADFDE; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+.screen { background: var(--bg); color: var(--ink); width: 1440px; margin: 0 auto 32px; }
+
+/* Shared pieces */
+.btn { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 8px; background: var(--btn); color: var(--btn-ink); font: 500 15px/1 var(--sans); transition: opacity .12s var(--ease); }
+.btn.sm { height: 36px; padding: 0 14px; font-size: 14px; }
+.btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.btn .car { margin-left: 10px; padding-left: 10px; border-left: 1px solid rgb(127 127 127 / .35); height: 100%; display: inline-flex; align-items: center; }
+.card { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--rule); padding: 28px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; font: 500 13px/1 var(--sans); box-shadow: inset 0 0 0 1px currentColor; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.ok { color: #1F7A4D; } .pill.due { color: #8A5A00; } .pill.late { color: #B42318; } .pill.calm { color: var(--ink-2); }
+.dark .pill.ok { color: #6FD19A; } .dark .pill.due { color: #E8B65A; } .dark .pill.late { color: #F08A7C; }
+.menuwrap { position: relative; }
+.menu { position: absolute; right: 0; top: 52px; width: 280px; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--rule), 0 16px 40px rgb(16 41 43 / .16); padding: 6px; z-index: 5; }
+.dark .menu { box-shadow: 0 0 0 1px var(--rule), 0 16px 40px rgb(0 0 0 / .5); }
+.menu div { padding: 10px 12px; border-radius: 8px; font-size: 15px; }
+.menu div span { display: block; font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.menu div:first-child { background: rgb(127 127 127 / .08); }
+.link { font-size: 15px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.leader { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; font-size: 15px; }
+.leader .dots { flex: 1; border-bottom: 1px dotted var(--rule-strong); opacity: .55; transform: translateY(-4px); }
+.leader .v { font-variant-numeric: tabular-nums; }
+.leader i { font-style: normal; color: var(--ink-3); font-size: 13px; margin-left: 6px; }
+.fn, .hero .fn { font-size: 13px; line-height: 20px; color: var(--ink-3); margin: 12px 0 0; max-width: none; }
+sup { color: var(--brass); font-size: .7em; }
+.portion { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--portion); box-shadow: inset 0 0 0 1px rgb(125 90 30 / .35); }
+
+/* ── Landing ── */
+.nav { height: 72px; display: flex; align-items: center; gap: 28px; padding: 0 64px; border-bottom: 1px solid var(--rule); }
+.nav .lk { height: 28px; margin-right: auto; }
+.nav a { font-size: 15px; color: var(--ink-2); }
+.hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 80px; align-items: center; padding: 96px 64px 112px; min-height: 760px; }
+.hero h1 { font: 400 84px/.98 var(--serif); letter-spacing: -.015em; }
+.hero h1 em { color: var(--brass-ink); }
+.hero p { font-size: 19px; line-height: 30px; color: var(--ink-2); max-width: 31rem; margin: 24px 0 36px; }
+.hero .acts { display: flex; align-items: center; gap: 12px; }
+.facts { display: flex; gap: 28px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); max-width: 31rem; }
+.right { display: flex; flex-direction: column; align-items: center; gap: 36px; }
+.tile { width: 168px; height: 168px; filter: drop-shadow(0 24px 28px rgb(16 41 43 / .22)) drop-shadow(0 4px 8px rgb(16 41 43 / .12)); }
+.dark .tile { filter: drop-shadow(0 24px 28px rgb(0 0 0 / .45)) drop-shadow(0 4px 8px rgb(0 0 0 / .3)); }
+.work { width: 100%; max-width: 460px; }
+.work .h { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
+.work .tot { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 12px; }
+.work .due { padding-top: 14px; }
+.work .due span:first-child { font: 400 20px/1 var(--serif); }
+.work .due .v { font: 400 36px/1 var(--serif); color: var(--brass-ink); }
+
+/* ── App ── */
+.app { display: grid; grid-template-columns: 232px 1fr; min-height: 960px; }
+.rail { padding: 28px 24px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; }
+.rail .lk { height: 26px; align-self: flex-start; margin-bottom: 28px; }
+.find { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--rule); color: var(--ink-3); font-size: 14px; margin-bottom: 28px; }
+.find kbd { margin-left: auto; font: 500 11px/18px var(--sans); color: var(--ink-3); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; }
+.rail a { display: flex; align-items: center; height: 34px; font-size: 15px; color: var(--ink-2); }
+.rail a.on { color: var(--ink); font-weight: 600; }
+.rail a.on::before { content: ""; width: 14px; height: 1px; background: var(--brass); margin-right: 10px; }
+.rail a .c { margin-left: auto; font-size: 13px; color: var(--ink-3); font-weight: 400; }
+.rail a .c.need { color: #8A5A00; font-size: 12px; } .dark .rail a .c.need { color: #E8B65A; }
+.rail .grp { font-size: 13px; color: var(--ink-3); margin: 24px 0 6px; }
+.rail .foot { margin-top: auto; font-size: 13px; line-height: 20px; color: var(--ink-3); }
+.rail .foot b { font-weight: 500; color: var(--ink-2); }
+
+.main { padding: 40px 56px 64px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
+.head .acts { display: flex; gap: 10px; }
+.head p { display: block; }
+.head h1 { font: 400 48px/1 var(--serif); }
+.head p { font-size: 15px; color: var(--ink-2); margin-top: 10px; }
+.figure { display: grid; grid-template-columns: auto 1fr; gap: 48px; align-items: end; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+.zcard { margin-bottom: 20px; padding-bottom: 20px; }
+.zcard .top { display: flex; justify-content: space-between; align-items: center; }
+.figure .cap { font-size: 15px; color: var(--ink-2); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.figure .big { font: 400 88px/.9 var(--serif); letter-spacing: -.01em; }
+.paid .bar { height: 2px; background: var(--rule); position: relative; margin-bottom: 12px; }
+.paid .bar i { position: absolute; left: 0; top: -1px; height: 4px; width: 40%; background: var(--lagoon); border-radius: 2px; }
+.paid .lbl { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-2); }
+.paid .lbl b { color: var(--ink); font-weight: 500; }
+.next { display: flex; align-items: center; gap: 16px; padding-top: 18px; font-size: 15px; color: var(--ink-2); }
+.next b { color: var(--ink); font-weight: 500; }
+.next .steps { display: flex; gap: 4px; }
+.next .steps i { width: 24px; height: 3px; border-radius: 2px; background: var(--rule); }
+.next .steps i.d { background: var(--lagoon); }
+.next .btn { margin-left: auto; }
+
+.cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; }
+.sec h2 { font: 400 28px/1.1 var(--serif); margin-bottom: 6px; }
+.sec .sub { font-size: 14px; color: var(--ink-2); margin-bottom: 20px; }
+.sec .views { display: flex; gap: 20px; font-size: 14px; color: var(--ink-3); margin-bottom: 8px; }
+.sec .views span.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 6px; }
+#flow { width: 100%; height: 360px; display: block; }
+#flow text { font-family: var(--sans); }
+.working .tot { border-top: 1px solid var(--rule-strong); margin-top: 6px; padding-top: 12px; font-weight: 500; }
+.working .due { padding-top: 16px; align-items: baseline; }
+.working .due span:first-child { font: 500 15px/1 var(--sans); display: flex; align-items: center; gap: 8px; }
+.working .due .v { font: 600 22px/1 var(--sans); color: var(--brass-ink); }
+.views-row { display: flex; justify-content: space-between; align-items: baseline; }
+
+/* Edge cases */
+.edges { padding: 48px 56px 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.edges h3 { grid-column: 1 / -1; font: 400 28px/1 var(--serif); margin-bottom: 4px; }
+.edge .cap { font-size: 15px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.edge .big { font: 400 clamp(44px, 4.6vw, 64px)/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
+.edge .big.long { font-size: 52px; }
+.edge p { font-size: 14px; line-height: 21px; color: var(--ink-2); margin-top: 14px; }
+.edge .tag { font-size: 12px; color: var(--ink-3); margin-bottom: 14px; }
+/* Phone */
+.phones { padding: 48px 56px 64px; display: flex; gap: 40px; align-items: flex-start; width: 760px !important; }
+.phones h3 { font: 400 28px/1 var(--serif); width: 220px; }
+.phones h3 span { display: block; font: 400 14px/21px var(--sans); color: var(--ink-2); margin-top: 12px; }
+.phone { width: 390px; height: 844px; border-radius: 44px; box-shadow: 0 0 0 10px #10292B, 0 30px 60px rgb(16 41 43 / .25); overflow: hidden; position: relative; background: var(--bg); }
+.ph { padding: 56px 20px 100px; }
+.ph h1 { font: 400 36px/1 var(--serif); }
+.ph .meta { font-size: 13px; color: var(--ink-2); margin: 8px 0 18px; }
+.ph .card { padding: 20px; margin-bottom: 14px; }
+.ph .big { font: 400 56px/1 var(--serif); margin: 6px 0 16px; }
+.ph .cap { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+.ph .acts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 16px; }
+.ph .acts .btn { justify-content: center; }
+.ph table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ph td { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.ph td:last-child { text-align: right; }
+.ph tr.t td { border-bottom: 0; font-weight: 600; }
+.ph tr.t td:last-child { color: var(--brass-ink); }
+.ph h2 { font: 400 22px/1 var(--serif); margin-bottom: 8px; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; border-top: 1px solid var(--rule); background: var(--surface); display: grid; grid-template-columns: repeat(5, 1fr); padding: 10px 6px 0; font-size: 11px; color: var(--ink-3); text-align: center; }
+.tabs span::before { content: ""; display: block; width: 22px; height: 22px; margin: 0 auto 6px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px currentColor; }
+.tabs span.on { color: var(--ink); font-weight: 600; }
+.tabs span.on::before { box-shadow: inset 0 0 0 1.5px var(--lagoon); background: rgb(14 106 102 / .08); }
+
+/* The Zakat date: bold; the countdown carries its state in colour (teal > 30 days, amber ≤ 30, red overdue) */
+.head p b.em { font-weight: 600; color: var(--ink); }
+.head p b.when { color: var(--lagoon); }
+.head p b.when.soon { color: #8A5A00; } .dark .head p b.when.soon { color: #E8B65A; }
+.head p b.when.late { color: #B42318; } .dark .head p b.when.late { color: #F08A7C; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mk" viewBox="5 5 38 38"><clipPath id="c1"><rect x="5" y="5" width="38" height="38" rx="8"/></clipPath><g clip-path="url(#c1)"><rect x="5" y="5" width="38" height="38" fill="#0E6A66"/><g fill="#0A5652"><polygon points="5,5 24,5 24,12.55 14,12.55"/><polygon points="43,43 24,43 24,35.45 34,35.45"/><polygon points="43,5 43,24 27.55,24 34,17.55 34,12.55"/><polygon points="5,43 5,24 20.45,24 14,30.45 14,35.45"/></g><polygon points="14,12.55 34,12.55 34,17.55 21.1,30.45 34,30.45 34,35.45 14,35.45 14,30.45 26.9,17.55 14,17.55" fill="#D8B166"/><rect x="14" y="12.55" width="5.5" height="5" fill="#F0D594"/><g stroke="#052826" stroke-width="1.3" fill="none"><polygon points="14,12.55 34,12.55 34,17.55 21.1,30.45 34,30.45 34,35.45 14,35.45 14,30.45 26.9,17.55 14,17.55"/><path d="M14 12.55 L0 -1.45 M34 12.55 L48 -1.45 M34 35.45 L48 49.45 M14 35.45 L0 49.45 M24 12.55 V0 M24 35.45 V48 M20.45 24 H0 M27.55 24 H48 M19.5 12.55 V17.55"/></g></g></symbol>
+</defs></svg>
+
+<template id="landing">
+  <div class="screen">
+    <nav class="nav"><img class="lk" data-logo alt="Zakatfolio"><a>How it works</a><a>Madhabs</a><a>Privacy</a><a>Sign in</a><span class="btn sm">Get started</span></nav>
+    <div class="hero">
+      <div>
+        <h1>Zakat, made <em>clear.</em></h1>
+        <p>Know what you owe and why, line by line, for your madhab. Your numbers stay in your own Google Sheet.</p>
+        <div class="acts"><span class="btn">Calculate my Zakat</span><span class="btn quiet">Try it without signing up</span></div>
+        <div class="facts"><span>All four madhabs</span><span>Hijri Zakat date</span><span>No bank linking</span></div>
+      </div>
+      <div class="right">
+        <svg class="tile" viewBox="0 0 38 38" aria-label="The Zakatfolio tile">
+          <defs><clipPath id="tc"><rect width="38" height="38" rx="8"/></clipPath>
+          <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>
+          <g clip-path="url(#tc)"><svg width="38" height="38" viewBox="5 5 38 38"><use href="#mk" x="5" y="5" width="38" height="38"/></svg><rect width="38" height="38" fill="url(#gl)"/></g>
+          <rect x=".35" y=".35" width="37.3" height="37.3" rx="7.7" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width=".5"/>
+        </svg>
+        <div class="work num">
+          <div class="h"><span>This year's working · Hanafi</span><span>USD</span></div>
+          <div class="leader"><span>Cash</span><span class="dots"></span><span class="v">40,000</span></div>
+          <div class="leader"><span>Gold and silver<i>85 g · 21k</i></span><span class="dots"></span><span class="v">50,000</span></div>
+          <div class="leader"><span>Stocks and funds</span><span class="dots"></span><span class="v">200,000</span></div>
+          <div class="leader"><span>Retirement<i>after tax and penalty <sup>†</sup></i></span><span class="dots"></span><span class="v">100,000</span></div>
+          <div class="leader"><span>Crypto</span><span class="dots"></span><span class="v">60,000</span></div>
+          <div class="leader tot"><span>Zakatable wealth</span><span class="dots"></span><span class="v">450,000</span></div>
+          <div class="leader due"><span>Zakat at 2.5%</span><span class="dots"></span><span class="v">$11,250</span></div>
+          <p class="fn"><sup>†</sup> Every line explains itself when you tap it. Sample figures.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="app">
+  <div class="screen app">
+    <aside class="rail">
+      <img class="lk" data-logo alt="Zakatfolio">
+      <div class="find"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find anything<kbd>⌘K</kbd></div>
+      <a class="on">This year</a>
+      <a>Assets <span class="c need">1 needs a figure</span></a>
+      <a>Debts</a>
+      <a>Payments</a>
+      <a>Past years</a>
+      <div class="grp">Tools</div>
+      <a>Interest</a>
+      <a>Import a statement</a>
+      <a>Settings</a>
+      <p class="foot"><b>Saved to your sheet</b><br>Zakatfolio 1448 · 2 min ago</p>
+    </aside>
+    <main class="main">
+      <div class="head">
+        <div><h1>Folio 1448</h1><p>Hanafi · gold nisab · due <b class="em">1 Ramadan 1448</b> (8 Feb 2027), <b class="em when">in 58 days</b></p></div>
+        <div class="acts"><span class="btn quiet">Add an asset</span>
+          <div class="menuwrap"><span class="btn">Record a payment<span class="car">▾</span></span>
+            <div class="menu" data-open hidden><div>One payment<span>Paid today, to one or more recipients</span></div><div>In instalments<span>Spread it monthly until your Zakat date</span></div></div></div></div>
+      </div>
+
+      <div class="card zcard">
+      <div class="figure num">
+        <div><div class="cap"><span class="portion"></span>Zakat due <span class="pill ok">Above nisab</span></div><div class="big">$11,250</div></div>
+        <div class="paid"><div class="bar"><i></i></div><div class="lbl"><span>Paid <b>$4,500</b> (40%)</span><span>Left to pay <b>$6,750</b></span></div></div>
+      </div>
+
+      <div class="next"><span class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></span><span><b>Next: review your figures.</b> What you own and what you owe are done.</span><span class="btn sm quiet">Review figures</span></div>
+      </div>
+
+      <div class="cols">
+        <section class="sec card">
+          <div class="views-row"><h2>Where your wealth goes</h2><div class="views"><span class="on">Flow</span><span>Table</span></div></div>
+          <p class="sub">What you keep, what isn't zakatable, and the 2.5% that is Zakat</p>
+          <svg id="flow" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet"></svg>
+        </section>
+        <section class="sec card working num">
+          <h2>The working</h2>
+          <p class="sub">From what you own to what you owe</p>
+          <div class="leader"><span>Everything you own</span><span class="dots"></span><span class="v">500,000</span></div>
+          <div class="leader"><span>Not zakatable <sup>†</sup></span><span class="dots"></span><span class="v">−50,000</span></div>
+          <div class="leader"><span>Debts due now</span><span class="dots"></span><span class="v">0</span></div>
+          <div class="leader tot"><span>Zakatable wealth</span><span class="dots"></span><span class="v">450,000</span></div>
+          <div class="leader"><span>Nisab, 87.48 g of gold</span><span class="dots"></span><span class="v">10,880</span></div>
+          <div class="leader due"><span><span class="portion"></span>Zakat at 2.5%</span><span class="dots"></span><span class="v">$11,250</span></div>
+          <p class="fn"><sup>†</sup> Retirement is counted after the estimated tax and early-withdrawal penalty. <span class="link" style="font-size:13px">Why?</span></p>
+        </section>
+      </div>
+    </main>
+  </div>
+</template>
+
+
+<template id="edges">
+  <div class="screen edges num">
+    <h3>The hard cases</h3>
+    <div class="card edge"><div class="tag">A large amount</div><div class="cap"><span class="portion"></span>Zakat due <span class="pill ok">Above nisab</span></div><div class="big long">$31,250,000</div><p>Long figures step down a size so they stay on one line.</p></div>
+    <div class="card edge"><div class="tag">Below nisab</div><div class="cap">Zakat due <span class="pill calm">Below nisab</span></div><div class="big">$0</div><p>You own $7,420, less than nisab ($10,880 today), so no Zakat is due this year. We'll keep watching prices until your Zakat date.</p></div>
+    <div class="card edge"><div class="tag">Paid in full</div><div class="cap"><span class="portion"></span>Zakat for 1448 <span class="pill ok">Paid in full</span></div><div class="big">$11,250</div><p>Paid on 3 Feb 2027 to 3 recipients. <span class="link" style="font-size:14px">See the record</span></p></div>
+    <div class="card edge"><div class="tag">Close to the date</div><div class="cap"><span class="portion"></span>Zakat due <span class="pill due">Due in 12 days</span></div><div class="big">$6,750</div><p>Left to pay of $11,250. Amber starts 30 days before your Zakat date.</p></div>
+    <div class="card edge"><div class="tag">Past the date</div><div class="cap"><span class="portion"></span>Zakat due <span class="pill late">Overdue by 4 days</span></div><div class="big">$6,750</div><p>Still left to pay. Record each payment as you make it.</p></div>
+    <div class="card edge"><div class="tag">Missing a figure</div><div class="cap"><span class="portion"></span>Zakat due, at least <span class="pill due">1 needs a figure</span></div><div class="big">$9,890</div><p>Apple shares have no zakatable figure yet, so the total says "at least". <span class="link" style="font-size:14px">Add the figure</span></p></div>
+  </div>
+</template>
+<template id="phone">
+  <div class="screen phones">
+    <h3>On a phone<span>The big figure shrinks, the menu becomes a tab bar, and the chart opens as a table. Buttons go full width.</span></h3>
+    <div class="phone"><div class="ph num">
+      <h1>Folio 1448</h1>
+      <p class="meta">Hanafi · due <b style="font-weight:600;color:var(--ink)">1 Ramadan</b> (8 Feb 2027), <b style="font-weight:600;color:var(--lagoon)">in 58 days</b></p>
+      <div class="card">
+        <div class="cap"><span class="portion"></span>Zakat due <span class="pill ok">Above nisab</span></div>
+        <div class="big">$11,250</div>
+        <div class="paid"><div class="bar"><i></i></div><div class="lbl"><span>Paid <b>$4,500</b> (40%)</span><span>Left <b>$6,750</b></span></div></div>
+        <div class="acts"><span class="btn">Record a payment</span><span class="btn quiet">Review figures</span></div>
+      </div>
+      <div class="card">
+        <h2>Where your wealth goes</h2>
+        <table><tr><td>Cash</td><td>$40,000</td></tr><tr><td>Gold and silver</td><td>$50,000</td></tr><tr><td>Stocks and funds</td><td>$200,000</td></tr><tr><td>Retirement <sup>†</sup></td><td>$100,000</td></tr><tr><td>Crypto</td><td>$60,000</td></tr><tr class="t"><td>Zakat at 2.5%</td><td>$11,250</td></tr></table>
+      </div>
+    </div>
+    <div class="tabs"><span class="on">This year</span><span>Assets</span><span>Payments</span><span>Past years</span><span>More</span></div></div>
+  </div>
+</template>
+<div id="out"></div>
+
+<script>
+(() => {
+  const mode = new URLSearchParams(location.search).get('v') || 'all';
+  const out = document.getElementById('out');
+  const add = (id, dark) => {
+    const n = document.getElementById(id).content.firstElementChild.cloneNode(true);
+    if (dark) n.classList.add('dark');
+    n.querySelectorAll('[data-logo]').forEach(i => i.src = '../logo/zakatfolio-lockup' + (dark ? '-reverse' : '') + '.svg');
+    n.dataset.name = id + (dark ? '-dark' : '-light');
+    out.appendChild(n);
+    if (id === 'app') drawFlow(n.querySelector('#flow'));
+  };
+  add('landing', false); add('landing', true); add('app', false); add('app', true); add('edges', false); add('phone', false);
+
+  function drawFlow(svg) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const el = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+    const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+    const A = [['Cash',40000,0,'--c1'],['Gold and silver',50000,0,'--c2'],['Stocks and funds',200000,0,'--c3'],['Retirement',150000,50000,'--c4'],['Crypto',60000,0,'--c5']];
+    const H = 360, T = 6, gap = 14, xL = 128, xR = 500, w = 5;
+    const total = A.reduce((s, a) => s + a[1], 0);
+    const k = (H - T * 2 - gap * 4) / total;
+    const zak = A.reduce((s, a) => s + (a[1] - a[2]) * .025, 0), ex = A.reduce((s, a) => s + a[2], 0), kept = total - zak - ex;
+    const rg = 24, rk = (H - T * 2 - rg * 2) / total;
+    const R = { kept: { y: T, h: kept * rk }, zakat: { y: T + kept * rk + rg, h: 3 } };
+    R.ex = { y: R.zakat.y + R.zakat.h + rg, h: ex * rk };
+    const cur = { kept: R.kept.y, zakat: R.zakat.y, ex: R.ex.y };
+    const band = (y0, y1, h0, h1, fill) => { const m = (xL + w + xR) / 2;
+      el('path', { d: `M${xL+w},${y0} C${m},${y0} ${m},${y1} ${xR},${y1} L${xR},${y1+h1} C${m},${y1+h1} ${m},${y0+h0} ${xL+w},${y0+h0} Z`, fill }); };
+    const threads = [];
+    let y = T;
+    for (const [name, v, e, c] of A) {
+      const h = v * k; let yy = y;
+      for (const [to, val] of [['kept', (v - e) * .975], ['ex', e], ['zakat', (v - e) * .025]]) {
+        if (val <= 0) continue;
+        const hl = val * k, hr = val * rk, y0 = yy, y1 = cur[to];
+        if (to === 'zakat') threads.push(() => { const m = (xL + w + xR) / 2, a = y0 + hl / 2, b = R.zakat.y + 1.5;
+          el('path', { d: `M${xL+w},${a} C${m},${a} ${m},${b} ${xR},${b}`, fill: 'none', stroke: 'var(--thread)', 'stroke-width': 1.5 }); });
+        else band(y0, y1, hl, hr, to === 'kept' ? 'var(--flow)' : 'var(--flow-ex)');
+        yy += hl; cur[to] += to === 'zakat' ? 0 : hr;
+      }
+      el('rect', { x: xL, y, width: w, height: h, rx: 2, fill: `var(${c})` });
+      el('text', { x: xL - 14, y: y + h / 2 - 1, 'text-anchor': 'end', 'font-size': 14, fill: 'var(--ink)' }).textContent = name;
+      el('text', { x: xL - 14, y: y + h / 2 + 16, 'text-anchor': 'end', 'font-size': 12.5, fill: 'var(--ink-3)' }).textContent = fmt(v);
+      y += h + gap;
+    }
+    threads.forEach(f => f());
+    const lab = (key, name, val, color, weight) => { const n = R[key];
+      el('rect', { x: xR, y: n.y, width: w, height: n.h, rx: 2, fill: color });
+      el('text', { x: xR + 16, y: n.y + n.h / 2 - 1, 'font-size': 14, fill: key === 'zakat' ? 'var(--brass-ink)' : 'var(--ink)', 'font-weight': weight }).textContent = name;
+      el('text', { x: xR + 16, y: n.y + n.h / 2 + 16, 'font-size': 12.5, fill: 'var(--ink-3)' }).textContent = val; };
+    lab('kept', 'Kept', fmt(kept), 'var(--ink-3)', 400);
+    lab('zakat', 'Zakat due', fmt(zak) + ' · 2.5%', 'var(--thread)', 600);
+    lab('ex', 'Not zakatable', fmt(ex), 'var(--rule-strong)', 400);
+  }
+})();
+</script>
+</body>
+</html>

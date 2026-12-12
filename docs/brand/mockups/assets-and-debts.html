@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Zakatfolio mockups: assets and debts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<style>
+/* Reference mockup for brand guide v2. Values mirror docs/brand/tokens.css. */
+:root {
+  --bg: #F4F7F7; --surface: #FFFFFF; --ink: #10292B; --ink-2: #4A6466; --ink-3: #6B8183;
+  --rule: rgb(16 41 43 / .11); --rule-strong: rgb(16 41 43 / .5);
+  --lagoon: #0E6A66; --brass: #A87B2F; --brass-ink: #7D5A1E; --portion: #F0D594;
+  --btn: #10292B; --btn-ink: #F4F7F7;
+  --flow: rgb(16 41 43 / .10); --flow-ex: rgb(16 41 43 / .05); --thread: #C9973A;
+  --c1: #00897D; --c2: #C08A1E; --c3: #2F78C4; --c4: #4E9A3E; --c5: #A957A6;
+  --serif: 'Instrument Serif', Georgia, serif; --sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+.dark {
+  --bg: #0F1817; --surface: #152120; --ink: #E7EEEC; --ink-2: #A2B4B2; --ink-3: #7F9391;
+  --rule: rgb(231 238 236 / .09); --rule-strong: rgb(231 238 236 / .45);
+  --lagoon: #4CC0B4; --brass: #D8B166; --brass-ink: #D8B166;
+  --btn: #E7EEEC; --btn-ink: #0F1817;
+  --flow: rgb(231 238 236 / .08); --flow-ex: rgb(231 238 236 / .04); --thread: #D8B166;
+  --c1: #1FA89C; --c2: #BE9038; --c3: #5590D8; --c4: #62A855; --c5: #BC70BA;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #DADFDE; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+.screen { background: var(--bg); color: var(--ink); width: 1440px; margin: 0 auto 32px; }
+
+/* Shared pieces */
+.btn { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 8px; background: var(--btn); color: var(--btn-ink); font: 500 15px/1 var(--sans); transition: opacity .12s var(--ease); }
+.btn.sm { height: 36px; padding: 0 14px; font-size: 14px; }
+.btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.btn .car { margin-left: 10px; padding-left: 10px; border-left: 1px solid rgb(127 127 127 / .35); height: 100%; display: inline-flex; align-items: center; }
+.card { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--rule); padding: 28px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; font: 500 13px/1 var(--sans); box-shadow: inset 0 0 0 1px currentColor; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.ok { color: #1F7A4D; } .pill.due { color: #8A5A00; } .pill.late { color: #B42318; } .pill.calm { color: var(--ink-2); }
+.dark .pill.ok { color: #6FD19A; } .dark .pill.due { color: #E8B65A; } .dark .pill.late { color: #F08A7C; }
+.menuwrap { position: relative; }
+.menu { position: absolute; right: 0; top: 52px; width: 280px; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--rule), 0 16px 40px rgb(16 41 43 / .16); padding: 6px; z-index: 5; }
+.dark .menu { box-shadow: 0 0 0 1px var(--rule), 0 16px 40px rgb(0 0 0 / .5); }
+.menu div { padding: 10px 12px; border-radius: 8px; font-size: 15px; }
+.menu div span { display: block; font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.menu div:first-child { background: rgb(127 127 127 / .08); }
+.link { font-size: 15px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.leader { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; font-size: 15px; }
+.leader .dots { flex: 1; border-bottom: 1px dotted var(--rule-strong); opacity: .55; transform: translateY(-4px); }
+.leader .v { font-variant-numeric: tabular-nums; }
+.leader i { font-style: normal; color: var(--ink-3); font-size: 13px; margin-left: 6px; }
+.fn, .hero .fn { font-size: 13px; line-height: 20px; color: var(--ink-3); margin: 12px 0 0; max-width: none; }
+sup { color: var(--brass); font-size: .7em; }
+.portion { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--portion); box-shadow: inset 0 0 0 1px rgb(125 90 30 / .35); }
+
+/* ── Landing ── */
+.nav { height: 72px; display: flex; align-items: center; gap: 28px; padding: 0 64px; border-bottom: 1px solid var(--rule); }
+.nav .lk { height: 28px; margin-right: auto; }
+.nav a { font-size: 15px; color: var(--ink-2); }
+.hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 80px; align-items: center; padding: 96px 64px 112px; min-height: 760px; }
+.hero h1 { font: 400 84px/.98 var(--serif); letter-spacing: -.015em; }
+.hero h1 em { color: var(--brass-ink); }
+.hero p { font-size: 19px; line-height: 30px; color: var(--ink-2); max-width: 31rem; margin: 24px 0 36px; }
+.hero .acts { display: flex; align-items: center; gap: 12px; }
+.facts { display: flex; gap: 28px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); max-width: 31rem; }
+.right { display: flex; flex-direction: column; align-items: center; gap: 36px; }
+.tile { width: 168px; height: 168px; filter: drop-shadow(0 24px 28px rgb(16 41 43 / .22)) drop-shadow(0 4px 8px rgb(16 41 43 / .12)); }
+.dark .tile { filter: drop-shadow(0 24px 28px rgb(0 0 0 / .45)) drop-shadow(0 4px 8px rgb(0 0 0 / .3)); }
+.work { width: 100%; max-width: 460px; }
+.work .h { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
+.work .tot { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 12px; }
+.work .due { padding-top: 14px; }
+.work .due span:first-child { font: 400 20px/1 var(--serif); }
+.work .due .v { font: 400 36px/1 var(--serif); color: var(--brass-ink); }
+
+/* ── App ── */
+.app { display: grid; grid-template-columns: 232px 1fr; min-height: 960px; }
+.rail { padding: 28px 24px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; }
+.rail .lk { height: 26px; align-self: flex-start; margin-bottom: 28px; }
+.find { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--rule); color: var(--ink-3); font-size: 14px; margin-bottom: 28px; }
+.find kbd { margin-left: auto; font: 500 11px/18px var(--sans); color: var(--ink-3); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; }
+.rail a { display: flex; align-items: center; height: 34px; font-size: 15px; color: var(--ink-2); }
+.rail a.on { color: var(--ink); font-weight: 600; }
+.rail a.on::before { content: ""; width: 14px; height: 1px; background: var(--brass); margin-right: 10px; }
+.rail a .c { margin-left: auto; font-size: 13px; color: var(--ink-3); font-weight: 400; }
+.rail a .c.need { color: #8A5A00; font-size: 12px; } .dark .rail a .c.need { color: #E8B65A; }
+.rail .grp { font-size: 13px; color: var(--ink-3); margin: 24px 0 6px; }
+.rail .foot { margin-top: auto; font-size: 13px; line-height: 20px; color: var(--ink-3); }
+.rail .foot b { font-weight: 500; color: var(--ink-2); }
+
+.main { padding: 40px 56px 64px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
+.head .acts { display: flex; gap: 10px; }
+.head p { display: block; }
+.head h1 { font: 400 48px/1 var(--serif); }
+.head p { font-size: 15px; color: var(--ink-2); margin-top: 10px; }
+.figure { display: grid; grid-template-columns: auto 1fr; gap: 48px; align-items: end; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+.zcard { margin-bottom: 20px; padding-bottom: 20px; }
+.zcard .top { display: flex; justify-content: space-between; align-items: center; }
+.figure .cap { font-size: 15px; color: var(--ink-2); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.figure .big { font: 400 88px/.9 var(--serif); letter-spacing: -.01em; }
+.paid .bar { height: 2px; background: var(--rule); position: relative; margin-bottom: 12px; }
+.paid .bar i { position: absolute; left: 0; top: -1px; height: 4px; width: 40%; background: var(--lagoon); border-radius: 2px; }
+.paid .lbl { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-2); }
+.paid .lbl b { color: var(--ink); font-weight: 500; }
+.next { display: flex; align-items: center; gap: 16px; padding-top: 18px; font-size: 15px; color: var(--ink-2); }
+.next b { color: var(--ink); font-weight: 500; }
+.next .steps { display: flex; gap: 4px; }
+.next .steps i { width: 24px; height: 3px; border-radius: 2px; background: var(--rule); }
+.next .steps i.d { background: var(--lagoon); }
+.next .btn { margin-left: auto; }
+
+.cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; }
+.sec h2 { font: 400 28px/1.1 var(--serif); margin-bottom: 6px; }
+.sec .sub { font-size: 14px; color: var(--ink-2); margin-bottom: 20px; }
+.sec .views { display: flex; gap: 20px; font-size: 14px; color: var(--ink-3); margin-bottom: 8px; }
+.sec .views span.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 6px; }
+#flow { width: 100%; height: 360px; display: block; }
+#flow text { font-family: var(--sans); }
+.working .tot { border-top: 1px solid var(--rule-strong); margin-top: 6px; padding-top: 12px; font-weight: 500; }
+.working .due { padding-top: 16px; align-items: baseline; }
+.working .due span:first-child { font: 500 15px/1 var(--sans); display: flex; align-items: center; gap: 8px; }
+.working .due .v { font: 600 22px/1 var(--sans); color: var(--brass-ink); }
+.views-row { display: flex; justify-content: space-between; align-items: baseline; }
+
+/* Edge cases */
+.edges { padding: 48px 56px 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.edges h3 { grid-column: 1 / -1; font: 400 28px/1 var(--serif); margin-bottom: 4px; }
+.edge .cap { font-size: 15px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.edge .big { font: 400 clamp(44px, 4.6vw, 64px)/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
+.edge .big.long { font-size: 52px; }
+.edge p { font-size: 14px; line-height: 21px; color: var(--ink-2); margin-top: 14px; }
+.edge .tag { font-size: 12px; color: var(--ink-3); margin-bottom: 14px; }
+/* Phone */
+.phones { padding: 48px 56px 64px; display: flex; gap: 40px; align-items: flex-start; width: 760px !important; }
+.phones h3 { font: 400 28px/1 var(--serif); width: 220px; }
+.phones h3 span { display: block; font: 400 14px/21px var(--sans); color: var(--ink-2); margin-top: 12px; }
+.phone { width: 390px; height: 844px; border-radius: 44px; box-shadow: 0 0 0 10px #10292B, 0 30px 60px rgb(16 41 43 / .25); overflow: hidden; position: relative; background: var(--bg); }
+.ph { padding: 56px 20px 100px; }
+.ph h1 { font: 400 36px/1 var(--serif); }
+.ph .meta { font-size: 13px; color: var(--ink-2); margin: 8px 0 18px; }
+.ph .card { padding: 20px; margin-bottom: 14px; }
+.ph .big { font: 400 56px/1 var(--serif); margin: 6px 0 16px; }
+.ph .cap { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+.ph .acts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 16px; }
+.ph .acts .btn { justify-content: center; }
+.ph table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ph td { padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.ph td:last-child { text-align: right; }
+.ph tr.t td { border-bottom: 0; font-weight: 600; }
+.ph tr.t td:last-child { color: var(--brass-ink); }
+.ph h2 { font: 400 22px/1 var(--serif); margin-bottom: 8px; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; border-top: 1px solid var(--rule); background: var(--surface); display: grid; grid-template-columns: repeat(5, 1fr); padding: 10px 6px 0; font-size: 11px; color: var(--ink-3); text-align: center; }
+.tabs span::before { content: ""; display: block; width: 22px; height: 22px; margin: 0 auto 6px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px currentColor; }
+.tabs span.on { color: var(--ink); font-weight: 600; }
+.tabs span.on::before { box-shadow: inset 0 0 0 1.5px var(--lagoon); background: rgb(14 106 102 / .08); }
+
+/* The Zakat date: bold; the countdown carries its state in colour (teal > 30 days, amber ≤ 30, red overdue) */
+.head p b.em { font-weight: 600; color: var(--ink); }
+.head p b.when { color: var(--lagoon); }
+.head p b.when.soon { color: #8A5A00; } .dark .head p b.when.soon { color: #E8B65A; }
+.head p b.when.late { color: #B42318; } .dark .head p b.when.late { color: #F08A7C; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mk" viewBox="5 5 38 38"><clipPath id="c1"><rect x="5" y="5" width="38" height="38" rx="8"/></clipPath><g clip-path="url(#c1)"><rect x="5" y="5" width="38" height="38" fill="#0E6A66"/><g fill="#0A5652"><polygon points="5,5 24,5 24,12.55 14,12.55"/><polygon points="43,43 24,43 24,35.45 34,35.45"/><polygon points="43,5 43,24 27.55,24 34,17.55 34,12.55"/><polygon points="5,43 5,24 20.45,24 14,30.45 14,35.45"/></g><polygon points="14,12.55 34,12.55 34,17.55 21.1,30.45 34,30.45 34,35.45 14,35.45 14,30.45 26.9,17.55 14,17.55" fill="#D8B166"/><rect x="14" y="12.55" width="5.5" height="5" fill="#F0D594"/><g stroke="#052826" stroke-width="1.3" fill="none"><polygon points="14,12.55 34,12.55 34,17.55 21.1,30.45 34,30.45 34,35.45 14,35.45 14,30.45 26.9,17.55 14,17.55"/><path d="M14 12.55 L0 -1.45 M34 12.55 L48 -1.45 M34 35.45 L48 49.45 M14 35.45 L0 49.45 M24 12.55 V0 M24 35.45 V48 M20.45 24 H0 M27.55 24 H48 M19.5 12.55 V17.55"/></g></g></symbol>
+</defs></svg>
+<style>
+/* ── Assets and debts pages ── */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
+.page-head h1 { font: 400 48px/1 var(--serif); }
+.page-head p { font-size: 15px; color: var(--ink-2); margin-top: 10px; }
+.page-head p b { font-weight: 600; color: var(--ink); }
+.page-head .acts { display: flex; gap: 10px; }
+.sum { display: flex; gap: 48px; padding: 20px 28px; margin-bottom: 20px; }
+.sum div { font-size: 14px; color: var(--ink-2); }
+.sum b { display: block; font: 500 22px/1.2 var(--sans); color: var(--ink); margin-top: 4px; letter-spacing: -.01em; }
+.sum .z b { color: var(--brass-ink); }
+.group { margin-bottom: 16px; padding: 8px 28px 12px; }
+.group .gh { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 0 10px; border-bottom: 1px solid var(--rule); }
+.group .gh h2 { font: 400 24px/1 var(--serif); }
+.group .gh span { font-size: 14px; color: var(--ink-2); }
+.cols-h, .row { display: grid; grid-template-columns: 1fr 140px 140px 160px 24px; gap: 16px; align-items: center; }
+.cols-h { font-size: 13px; color: var(--ink-3); padding: 12px 0 6px; }
+.cols-h span:not(:first-child), .row > span:not(:first-child) { text-align: right; }
+.row { padding: 14px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+.row:first-of-type { border-top: 0; }
+.row .nm { display: flex; flex-direction: column; gap: 4px; }
+.row .nm small { font-size: 13px; color: var(--ink-3); }
+.row .nm .line { display: flex; align-items: center; gap: 10px; }
+.row .muted { color: var(--ink-3); }
+.row .more { color: var(--ink-3); text-align: center; }
+.row .z { color: var(--brass-ink); }
+.row.attention { background: rgb(138 90 0 / .045); margin: 0 -28px; padding-left: 28px; padding-right: 28px; }
+.add-row { display: flex; align-items: center; gap: 8px; padding: 14px 0 6px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
+.add-row span { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 5px; color: var(--ink); }
+
+/* Side panel */
+.shell { position: relative; overflow: hidden; }
+.scrim { position: absolute; inset: 0; background: rgb(16 41 43 / .28); }
+.dark .scrim { background: rgb(0 0 0 / .5); }
+.panel-side { position: absolute; top: 0; right: 0; bottom: 0; width: 520px; background: var(--surface); box-shadow: -1px 0 0 var(--rule), -24px 0 60px rgb(16 41 43 / .18); display: flex; flex-direction: column; }
+.ps-head { padding: 28px 32px 20px; border-bottom: 1px solid var(--rule); }
+.ps-head .crumbs { font-size: 13px; color: var(--ink-3); margin-bottom: 10px; display: flex; justify-content: space-between; }
+.ps-head h2 { font: 400 32px/1 var(--serif); }
+.ps-body { padding: 24px 32px; flex: 1; overflow: hidden; }
+.ps-foot { padding: 16px 32px; border-top: 1px solid var(--rule); display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+.ps-foot .note { margin-right: auto; font-size: 13px; color: var(--ink-3); }
+.choice { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--rule); margin-bottom: 8px; }
+.choice .ic { width: 36px; height: 36px; border-radius: 8px; background: rgb(14 106 102 / .08); display: grid; place-items: center; color: var(--lagoon); flex: none; }
+.choice .ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.choice b { display: block; font-weight: 500; font-size: 15px; }
+.choice small { font-size: 13px; color: var(--ink-3); }
+.choice.on { box-shadow: inset 0 0 0 1.5px var(--lagoon); background: rgb(14 106 102 / .04); }
+.choice .go { margin-left: auto; color: var(--ink-3); }
+.choice-grp { font-size: 13px; color: var(--ink-3); margin: 16px 0 8px; }
+.choice-grp:first-child { margin-top: 0; }
+.field { margin-bottom: 20px; }
+.field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.field .hint { font-size: 13px; color: var(--ink-3); margin-top: 6px; line-height: 19px; }
+.input { height: 44px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ink-3); background: var(--surface); display: flex; align-items: center; padding: 0 14px; font-size: 15px; gap: 10px; }
+.input .unit { margin-left: auto; color: var(--ink-3); }
+.input.focus { box-shadow: inset 0 0 0 1.5px var(--lagoon), 0 0 0 3px rgb(14 106 102 / .18); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.segm { display: flex; padding: 3px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--rule); }
+.segm span { flex: 1; height: 36px; display: grid; place-items: center; font-size: 14px; color: var(--ink-2); border-radius: 7px; }
+.segm span.on { background: var(--btn); color: var(--btn-ink); font-weight: 500; }
+.toggle { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--rule); }
+.sw { width: 40px; height: 24px; border-radius: 12px; background: var(--lagoon); position: relative; flex: none; margin-top: 2px; }
+.sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.toggle b { font-weight: 500; font-size: 15px; display: block; }
+.toggle small { font-size: 13px; line-height: 19px; color: var(--ink-2); display: block; margin-top: 4px; }
+.live { margin-top: 24px; padding: 18px 20px; border-radius: 10px; background: rgb(240 213 148 / .18); display: flex; justify-content: space-between; align-items: baseline; }
+.dark .live { background: rgb(240 213 148 / .07); }
+.live span { font-size: 14px; color: var(--ink-2); }
+.live b { font: 500 22px/1 var(--sans); }
+.live small { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+
+/* Debts */
+.drow { display: grid; grid-template-columns: 1fr 150px 150px 24px; gap: 16px; align-items: center; padding: 16px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+.drow:first-of-type { border-top: 0; }
+.drow > span:not(:first-child) { text-align: right; }
+.drow .nm small { display: block; font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+.drow .why { display: block; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+.dcols { display: grid; grid-template-columns: 1fr 150px 150px 24px; gap: 16px; font-size: 13px; color: var(--ink-3); padding: 12px 0 6px; }
+.dcols span:not(:first-child) { text-align: right; }
+
+/* Phone sheet */
+.phwrap { padding: 48px 56px 64px; display: flex; gap: 48px; align-items: flex-start; }
+.phwrap h3 { font: 400 28px/1 var(--serif); width: 240px; }
+.phwrap h3 span { display: block; font: 400 14px/21px var(--sans); color: var(--ink-2); margin-top: 12px; }
+.phone .scrim { border-radius: 44px; }
+.sheet-b { position: absolute; left: 0; right: 0; bottom: 0; top: 120px; background: var(--surface); border-radius: 20px 20px 0 0; padding: 12px 20px 24px; box-shadow: 0 -12px 40px rgb(16 41 43 / .2); }
+.sheet-b .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--rule-strong); opacity: .4; margin: 0 auto 16px; }
+.sheet-b h2 { font: 400 28px/1 var(--serif); margin-bottom: 4px; }
+.sheet-b .crumbs { font-size: 13px; color: var(--ink-3); margin-bottom: 18px; }
+.sheet-b .ps-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 34px; background: var(--surface); }
+.sheet-b .ps-foot .btn { flex: 1; justify-content: center; }
+</style>
+
+<template id="assets">
+  <div class="screen app">
+    <aside class="rail">
+      <img class="lk" data-logo alt="Zakatfolio">
+      <div class="find"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find anything<kbd>⌘K</kbd></div>
+      <a>This year</a><a class="on">Assets <span class="c need">1 needs a figure</span></a><a>Debts</a><a>Payments</a><a>Past years</a>
+      <div class="grp">Tools</div><a>Interest</a><a>Import a statement</a><a>Settings</a>
+      <p class="foot"><b>Saved to your sheet</b><br>Zakatfolio 1448 · 2 min ago</p>
+    </aside>
+    <main class="main shell">
+      <div class="page-head">
+        <div><h1>What you own</h1><p>Folio 1448 · Hanafi · values in USD at today's prices</p></div>
+        <div class="acts"><span class="btn quiet">Import a statement</span><span class="btn">Add an asset</span></div>
+      </div>
+      <div class="card sum num">
+        <div>Everything you own<b>$500,370</b></div>
+        <div>Not zakatable<b>−$50,000</b></div>
+        <div>Zakatable, at least<b>$408,370</b></div>
+        <div class="z">Zakat on assets<b>$10,209</b></div>
+      </div>
+
+      <div class="card group num">
+        <div class="gh"><h2>Money</h2><span>$40,000</span></div>
+        <div class="cols-h"><span>Asset</span><span>Value</span><span>Not zakatable</span><span>Zakatable</span><span></span></div>
+        <div class="row"><span class="nm">Savings and current accounts<small>Bank · USD</small></span><span>$32,000</span><span class="muted">–</span><span>$32,000</span><span class="more">⋯</span></div>
+        <div class="row"><span class="nm">Cash at home<small>Cash · PKR 2,240,000 at 1 PKR = 0.00357 USD, locked 3 Nov</small></span><span>$8,000</span><span class="muted">–</span><span>$8,000</span><span class="more">⋯</span></div>
+      </div>
+
+      <div class="card group num">
+        <div class="gh"><h2>Investments</h2><span>$410,000</span></div>
+        <div class="cols-h"><span>Asset</span><span>Value</span><span>Not zakatable</span><span>Zakatable</span><span></span></div>
+        <div class="row"><span class="nm">Index funds<small>Stocks · selling within the year, counted in full</small></span><span>$158,000</span><span class="muted">–</span><span>$158,000</span><span class="more">⋯</span></div>
+        <div class="row attention"><span class="nm"><span class="line">Apple shares <span class="pill due">Needs a figure</span></span><small>Stocks · held long term. Zakat depends on what the company holds. <span class="link" style="font-size:13px">Look it up from filings</span></small></span><span>$42,000</span><span class="muted">?</span><span class="muted">pending</span><span class="more">⋯</span></div>
+        <div class="row"><span class="nm">401(k)<small>Retirement · after estimated tax and early-withdrawal penalty <sup>†</sup></small></span><span>$150,000</span><span>−$50,000</span><span>$100,000</span><span class="more">⋯</span></div>
+        <div class="row"><span class="nm">Bitcoin<small>Crypto · held as money</small></span><span>$60,000</span><span class="muted">–</span><span>$60,000</span><span class="more">⋯</span></div>
+      </div>
+
+      <div class="card group num">
+        <div class="gh"><h2>Gold and silver</h2><span>$50,370</span></div>
+        <div class="cols-h"><span>Asset</span><span>Value</span><span>Not zakatable</span><span>Zakatable</span><span></span></div>
+        <div class="row"><span class="nm">Gold bars<small>300 g · 24k · $124.37/g today</small></span><span>$37,311</span><span class="muted">–</span><span>$37,311</span><span class="more">⋯</span></div>
+        <div class="row"><span class="nm">Wedding jewellery<small>120 g · 21k · worn regularly. Counted in the Hanafi school; the other three exempt it.</small></span><span>$13,059</span><span class="muted">–</span><span>$13,059</span><span class="more">⋯</span></div>
+        <div class="add-row">+ <span>Add gold or silver</span></div>
+      </div>
+    </main>
+  </div>
+</template>
+
+<template id="add">
+  <div class="screen app">
+    <aside class="rail">
+      <img class="lk" data-logo alt="Zakatfolio">
+      <div class="find"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find anything<kbd>⌘K</kbd></div>
+      <a>This year</a><a class="on">Assets</a><a>Debts</a><a>Payments</a><a>Past years</a>
+      <div class="grp">Tools</div><a>Interest</a><a>Import a statement</a><a>Settings</a>
+      <p class="foot"><b>Saved to your sheet</b><br>Zakatfolio 1448 · 2 min ago</p>
+    </aside>
+    <main class="main shell" style="min-height:960px">
+      <div class="page-head"><div><h1>What you own</h1><p>Folio 1448 · Hanafi · values in USD at today's prices</p></div><div class="acts"><span class="btn quiet">Import a statement</span><span class="btn">Add an asset</span></div></div>
+      <div class="card sum num"><div>Everything you own<b>$500,370</b></div><div>Not zakatable<b>−$50,000</b></div><div>Zakatable, at least<b>$408,370</b></div><div class="z">Zakat on assets<b>$10,209</b></div></div>
+      <div class="card group" style="height:420px"></div>
+      <div class="scrim"></div>
+      <div class="panel-side" data-step="1">
+        <div class="ps-head"><div class="crumbs"><span>Add an asset · 1 of 2</span><span>Close</span></div><h2>What is it?</h2></div>
+        <div class="ps-body">
+          <div class="choice-grp">Money</div>
+          <div class="choice"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span><span><b>Bank account</b><small>Counted in full</small></span><span class="go">›</span></div>
+          <div class="choice"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span><span><b>Cash</b><small>At home or in a wallet, any currency</small></span><span class="go">›</span></div>
+          <div class="choice"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M4 12h3M17 12h3"/></svg></span><span><b>Money owed to you</b><small>Loans you expect to get back</small></span><span class="go">›</span></div>
+          <div class="choice-grp">Investments</div>
+          <div class="choice"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg></span><span><b>Stocks and funds</b><small>We'll ask whether you're selling or holding</small></span><span class="go">›</span></div>
+          <div class="choice"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></span><span><b>Retirement account</b><small>Counted after tax and penalty, or your rule</small></span><span class="go">›</span></div>
+          <div class="choice"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M10 8h3.5a2 2 0 0 1 0 4H10h4a2 2 0 0 1 0 4h-4V8M11 6v2M11 16v2"/></svg></span><span><b>Crypto</b><small>Counted like money, unless it's a platform token</small></span><span class="go">›</span></div>
+          <div class="choice-grp">Gold, silver and goods</div>
+          <div class="choice on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9h12l3 8H3z"/><path d="M8 9l1-4h6l1 4"/></svg></span><span><b>Gold or silver</b><small>By weight and purity, at today's price</small></span><span class="go">›</span></div>
+          <div class="choice"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/></svg></span><span><b>Goods you sell</b><small>Business stock, at resale value</small></span><span class="go">›</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</template>
+
+<template id="add2">
+  <div class="screen app">
+    <aside class="rail">
+      <img class="lk" data-logo alt="Zakatfolio">
+      <div class="find"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find anything<kbd>⌘K</kbd></div>
+      <a>This year</a><a class="on">Assets</a><a>Debts</a><a>Payments</a><a>Past years</a>
+      <div class="grp">Tools</div><a>Interest</a><a>Import a statement</a><a>Settings</a>
+      <p class="foot"><b>Saved to your sheet</b><br>Zakatfolio 1448 · 2 min ago</p>
+    </aside>
+    <main class="main shell" style="min-height:960px">
+      <div class="page-head"><div><h1>What you own</h1><p>Folio 1448 · Hanafi · values in USD at today's prices</p></div><div class="acts"><span class="btn quiet">Import a statement</span><span class="btn">Add an asset</span></div></div>
+      <div class="card sum num"><div>Everything you own<b>$500,370</b></div><div>Not zakatable<b>−$50,000</b></div><div>Zakatable, at least<b>$408,370</b></div><div class="z">Zakat on assets<b>$10,209</b></div></div>
+      <div class="card group" style="height:420px"></div>
+      <div class="scrim"></div>
+      <div class="panel-side">
+        <div class="ps-head"><div class="crumbs"><span>‹ Gold or silver · 2 of 2</span><span>Close</span></div><h2>Gold or silver</h2></div>
+        <div class="ps-body num">
+          <div class="field"><label>Metal</label><div class="segm"><span class="on">Gold</span><span>Silver</span></div></div>
+          <div class="field"><label>Name</label><div class="input">Wedding jewellery</div></div>
+          <div class="two">
+            <div class="field"><label>Weight</label><div class="input focus">120<span class="unit">grams ▾</span></div><p class="hint">Grams, tola or troy ounces</p></div>
+            <div class="field"><label>Purity</label><div class="input">21k<span class="unit">▾</span></div><p class="hint">Stamped inside the piece</p></div>
+          </div>
+          <div class="toggle"><span class="sw"></span><span><b>I wear it regularly</b><small>The Hanafi school counts jewellery you wear, so this still counts for you. The other three schools exempt it. <span class="link" style="font-size:13px">Why?</span></small></span></div>
+          <div class="live"><span>Value today<small>120 g × 21k (87.5%) × $124.37/g</small></span><b>$13,059</b></div>
+        </div>
+        <div class="ps-foot"><span class="note">Saved to your sheet</span><span class="btn quiet">Cancel</span><span class="btn">Add gold</span></div>
+      </div>
+    </main>
+  </div>
+</template>
+
+<template id="debts">
+  <div class="screen app">
+    <aside class="rail">
+      <img class="lk" data-logo alt="Zakatfolio">
+      <div class="find"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find anything<kbd>⌘K</kbd></div>
+      <a>This year</a><a>Assets <span class="c need">1 needs a figure</span></a><a class="on">Debts</a><a>Payments</a><a>Past years</a>
+      <div class="grp">Tools</div><a>Interest</a><a>Import a statement</a><a>Settings</a>
+      <p class="foot"><b>Saved to your sheet</b><br>Zakatfolio 1448 · 2 min ago</p>
+    </aside>
+    <main class="main">
+      <div class="page-head">
+        <div><h1>What you owe</h1><p>Folio 1448 · Hanafi · debts are taken off before Zakat is worked out</p></div>
+        <div class="acts"><span class="btn">Add a debt</span></div>
+      </div>
+      <div class="card sum num">
+        <div>Total you owe<b>$262,400</b></div>
+        <div>Taken off this year<b>$24,000</b></div>
+        <div>Your rule<b style="font-size:17px;padding-top:4px">Hanafi: a year of payments</b></div>
+      </div>
+      <div class="card group num">
+        <div class="gh"><h2>Debts</h2><span>3 debts</span></div>
+        <div class="dcols"><span>Debt</span><span>Owed</span><span>Taken off</span><span></span></div>
+        <div class="drow"><span class="nm">Home mortgage<small>$1,500 a month · 14 years left</small><span class="why">Hanafi: a year of payments is taken off ($1,500 × 12). In the other three schools, only what's due now.</span></span><span>$238,000</span><span>−$18,000</span><span class="row more" style="border:0;padding:0">⋯</span></div>
+        <div class="drow"><span class="nm">Credit card<small>Due this month</small><span class="why">Due now, so it's taken off in every school.</span></span><span>$2,400</span><span>−$2,400</span><span class="row more" style="border:0;padding:0">⋯</span></div>
+        <div class="drow"><span class="nm">Student loan<small>$300 a month · 6 years left</small><span class="why">Hanafi: a year of payments is taken off ($300 × 12).</span></span><span>$22,000</span><span>−$3,600</span><span class="row more" style="border:0;padding:0">⋯</span></div>
+        <div class="add-row">+ <span>Add a debt</span></div>
+      </div>
+      <p class="fn" style="margin-top:4px">Want a different rule? Change "Debts" in Settings to follow a particular scholar. <span class="link" style="font-size:13px">Settings</span></p>
+    </main>
+  </div>
+</template>
+
+<template id="phoneadd">
+  <div class="screen phwrap">
+    <h3>Adding on a phone<span>The side panel becomes a sheet from the bottom. The main button stays in reach of the thumb, and the value updates as you type.</span></h3>
+    <div class="phone">
+      <div class="ph num"><h1>What you own</h1><p class="meta">Folio 1448 · Hanafi</p></div>
+      <div class="scrim"></div>
+      <div class="sheet-b num">
+        <div class="grab"></div>
+        <div class="crumbs">‹ Gold or silver · 2 of 2</div>
+        <h2>Gold or silver</h2>
+        <div style="height:14px"></div>
+        <div class="field"><div class="segm"><span class="on">Gold</span><span>Silver</span></div></div>
+        <div class="field"><label>Name</label><div class="input">Wedding jewellery</div></div>
+        <div class="two"><div class="field"><label>Weight</label><div class="input focus">120<span class="unit">g ▾</span></div></div><div class="field"><label>Purity</label><div class="input">21k<span class="unit">▾</span></div></div></div>
+        <div class="toggle"><span class="sw"></span><span><b>I wear it regularly</b><small>Counts in the Hanafi school. <span class="link" style="font-size:13px">Why?</span></small></span></div>
+        <div class="live" style="margin-top:16px"><span>Value today</span><b>$13,059</b></div>
+        <div class="ps-foot"><span class="btn">Add gold</span></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<div id="out"></div>
+<script>
+(() => {
+  const out = document.getElementById('out');
+  const add = (id, dark) => {
+    const n = document.getElementById(id).content.firstElementChild.cloneNode(true);
+    if (dark) n.classList.add('dark');
+    n.querySelectorAll('[data-logo]').forEach(i => i.src = '../logo/zakatfolio-lockup' + (dark ? '-reverse' : '') + '.svg');
+    n.dataset.name = id + (dark ? '-dark' : '-light');
+    out.appendChild(n);
+  };
+  add('assets', false); add('add', false); add('add2', false); add('debts', false); add('phoneadd', false); add('assets', true); add('add2', true);
+})();
+</script></body></html>
