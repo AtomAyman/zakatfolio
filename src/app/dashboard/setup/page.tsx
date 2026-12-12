@@ -107,12 +107,12 @@ export default function SetupPage() {
                         <button
                             onClick={() => void save('later')}
                             disabled={saving !== null}
-                            className="h-10 rounded-[10px] px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-45"
+                            className="h-10 rounded-lg px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-45"
                         >
                             {saving === 'later' ? 'Saving…' : 'Save and finish later'}
                         </button>
                         {!firstTime && (
-                            <Link href="/dashboard" className="h-10 inline-flex items-center rounded-[10px] px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground">
+                            <Link href="/dashboard" className="h-10 inline-flex items-center rounded-lg px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground">
                                 Close
                             </Link>
                         )}
@@ -222,7 +222,7 @@ export default function SetupPage() {
                                 />
                             </div>
 
-                            <details className="group rounded-2xl border border-border" open={Boolean(answers.rules.preset)}>
+                            <details className="group rounded-xl border border-border" open={Boolean(answers.rules.preset)}>
                                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
                                     <span>
                                         <span className="block font-semibold text-foreground">Do you follow a particular scholar?</span>
@@ -275,7 +275,7 @@ export default function SetupPage() {
                                     );
                                 })}
                             </div>
-                            <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-center justify-between gap-3">
+                            <div className="rounded-xl border border-border bg-card p-4 flex flex-wrap items-center justify-between gap-3">
                                 <div>
                                     <p className="font-semibold text-foreground">Do you have debts due this year?</p>
                                     <p className="text-sm text-muted-foreground">Card balances, bills, loan payments. Your madhab decides how much is deducted.</p>
@@ -319,14 +319,14 @@ export default function SetupPage() {
                         <button
                             onClick={back}
                             disabled={index === 0}
-                            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] border border-input bg-card px-4 text-sm font-semibold text-foreground hover:bg-accent disabled:invisible"
+                            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-input bg-card px-4 text-sm font-semibold text-foreground hover:bg-accent disabled:invisible"
                         >
                             <ArrowLeft size={16} strokeWidth={2} /> Back
                         </button>
                         <button
                             onClick={next}
                             disabled={problems.length > 0 || saving !== null}
-                            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-45 sm:min-w-40"
+                            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-action px-6 text-sm font-semibold text-action-foreground hover:bg-action/90 disabled:opacity-45 sm:min-w-40"
                         >
                             {step.id === 'owned' ? (saving === 'finish' ? 'Saving…' : 'Finish') : 'Continue'}
                             <ArrowRight size={16} strokeWidth={2} />
@@ -418,7 +418,7 @@ function DateStep({ answers, set }: { answers: SetupAnswers; set: (p: Partial<Se
             )}
             {mode === 'unsure' && <Explain label="How do I find my date?">{EXPLAIN.unsureDate}</Explain>}
             {gregorian && (
-                <p className="rounded-[10px] bg-primary-soft px-4 py-3 text-sm text-foreground">
+                <p className="rounded-lg bg-primary-soft px-4 py-3 text-sm text-foreground">
                     Next Zakat date: <strong className="font-semibold">{gregorian}</strong>
                     {next && <span className="text-muted-foreground"> · in {next.daysRemaining} days</span>}
                 </p>
@@ -526,14 +526,14 @@ function Finish({ answers }: { answers: SetupAnswers }) {
 
             <ul className="space-y-2">
                 {(chosen.length ? chosen : OWNED_CATEGORIES.slice(0, 1)).map((c) => (
-                    <li key={c.id} className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-border bg-card px-4 py-3">
+                    <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-card px-4 py-3">
                         <div className="min-w-0">
                             <p className="font-semibold text-foreground">{c.label}</p>
                             <p className="text-sm text-muted-foreground truncate">{c.hint}</p>
                         </div>
                         <Link
                             href="/dashboard/assets"
-                            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] border border-input bg-card px-3 text-sm font-semibold text-foreground hover:bg-accent"
+                            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-input bg-card px-3 text-sm font-semibold text-foreground hover:bg-accent"
                         >
                             <Plus size={16} strokeWidth={2} /> Add
                         </Link>
@@ -541,8 +541,8 @@ function Finish({ answers }: { answers: SetupAnswers }) {
                 ))}
             </ul>
 
-            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-4">
-                <p className="text-label uppercase font-semibold text-muted-foreground">Remember your Zakat date</p>
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-6 space-y-4">
+                <p className="text-label font-semibold text-muted-foreground">Remember your Zakat date</p>
                 <div className="flex items-center justify-between gap-4">
                     <span className="flex gap-3">
                         <BellRing size={20} strokeWidth={1.75} className="mt-0.5 text-muted-foreground shrink-0" />
@@ -564,7 +564,7 @@ function Finish({ answers }: { answers: SetupAnswers }) {
                     <button
                         onClick={addToCalendar}
                         disabled={!next}
-                        className="h-10 shrink-0 rounded-[10px] border border-input bg-card px-3 text-sm font-semibold text-foreground hover:bg-accent disabled:opacity-45"
+                        className="h-10 shrink-0 rounded-lg border border-input bg-card px-3 text-sm font-semibold text-foreground hover:bg-accent disabled:opacity-45"
                     >
                         Download
                     </button>
@@ -574,13 +574,13 @@ function Finish({ answers }: { answers: SetupAnswers }) {
             <div className="flex flex-col sm:flex-row gap-2">
                 <button
                     onClick={() => router.push('/dashboard/assets')}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary-hover"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-action px-5 font-semibold text-action-foreground hover:bg-action/90"
                 >
                     Add what I own <ArrowRight size={16} strokeWidth={2} />
                 </button>
                 <button
                     onClick={() => router.push('/dashboard')}
-                    className="inline-flex h-11 items-center justify-center rounded-[10px] border border-input bg-card px-5 font-semibold text-foreground hover:bg-accent"
+                    className="inline-flex h-11 items-center justify-center rounded-lg border border-input bg-card px-5 font-semibold text-foreground hover:bg-accent"
                 >
                     Go to my folio
                 </button>

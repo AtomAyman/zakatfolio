@@ -29,7 +29,7 @@ export default function ChoiceCard({
             onClick={onSelect}
             disabled={disabled}
             className={cn(
-                'w-full text-left flex items-start gap-3 rounded-2xl border p-4 min-h-14 transition-colors duration-[var(--duration-fast)] ease-soft',
+                'w-full text-left flex items-start gap-3 rounded-xl border p-4 min-h-14 transition-colors duration-[var(--duration-fast)] ease-soft',
                 selected ? 'border-primary bg-primary-soft ring-1 ring-primary' : 'border-border bg-card hover:bg-accent',
                 disabled && 'opacity-60 cursor-not-allowed hover:bg-card'
             )}

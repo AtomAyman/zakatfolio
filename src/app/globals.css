@@ -25,7 +25,10 @@
   --primary-soft: #E3EFEE;        /* sea glass: selected rows, pills */
   --brass: #A87B2F;               /* highlights, marks (non-text) */
   --brass-ink: #7D5A1E;           /* brass as text */
-  --brass-soft: #F5EDDD;          /* brass pill background */
+  --brass-soft: #F5EDDD;          /* brass tint background */
+  --portion: #F0D594;             /* the logo's gold piece: marks the Zakat share, nothing else */
+  --action: #10292B;              /* the main button (ink) */
+  --action-foreground: #F4F7F7;
 
   /* shadcn roles */
   --secondary: #E6EFEE;
@@ -38,6 +41,7 @@
   --success: #1F7A4D;
   --warning: #8A5A00;
   --border: #D5E1E1;
+  --border-strong: rgb(16 41 43 / 0.5); /* ledger total rules, dotted leaders, quiet-button outline */
   --input: #738C8D;               /* form-field borders, 3.6:1 on white */
   --ring: #0E6A66;
 
@@ -51,7 +55,7 @@
   --seq-1: #E3F1EF; --seq-2: #B5DCD7; --seq-3: #7FC2BA;
   --seq-4: #3FA197; --seq-5: #0E6A66; --seq-6: #0A4744;
 
-  --radius: 0.75rem;
+  --radius: 0.5rem;               /* controls 8px; cards use rounded-xl (12px) */
 
   /* Aliases kept for older screens */
   --surface: var(--background);
@@ -92,6 +96,9 @@
   --brass: #D8B166;
   --brass-ink: #D8B166;
   --brass-soft: #2A2618;
+  --portion: #F0D594;
+  --action: #E4EFEE;              /* paper-white main button in dark mode */
+  --action-foreground: #0B1718;
 
   --secondary: #1A2F31;
   --secondary-foreground: #E4EFEE;
@@ -103,6 +110,7 @@
   --success: #6FD19A;
   --warning: #E8B65A;
   --border: #24393B;
+  --border-strong: rgb(228 239 238 / 0.45);
   --input: #577173;
   --ring: #4CC0B4;
 
@@ -158,14 +166,21 @@
   --text-h3: 1.25rem;        --text-h3--line-height: 1.4;
   --text-body: 1rem;         --text-body--line-height: 1.625;
   --text-small: 0.875rem;    --text-small--line-height: 1.55;
-  --text-label: 0.75rem;     --text-label--line-height: 1.35;    --text-label--letter-spacing: 0.08em;
+  --text-label: 0.875rem;    --text-label--line-height: 1.4;     /* 600 weight, sentence case (brand v2) */
   --text-figure: 3rem;       --text-figure--line-height: 1;
+  --text-figure-lg: 5.5rem;  --text-figure-lg--line-height: 0.9;  --text-figure-lg--letter-spacing: -0.01em;
+  --text-title: 3rem;        --text-title--line-height: 1;
+  --text-total: 1.375rem;    --text-total--line-height: 1.2;
 
   /* Elevation & easing → utilities shadow-overlay, ease-soft, ease-soft-in-out */
-  --shadow-overlay: 0 8px 24px rgb(16 41 43 / 0.12);
+  --shadow-overlay: 0 16px 40px rgb(16 41 43 / 0.16);
   --ease-soft: cubic-bezier(.2,.8,.2,1);
   --ease-soft-in-out: cubic-bezier(.65,0,.35,1);
 
+  --color-portion: var(--portion);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-border-strong: var(--border-strong);
   --color-surface: var(--surface);
   --color-elevated: var(--elevated);
   --color-highlight: var(--highlight);
@@ -282,9 +297,9 @@ select option {
   .field {
     display: block;
     width: 100%;
-    min-height: 2.5rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 10px;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 8px;
     border: 1px solid var(--input);
     background: var(--card);
     color: var(--foreground);
@@ -297,7 +312,7 @@ select option {
   .field:focus, .field:focus-visible {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent);
+    box-shadow: inset 0 0 0 0.5px var(--primary), 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent);
   }
   .field[aria-invalid="true"] {
     border-color: var(--destructive);
@@ -318,7 +333,14 @@ select option {
     background-position: right 0.75rem center;
   }
   textarea.field { min-height: 5rem; resize: vertical; }
-  .field-sm { min-height: 2rem; padding: 0.25rem 0.5rem; font-size: 0.875rem; border-radius: 8px; }
+  .field-sm { min-height: 2.25rem; padding: 0.25rem 0.625rem; font-size: 0.875rem; border-radius: 8px; }
+
+  /* Brand v2: the ledger. A row with a dotted leader between label and value. */
+  .ledger-row { display: flex; align-items: baseline; gap: 0.625rem; padding: 0.5625rem 0; font-variant-numeric: tabular-nums; }
+  .ledger-row > .leader { flex: 1; min-width: 1rem; border-bottom: 1px dotted var(--border-strong); opacity: 0.55; transform: translateY(-0.25rem); }
+  .ledger-total { border-top: 1px solid var(--border-strong); margin-top: 0.375rem; padding-top: 0.75rem; font-weight: 500; }
+  /* The signature: the logo's gold portion, marking the Zakat share. Nowhere else. */
+  .portion-mark { display: inline-block; width: 9px; height: 9px; flex: none; border-radius: 2px; background: var(--portion); box-shadow: inset 0 0 0 1px rgb(125 90 30 / 0.35); }
   .field-label {
     display: block;
     margin-bottom: 0.375rem;

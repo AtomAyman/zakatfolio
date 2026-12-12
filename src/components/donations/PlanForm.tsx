@@ -192,7 +192,7 @@ export default function PlanForm({
                     <button
                         onClick={save}
                         disabled={!(amount > 0) || !startDate}
-                        className="flex-1 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
+                        className="flex-1 py-2 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 disabled:opacity-50"
                     >
                         Save plan
                     </button>

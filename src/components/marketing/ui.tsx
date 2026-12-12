@@ -37,7 +37,7 @@ export function Segmented<T extends string>({
         refs.current[next]?.focus();
     };
     return (
-        <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-[10px] bg-muted p-1 gap-0.5', className)}>
+        <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-lg bg-muted p-1 gap-0.5', className)}>
             {options.map((o, i) => {
                 const on = o.value === value;
                 return (
@@ -106,7 +106,7 @@ export function Tooltip({ tip }: { tip: TipState | null }) {
     return (
         <div
             role="tooltip"
-            className="mk-fade pointer-events-none absolute z-20 max-w-[260px] -translate-x-1/2 -translate-y-[calc(100%+10px)] rounded-[10px] border border-border bg-popover px-3 py-2 text-[13px] leading-snug text-popover-foreground shadow-overlay"
+            className="mk-fade pointer-events-none absolute z-20 max-w-[260px] -translate-x-1/2 -translate-y-[calc(100%+10px)] rounded-lg border border-border bg-popover px-3 py-2 text-[13px] leading-snug text-popover-foreground shadow-overlay"
             style={{ left: tip.x, top: tip.y }}
         >
             {tip.content}

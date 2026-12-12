@@ -185,7 +185,7 @@ export default function HistoryPage() {
                     <button
                         onClick={openFinalizeModal}
                         disabled={!selectedYearHasData}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-action text-action-foreground hover:bg-action/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <CheckCircle2 size={16} />
                         Finalize {selectedYear}
@@ -198,7 +198,7 @@ export default function HistoryPage() {
                 <div className="flex items-center justify-between mb-5">
                     <div className="flex items-center gap-2">
                         <Clock size={16} className="text-primary" />
-                        <h3 className="text-sm font-bold text-primary uppercase tracking-wider">
+                        <h3 className="text-sm font-bold text-primary">
                             {selectedYear} (Live)
                         </h3>
                     </div>
@@ -206,25 +206,25 @@ export default function HistoryPage() {
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div>
-                        <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Net Zakatable</p>
+                        <p className="text-xs font-medium text-muted-foreground mb-1">Net zakatable</p>
                         <p className="text-xl font-bold text-foreground">
                             {formatCurrency(dashboard.netZakatableWealth)}
                         </p>
                     </div>
                     <div>
-                        <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Zakat Due</p>
+                        <p className="text-xs font-medium text-muted-foreground mb-1">Zakat due</p>
                         <p className="text-xl font-bold text-primary">
                             {formatCurrency(dashboard.zakatDue)}
                         </p>
                     </div>
                     <div>
-                        <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Nisab ({settings.nisabStandard})</p>
+                        <p className="text-xs font-medium text-muted-foreground mb-1">Nisab ({settings.nisabStandard})</p>
                         <p className="text-base font-medium text-muted-foreground">
                             {formatCurrency(dashboard.nisabThreshold)}
                         </p>
                     </div>
                     <div>
-                        <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Assets / Debt</p>
+                        <p className="text-xs font-medium text-muted-foreground mb-1">Assets / Debt</p>
                         <p className="text-base font-medium text-muted-foreground">
                             {selectedYearAssets.length} assets · {selectedYearLiabilities.length} debts
                         </p>
@@ -340,7 +340,7 @@ export default function HistoryPage() {
                 </div>
             ) : (
                 <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-chart-3/10 flex items-center justify-center">
+                    <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-chart-3/10 flex items-center justify-center">
                         <Calendar size={28} className="text-chart-3" />
                     </div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">
@@ -368,11 +368,11 @@ export default function HistoryPage() {
                         <div className="rounded-lg bg-secondary/50 border border-border p-4 mb-6">
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p className="text-xs font-medium text-muted-foreground mb-1">Gross Assets</p>
+                                    <p className="text-xs font-medium text-muted-foreground mb-1">Gross assets</p>
                                     <p className="text-sm font-semibold text-foreground">{formatCurrency(dashboard.totalGrossAssets)}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-muted-foreground mb-1">Net Zakatable</p>
+                                    <p className="text-xs font-medium text-muted-foreground mb-1">Net zakatable</p>
                                     <p className="text-sm font-semibold text-foreground">{formatCurrency(dashboard.netZakatableWealth)}</p>
                                 </div>
                             </div>
@@ -429,7 +429,7 @@ export default function HistoryPage() {
 
                             <button
                                 onClick={handleFinalize}
-                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors"
+                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 transition-colors"
                             >
                                 Finalize {selectedYear}
                             </button>
@@ -539,7 +539,7 @@ export default function HistoryPage() {
                             <button
                                 onClick={handleQuickAdd}
                                 disabled={!qaYear || !qaZakatPaid}
-                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Add {qaYear} History
                             </button>
@@ -578,12 +578,12 @@ export default function HistoryPage() {
                                         <span>{year}</span>
                                         <div className="flex items-center gap-2">
                                             {hasData && (
-                                                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-[10px] font-semibold text-primary uppercase tracking-wider">
+                                                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-[10px] font-semibold text-primary">
                                                     Has data
                                                 </span>
                                             )}
                                             {isFinalized && (
-                                                <span className="px-2 py-0.5 rounded-md bg-chart-3/10 text-[10px] font-semibold text-chart-3 uppercase tracking-wider">
+                                                <span className="px-2 py-0.5 rounded-md bg-chart-3/10 text-[10px] font-semibold text-chart-3">
                                                     Finalized
                                                 </span>
                                             )}

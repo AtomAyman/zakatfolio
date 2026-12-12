@@ -89,7 +89,7 @@ export default function SettingsPage() {
                     disabled={saving}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all active:scale-[0.98] disabled:opacity-60 ${saved
                         ? 'bg-primary/10 text-primary border border-primary/20'
-                        : 'bg-primary hover:bg-primary-hover text-primary-foreground '
+                        : 'bg-action hover:bg-action/90 text-action-foreground '
                         }`}
                 >
                     {saved ? <Check size={14} /> : <Save size={14} />}
@@ -102,8 +102,8 @@ export default function SettingsPage() {
             </div>
 
             {/* Madhab */}
-            <section className="rounded-2xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
+            <section className="rounded-xl bg-card border border-border p-6">
+                <h2 className="text-sm font-semibold text-foreground mb-1">
                     School of Thought (Madhab)
                 </h2>
                 <p className="text-xs text-muted-foreground mb-4">
@@ -141,8 +141,8 @@ export default function SettingsPage() {
             <CalculationRules settings={settings} onChange={setSettings} />
 
             {/* Nisab Standard */}
-            <section className="rounded-2xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
+            <section className="rounded-xl bg-card border border-border p-6">
+                <h2 className="text-sm font-semibold text-foreground mb-1">
                     Nisab Standard
                 </h2>
                 <p className="text-xs text-muted-foreground mb-4">
@@ -176,8 +176,8 @@ export default function SettingsPage() {
             </section>
 
             {/* Calculation Basis */}
-            <section className="rounded-2xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
+            <section className="rounded-xl bg-card border border-border p-6">
+                <h2 className="text-sm font-semibold text-foreground mb-1">
                     Calendar Year
                 </h2>
                 <p className="text-xs text-muted-foreground mb-4">
@@ -213,8 +213,8 @@ export default function SettingsPage() {
             </section>
 
             {/* Base Currency */}
-            <section className="rounded-2xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
+            <section className="rounded-xl bg-card border border-border p-6">
+                <h2 className="text-sm font-semibold text-foreground mb-1">
                     Base Currency
                 </h2>
                 <p className="text-xs text-muted-foreground mb-4">
@@ -237,10 +237,10 @@ export default function SettingsPage() {
             </section>
 
             {/* Zakat Anniversary (Hijri) */}
-            <section className="rounded-2xl bg-card border border-border p-6">
+            <section className="rounded-xl bg-card border border-border p-6">
                 <div className="flex items-center gap-2 mb-1">
                     <Calendar size={16} className="text-primary" />
-                    <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
+                    <h2 className="text-sm font-semibold text-foreground">
                         Zakat Anniversary (Hawl)
                     </h2>
                 </div>
@@ -298,10 +298,10 @@ export default function SettingsPage() {
             </section>
 
             {/* Tax & Retirement Settings */}
-            <section className="rounded-2xl bg-card border border-border p-6">
+            <section className="rounded-xl bg-card border border-border p-6">
                 <div className="flex items-center gap-2 mb-1">
                     <Wallet size={16} className="text-primary" />
-                    <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
+                    <h2 className="text-sm font-semibold text-foreground">
                         Tax & Retirement Settings
                     </h2>
                 </div>
@@ -400,8 +400,8 @@ export default function SettingsPage() {
             </section>
 
             {/* Data Storage & Backups */}
-            <section className="rounded-2xl bg-card border border-border p-6">
-                <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
+            <section className="rounded-xl bg-card border border-border p-6">
+                <h2 className="text-sm font-semibold text-foreground mb-1">
                     Your Data
                 </h2>
                 <p className="text-xs text-muted-foreground mb-4">

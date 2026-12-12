@@ -88,7 +88,7 @@ function NavLink({ item, pathname, onClick }: { item: Item; pathname: string | n
             onClick={onClick}
             aria-current={active ? 'page' : undefined}
             className={cn(
-                'flex h-10 items-center gap-3 px-3 rounded-[10px] text-sm font-medium transition-colors duration-[var(--duration-fast)]',
+                'flex h-10 items-center gap-3 px-3 rounded-lg text-sm font-medium transition-colors duration-[var(--duration-fast)]',
                 active ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
             )}
         >
@@ -135,7 +135,7 @@ export default function Sidebar() {
                         <NavLink key={item.href} item={item} pathname={pathname} onClick={close} />
                     ))}
                 </div>
-                <p className="px-3 mt-6 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                <p className="px-3 mt-6 mb-2 text-[11px] font-semibold text-muted-foreground/70">
                     Tools
                 </p>
                 <div className="space-y-1">

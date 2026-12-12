@@ -34,7 +34,7 @@ export function WealthChart({ folio: given }: { folio?: Folio }) {
     const drawClass = !seen ? 'opacity-0' : animate ? 'mk-draw' : '';
 
     return (
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="max-w-[60ch]">
                     <h3 className="text-h3 font-semibold text-foreground">Where your wealth goes</h3>
@@ -62,7 +62,7 @@ export function WealthChart({ folio: given }: { folio?: Folio }) {
                         aria-pressed={highlightZakat}
                         onClick={() => setHighlightZakat((h) => !h)}
                         className={cn(
-                            'h-10 rounded-[10px] border px-3 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-ring',
+                            'h-10 rounded-lg border px-3 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-ring',
                             highlightZakat ? 'border-primary bg-primary-soft text-primary' : 'border-border bg-card text-foreground hover:bg-muted'
                         )}
                     >

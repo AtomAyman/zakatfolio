@@ -143,7 +143,7 @@ export default function NisabCard({
                     </ResponsiveContainer>
                 </div>
 
-                <p className="text-[11px] text-muted-foreground/70 mt-2 text-center uppercase tracking-wider font-medium">
+                <p className="text-[11px] text-muted-foreground/70 mt-2 text-center font-medium">
                     Quarterly Nisab History ({nisabStandard})
                 </p>
 

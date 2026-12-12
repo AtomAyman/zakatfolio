@@ -21,7 +21,7 @@ export function CookieNotice() {
             aria-label="Cookie notice"
             className="mk-site mk-fade fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-[400px]"
         >
-            <div className="rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-overlay sm:p-5">
+            <div className="rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-overlay sm:p-5">
                 <div className="flex gap-3">
                     <Cookie className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
                     <div>

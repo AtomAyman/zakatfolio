@@ -69,7 +69,7 @@ export default function HawlTracker({ anniversaryHijri }: HawlTrackerProps) {
                         Set your Zakat anniversary date in Settings to track your Hawl cycle.
                     </p>
                     <div className="bg-secondary/50 rounded-lg p-3 border border-border">
-                        <p className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium mb-1">Today in Hijri</p>
+                        <p className="text-[11px] text-muted-foreground font-medium mb-1">Today in Hijri</p>
                         <p className="text-sm font-medium text-foreground">{currentHijriFormatted}</p>
                     </div>
                 </CardContent>
@@ -133,19 +133,19 @@ export default function HawlTracker({ anniversaryHijri }: HawlTrackerProps) {
                             }`}>
                                 {anniversary?.daysRemaining ?? 0}
                             </span>
-                            <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">days left</span>
+                            <span className="text-[10px] text-muted-foreground font-medium">days left</span>
                         </div>
                     </div>
 
                     {/* Details */}
                     <div className="flex-1 min-w-0 space-y-4">
                         <div>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-1">Anniversary</p>
+                            <p className="text-[10px] text-muted-foreground font-medium mb-1">Anniversary</p>
                             <p className="text-sm font-semibold text-foreground">{targetHijriFormatted}</p>
                             <p className="text-[11px] text-muted-foreground/80 mt-0.5">{targetGregorianFormatted}</p>
                         </div>
                         <div>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mb-1">Today (Hijri)</p>
+                            <p className="text-[10px] text-muted-foreground font-medium mb-1">Today (Hijri)</p>
                             <p className="text-sm font-medium text-foreground">{currentHijriFormatted}</p>
                         </div>
                     </div>

@@ -66,7 +66,7 @@ export default function ContactPage() {
 
             <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {WAYS.map((w) => (
-                    <li key={w.title} className="flex flex-col rounded-2xl border border-border bg-card p-6">
+                    <li key={w.title} className="flex flex-col rounded-xl border border-border bg-card p-6">
                         <w.icon className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
                         <h2 className="mt-3 text-[17px] font-semibold text-foreground">{w.title}</h2>
                         <p className="mt-1.5 flex-1 text-[14.5px] leading-relaxed text-muted-foreground">{w.body}</p>

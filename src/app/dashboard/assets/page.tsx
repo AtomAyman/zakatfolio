@@ -416,15 +416,15 @@ export default function AssetsPage() {
                 <div className="rounded-xl border border-border bg-card text-card-foreground px-5 py-4">
                     <div className="grid grid-cols-3 gap-4 text-center divide-x divide-border">
                         <div>
-                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Gross Value</p>
+                            <p className="text-xs text-muted-foreground font-medium mb-1">Gross value</p>
                             <p className="text-lg font-bold text-foreground">{formatCurrency(tabTotal)}</p>
                         </div>
                         <div>
-                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Net Zakatable</p>
+                            <p className="text-xs text-muted-foreground font-medium mb-1">Net zakatable</p>
                             <p className="text-lg font-bold text-foreground">{formatCurrency(tabNetZakatable)}</p>
                         </div>
                         <div>
-                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Zakat Due (2.5%)</p>
+                            <p className="text-xs text-muted-foreground font-medium mb-1">Zakat due (2.5%)</p>
                             <p className="text-lg font-bold text-primary">{formatCurrency(tabZakatDue)}</p>
                         </div>
                     </div>
@@ -529,7 +529,7 @@ export default function AssetsPage() {
             {/* Empty state */}
             {filteredAssets.length === 0 && (
                 <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-primary/10 flex items-center justify-center">
+                    <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-primary/10 flex items-center justify-center">
                         <activeTabConfig.icon size={28} className="text-primary" />
                     </div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">
@@ -580,15 +580,15 @@ export default function AssetsPage() {
                 <div className="rounded-xl border border-border bg-card text-card-foreground p-6">
                     <div className="grid grid-cols-3 gap-4 text-center divide-x divide-border">
                         <div>
-                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Gross Assets</p>
+                            <p className="text-xs text-muted-foreground font-medium mb-1">Gross assets</p>
                             <p className="text-xl font-bold text-foreground">{formatCurrency(dashboard.totalGrossAssets)}</p>
                         </div>
                         <div>
-                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Exempt</p>
+                            <p className="text-xs text-muted-foreground font-medium mb-1">Exempt</p>
                             <p className="text-xl font-bold text-muted-foreground">−{formatCurrency(dashboard.totalDeductions)}</p>
                         </div>
                         <div>
-                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Net Zakatable</p>
+                            <p className="text-xs text-muted-foreground font-medium mb-1">Net zakatable</p>
                             <p className="text-xl font-bold text-primary">{formatCurrency(dashboard.totalNetZakatableAssets)}</p>
                         </div>
                     </div>
@@ -1113,7 +1113,7 @@ export default function AssetsPage() {
                             <button
                                 onClick={editingAsset ? handleUpdate : handleAdd}
                                 disabled={isGoldSilver && !isETF && !weightInput}
-                                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-sm shadow-overlay shadow-primary/20 hover:shadow-primary/30 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="w-full py-3.5 rounded-xl bg-action hover:bg-action/90 text-action-foreground font-semibold text-sm transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 {editingAsset ? 'Save Changes' : 'Add Asset'}
                             </button>

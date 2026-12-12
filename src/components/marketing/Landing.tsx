@@ -145,7 +145,7 @@ export function HowItWorks() {
                 <SectionHead id="how-title" eyebrow="How it works" title="Three steps, once a year." />
                 <ol className="mt-10 grid gap-4 md:grid-cols-3">
                     {STEPS.map((s, i) => (
-                        <li key={s.title} className="relative rounded-2xl border border-border bg-card p-6">
+                        <li key={s.title} className="relative rounded-xl border border-border bg-card p-6">
                             <div className="flex items-center justify-between">
                                 <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
                                     <s.icon className="size-5" strokeWidth={1.75} aria-hidden />
@@ -223,7 +223,7 @@ export function PrivacySection() {
                     </div>
                     <ul className="grid gap-4 sm:grid-cols-2">
                         {PRIVACY.map((p) => (
-                            <li key={p.title} className="rounded-2xl border border-border bg-card p-5">
+                            <li key={p.title} className="rounded-xl border border-border bg-card p-5">
                                 <p.icon className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
                                 <h3 className="mt-3 text-[17px] font-semibold text-foreground">{p.title}</h3>
                                 <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">{p.body}</p>
@@ -271,7 +271,7 @@ export function MadhabSection() {
                             body: 'Zakatfolio shows its working so you can check it. For anything unusual, ask a scholar you trust; your sheet makes it easy to share.',
                         },
                     ].map((c) => (
-                        <div key={c.title} className="rounded-2xl border border-border p-5">
+                        <div key={c.title} className="rounded-xl border border-border p-5">
                             <c.icon className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
                             <h3 className="mt-3 text-[17px] font-semibold text-foreground">{c.title}</h3>
                             <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">{c.body}</p>
@@ -338,14 +338,14 @@ export function BackupSection() {
                         lead="When you finish a year, its totals and payments are saved to the History tab. Next year starts from last year's folio, ready to update."
                     />
                     <ul className="grid gap-4 sm:grid-cols-2">
-                        <li className="rounded-2xl border border-border bg-card p-5">
+                        <li className="rounded-xl border border-border bg-card p-5">
                             <History className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
                             <h3 className="mt-3 text-[17px] font-semibold text-foreground">Your history, in one place</h3>
                             <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">
                                 Each finished year keeps its total assets, debts, nisab used, Zakat and who you paid.
                             </p>
                         </li>
-                        <li className="rounded-2xl border border-border bg-card p-5">
+                        <li className="rounded-xl border border-border bg-card p-5">
                             <FolderLock className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
                             <h3 className="mt-3 text-[17px] font-semibold text-foreground">An automatic backup copy</h3>
                             <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">
@@ -371,7 +371,7 @@ const HISTORY_SAMPLE: Record<(typeof HISTORY_KEYS)[number], string>[] = [
 function HistoryStrip() {
     const cols = HISTORY_KEYS.map((k) => HISTORY_TAB.columns.find((c) => c.key === k)!);
     return (
-        <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="mt-10 overflow-hidden rounded-xl border border-border bg-card">
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
                 <p className="text-sm font-semibold text-foreground">
                     Zakatfolio <span className="font-normal text-muted-foreground">· History tab</span>
@@ -421,7 +421,7 @@ export function FinalCTA() {
                         <SignInButton className="bg-card text-foreground hover:bg-card/90 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover" />
                         <Link
                             href="/try"
-                            className="inline-flex h-11 items-center justify-center rounded-[10px] border border-primary-foreground/40 px-5 text-[15px] font-semibold text-primary-foreground transition-colors duration-[120ms] hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-muted dark:focus-visible:outline-ring"
+                            className="inline-flex h-11 items-center justify-center rounded-lg border border-primary-foreground/40 px-5 text-[15px] font-semibold text-primary-foreground transition-colors duration-[120ms] hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-muted dark:focus-visible:outline-ring"
                         >
                             Try it without signing up
                         </Link>

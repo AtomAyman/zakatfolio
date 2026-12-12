@@ -18,7 +18,7 @@ export function MadhabDemo() {
     const hanafi = madhab === 'Hanafi';
 
     return (
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <Segmented
                     label="Madhab"
@@ -36,7 +36,7 @@ export function MadhabDemo() {
 
             <div className="mt-5 grid gap-6 md:grid-cols-[1.35fr_1fr]">
                 <div>
-                    <p className="text-label font-semibold uppercase text-muted-foreground">What you own</p>
+                    <p className="text-label font-semibold text-muted-foreground">What you own</p>
                     <ul className="mt-2 divide-y divide-border">
                         {lines.map((l) => {
                             const counted = l.counted > 0;
@@ -56,7 +56,7 @@ export function MadhabDemo() {
                             );
                         })}
                     </ul>
-                    <p className="mt-4 text-label font-semibold uppercase text-muted-foreground">What you owe</p>
+                    <p className="mt-4 text-label font-semibold text-muted-foreground">What you owe</p>
                     <ul className="mt-2 divide-y divide-border">
                         <li className="flex items-start justify-between gap-3 py-3">
                             <div>

@@ -312,7 +312,7 @@ export default function ImportPage() {
                         <button
                             disabled={selected.length === 0 || missingValue}
                             onClick={save}
-                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-action text-action-foreground hover:bg-action/90 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Add {selected.length} to my Sheet
                         </button>

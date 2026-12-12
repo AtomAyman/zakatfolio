@@ -103,7 +103,7 @@ export default function DonationsPage() {
                     <button onClick={() => setPlanOpen(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-secondary border border-border hover:bg-secondary/80">
                         <CalendarClock size={16} /> Payment plan
                     </button>
-                    <button onClick={() => setPayment({})} className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover">
+                    <button onClick={() => setPayment({})} className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-action text-action-foreground hover:bg-action/90">
                         <Plus size={16} /> Record payment
                     </button>
                 </div>
@@ -120,7 +120,7 @@ export default function DonationsPage() {
                     ['Interest given away', totals.Interest, 'text-warning'],
                 ].map(([label, value, cls]) => (
                     <div key={label as string} className="rounded-xl border border-border bg-card p-4">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
+                        <p className="text-xs font-medium text-muted-foreground mb-1">{label}</p>
                         <p className={`text-xl font-bold tabular-nums ${cls}`}>{fmt(value as number)}</p>
                     </div>
                 ))}
@@ -129,7 +129,7 @@ export default function DonationsPage() {
             {/* Plans */}
             {plans.length > 0 && (
                 <section className="space-y-3">
-                    <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Payment plans</h2>
+                    <h2 className="text-sm font-semibold text-muted-foreground">Payment plans</h2>
                     {plans.map((plan) => {
                         const p = planProgress(plan, allDonations, today);
                         const pct = plan.totalAmount > 0 ? Math.min(100, (p.paid / plan.totalAmount) * 100) : 0;
@@ -163,7 +163,7 @@ export default function DonationsPage() {
                                                         title: 'Record an instalment',
                                                     })
                                                 }
-                                                className="px-3 py-1.5 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover"
+                                                className="px-3 py-1.5 text-sm font-medium rounded-md bg-action text-action-foreground hover:bg-action/90"
                                             >
                                                 Record instalment
                                             </button>
@@ -198,10 +198,10 @@ export default function DonationsPage() {
 
             {/* Payments */}
             <section className="space-y-3">
-                {payments.length > 0 && <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Payments</h2>}
+                {payments.length > 0 && <h2 className="text-sm font-semibold text-muted-foreground">Payments</h2>}
                 {payments.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                        <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-muted flex items-center justify-center">
+                        <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-muted flex items-center justify-center">
                             <Heart size={28} strokeWidth={1.75} className="text-muted-foreground" />
                         </div>
                         <p className="text-lg font-semibold text-foreground mb-2">No payments recorded yet</p>

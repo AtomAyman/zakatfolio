@@ -27,7 +27,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             onClick={() => setTheme(dark ? 'light' : 'dark')}
             aria-label={dark ? 'Use light theme' : 'Use dark theme'}
             className={cn(
-                'inline-flex size-10 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-ring',
+                'inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-ring',
                 className
             )}
         >
@@ -95,7 +95,7 @@ export function SiteHeader() {
                     </button>
                     <button
                         type="button"
-                        className="inline-flex size-10 items-center justify-center rounded-[10px] text-foreground hover:bg-muted lg:hidden focus-visible:outline-2 focus-visible:outline-ring"
+                        className="inline-flex size-10 items-center justify-center rounded-lg text-foreground hover:bg-muted lg:hidden focus-visible:outline-2 focus-visible:outline-ring"
                         aria-expanded={open}
                         aria-controls="mk-mobile-nav"
                         aria-label={open ? 'Close menu' : 'Open menu'}

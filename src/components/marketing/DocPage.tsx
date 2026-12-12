@@ -57,8 +57,8 @@ export function DocPage({
                 ))}
             </div>
             <aside className="hidden lg:block">
-                <nav aria-label="On this page" className="sticky top-28 ml-auto max-h-[calc(100vh-8rem)] w-64 overflow-y-auto rounded-2xl border border-border bg-card p-5">
-                    <p className="text-label font-semibold uppercase text-muted-foreground">On this page</p>
+                <nav aria-label="On this page" className="sticky top-28 ml-auto max-h-[calc(100vh-8rem)] w-64 overflow-y-auto rounded-xl border border-border bg-card p-5">
+                    <p className="text-label font-semibold text-muted-foreground">On this page</p>
                     <ul className="mt-3 grid gap-1">
                         {sections.map((s) => (
                             <li key={s.h}>

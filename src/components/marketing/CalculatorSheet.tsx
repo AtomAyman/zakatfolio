@@ -154,12 +154,12 @@ export function CalculatorSheet() {
     const anything = live.rows.length > 0;
 
     const field =
-        'mk-num h-10 w-full rounded-[10px] border border-input bg-card px-3 text-[15px] tabular text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-[120ms] focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/20';
+        'mk-num h-10 w-full rounded-lg border border-input bg-card px-3 text-[15px] tabular text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-[120ms] focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/20';
 
     return (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             {/* Calculator */}
-            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+            <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                     <h3 className="text-h3 font-semibold text-foreground">Mini calculator</h3>
                     <SampleTag />
@@ -327,7 +327,7 @@ function SheetMock({
     const minRows = 14;
 
     return (
-        <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                     <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
