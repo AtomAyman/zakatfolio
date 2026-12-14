@@ -183,6 +183,7 @@ const SECTIONS: DocSection[] = [
                         'Our hosting provider: runs the website and the server that passes your saves to Google.',
                         'A database provider: stores the email address and Zakat date of people who opted in to reminders.',
                         'An email delivery provider: sends reminder emails.',
+                        'An error-reporting service: receives technical details when a page or request fails, with email addresses, IP addresses and figures stripped out.',
                     ]}
                 />
                 <p>
