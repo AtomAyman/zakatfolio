@@ -6,7 +6,7 @@
  * what this file says about the product.
  */
 import { BRAND } from '@/lib/brand';
-import { SITE } from '@/components/marketing/site';
+import { ADDRESS, SITE } from '@/components/marketing/site';
 
 /**
  * Only the production deployment may be indexed. Vercel sets VERCEL_ENV to
@@ -78,6 +78,14 @@ export function organizationLd() {
         url: SITE.url,
         logo: { '@type': 'ImageObject', url: `${SITE.url}/brand/zakatfolio-app-icon-512.png`, width: 512, height: 512 },
         email: SITE.email,
+        address: {
+            '@type': 'PostalAddress',
+            streetAddress: ADDRESS.street,
+            addressLocality: ADDRESS.city,
+            addressRegion: ADDRESS.region,
+            postalCode: ADDRESS.postalCode,
+            addressCountry: ADDRESS.countryCode,
+        },
         contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: SITE.email, availableLanguage: ['English'] }],
         ...(SITE.sameAs.length ? { sameAs: SITE.sameAs } : {}),
     };

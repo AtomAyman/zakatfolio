@@ -94,7 +94,7 @@ export function WealthChart({ folio: given }: { folio?: Folio }) {
             <SummaryRow folio={folio} />
             <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground">
                 &ldquo;Not zakatable&rdquo; is the estimated tax and early-withdrawal penalty on retirement funds. Debts are
-                deducted separately.
+                taken off separately.
             </p>
         </div>
     );

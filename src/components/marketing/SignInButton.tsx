@@ -22,7 +22,7 @@ export function SignInButton({
     return (
         <button type="button" onClick={() => signIn('google', { callbackUrl: '/dashboard' })} className={cn(btn[variant], className)}>
             {children}
-            {arrow && <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />}
+            {arrow && <ArrowRight className="size-4 transition-transform duration-[120ms] ease-soft group-hover:translate-x-0.5" strokeWidth={1.75} aria-hidden />}
         </button>
     );
 }

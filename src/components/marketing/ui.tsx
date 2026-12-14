@@ -55,7 +55,7 @@ export function Segmented<T extends string>({
                         className={cn(
                             'rounded-[7px] font-medium transition-colors duration-200 ease-soft focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1',
                             size === 'sm' ? 'h-7 px-2.5 text-[13px]' : 'h-8 px-3 text-sm',
-                            on ? 'bg-card text-foreground shadow-[0_1px_2px_rgb(16_41_43/0.08)]' : 'text-muted-foreground hover:text-foreground'
+                            on ? 'bg-action text-action-foreground' : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
                         {o.label}
