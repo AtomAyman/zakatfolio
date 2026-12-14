@@ -14,7 +14,7 @@ import { FEATURES, abs } from '@/lib/seo';
 const FACTS = [
     `Name: ${BRAND.name} (one word). Website: ${SITE.url}`,
     `What it is: a ${BRAND.descriptor} for Muslims, on the web.`,
-    'Price: free to use. No bank or brokerage linking, no ads.',
+    'Price: free to use. No bank or brokerage linking, no ads, no tracking cookies. Visits to public pages are counted without cookies.',
     'Where data lives: in a spreadsheet in the user’s own Google Drive. The app uses Google’s drive.file permission, so it can open only that spreadsheet. Figures pass through our server when saved and are not stored there.',
     'Madhabs: Hanafi, Shafi’i, Maliki and Hanbali, with differences explained. Single rules can be changed in Settings.',
     'Nisab: 87.48 g of gold or 612.36 g of silver, valued at live prices. The user picks gold or silver.',
@@ -35,7 +35,7 @@ const PAGES: [string, string, string][] = [
     ['Security', '/security', 'How data is protected and how to report a vulnerability'],
     ['Privacy policy', '/privacy', 'What is collected and where it is kept'],
     ['Terms of service', '/terms', 'Terms of use'],
-    ['Cookie policy', '/cookies', 'Only essential sign-in cookies; no analytics or tracking'],
+    ['Cookie policy', '/cookies', 'Only essential sign-in cookies; visits to public pages are counted without cookies; no ads or tracking'],
     ['Contact', '/contact', 'How to reach a person'],
     ['Newsroom', '/newsroom', 'Announcements, logos and press facts'],
 ];

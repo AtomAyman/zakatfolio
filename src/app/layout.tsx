@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Noto_Serif } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { SiteAnalytics } from "@/components/marketing/SiteAnalytics";
 import RouteLoader from "@/components/RouteLoader";
 import { cn } from "@/lib/utils";
 import { BRAND } from "@/lib/brand";
@@ -77,6 +78,7 @@ export default function RootLayout({
           <RouteLoader />
           {children}
         </Providers>
+        <SiteAnalytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: orgJsonLd }} />
       </body>
     </html>

@@ -18,7 +18,8 @@ What the code already does is in `src/lib/seo.ts`, `src/lib/llms.ts`, `src/app/r
    - Choose "Import from Google Search Console". It copies the site and sitemap.
    - Bing also feeds ChatGPT search, Copilot and DuckDuckGo, so this one matters for AI answers.
 5. **Cloudflare**: DNS is on Cloudflare. If you ever turn on the orange-cloud proxy, go to Security, then Bots, and make sure **"Block AI bots" is off** and AI Crawl Control allows the assistants listed in `robots.ts`. Otherwise Cloudflare silently blocks the crawlers we invited.
-6. **Rich results test**: run `https://zakatfolio.com` and one `/help/...` page through search.google.com/test/rich-results.
+6. **Visit counts (Vercel Web Analytics)**: in the Vercel project, open Analytics and choose **Enable**. Nothing else is needed: the site already loads it (`src/components/marketing/SiteAnalytics.tsx`). It counts public pages only, without cookies; the signed-in app and the API are filtered out, query strings are stripped, and Global Privacy Control is respected (`analytics-filter.ts`, with tests). If you ever change what it collects, update the cookie and privacy policies in the same change.
+7. **Rich results test**: run `https://zakatfolio.com` and one `/help/...` page through search.google.com/test/rich-results.
 
 ## Entity presence (so assistants know Zakatfolio is a real company)
 

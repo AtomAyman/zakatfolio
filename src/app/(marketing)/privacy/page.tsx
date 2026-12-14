@@ -15,7 +15,7 @@ const SUMMARY = [
     'The app can open only that spreadsheet (and files you choose to open with it), using Google’s drive.file permission.',
     'We never connect to your bank, brokerage or retirement accounts.',
     'We keep no database of your finances. Your figures pass through our server when you save and are not stored there.',
-    'We don’t sell or share your data, we don’t show ads, and we don’t use analytics or tracking cookies.',
+    'We don’t sell or share your data, we don’t show ads, and we don’t use tracking cookies. We count visits to our public pages without cookies.',
 ];
 
 const L = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -97,6 +97,14 @@ const SECTIONS: DocSection[] = [
                             website; your amounts are never sent.
                         </>,
                         <>
+                            <strong className="text-foreground">Visit counts.</strong> We count visits to our public pages (not the signed-in app)
+                            with Vercel Web Analytics, to see which pages help people. It uses no cookies and stores nothing in your browser. It
+                            receives the page address without anything after the &ldquo;?&rdquo;, the referring site, and your browser, operating
+                            system, device type and country. Vercel tells a visit apart by a hash of the request that it discards after 24 hours, so
+                            it can&rsquo;t follow you from day to day or across other sites. If your browser sends Global Privacy Control, nothing is
+                            counted.
+                        </>,
+                        <>
                             <strong className="text-foreground">Server logs.</strong> Like most websites, our hosting provider keeps short-lived
                             request logs (such as IP address, browser type and the page requested) to keep the service secure and fix errors. They
                             never contain your figures.
@@ -124,7 +132,8 @@ const SECTIONS: DocSection[] = [
                         'sign you in and keep you signed in;',
                         'read and write your Zakatfolio spreadsheet when you ask the app to;',
                         'send reminders you opted in to;',
-                        'answer your messages; and',
+                        'answer your messages;',
+                        'count visits to our public pages, so we know which pages help; and',
                         'keep the service secure and working.',
                     ]}
                 />
@@ -177,7 +186,7 @@ const SECTIONS: DocSection[] = [
                 <Bullets
                     items={[
                         'Google: sign-in, and your spreadsheet in Google Drive and Sheets.',
-                        'Our hosting provider: runs the website and the server that passes your saves to Google.',
+                        'Vercel: hosts the website and the server that passes your saves to Google, and counts visits to public pages without cookies.',
                         'An email delivery provider: sends reminder emails, once they are switched on.',
                     ]}
                 />
@@ -193,7 +202,7 @@ const SECTIONS: DocSection[] = [
         body: (
             <p>
                 We use only the cookies needed to sign you in, and a few small settings in your browser such as your light or dark theme. There are
-                no analytics, advertising or tracking cookies. The <L href="/cookies">cookie policy</L> lists each one.
+                no advertising or tracking cookies, and our visit counts use no cookies at all. The <L href="/cookies">cookie policy</L> lists each one.
             </p>
         ),
     },
@@ -205,6 +214,7 @@ const SECTIONS: DocSection[] = [
                     'Your spreadsheet: in your Drive until you delete it. We don’t hold a copy.',
                     'Your signed-in session: in your browser until you sign out or it expires (30 days without use).',
                     'Server logs: kept for a short period by our hosting provider, then deleted.',
+                    'Visit counts: kept by Vercel only as totals, such as visits to each page; the hash that tells visits apart is discarded after 24 hours.',
                     'Emails with us: for as long as needed to help you, then deleted.',
                 ]}
             />
