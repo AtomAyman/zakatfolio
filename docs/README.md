@@ -25,6 +25,6 @@ Start with [`../CLAUDE.md`](../CLAUDE.md) for commands and hard rules.
 | [brand/README.md](brand/README.md) | Brand guide: tokens, type, logo, messaging |
 | [brand/name-clearance.md](brand/name-clearance.md) | Domain and trademark desk research |
 
-Branch-only docs: `docs/infrastructure.md` arrives with the infrastructure PR (#26).
+`docs/infrastructure.md` covers environments, CI, monitoring and security.
 
 Fiqh methodology (what counts, how stocks, funds and accounts are handled) lives in the backend repo: `zakatfolio-backend/docs/methodology/`.

@@ -51,7 +51,7 @@ Each foreign amount is locked to a rate when entered (user's own rate → backen
 
 `/api/prices` serves gold and silver per gram. If the feed fails, `MetalPricesUnavailableError` propagates and the UI says so. There is no hard-coded fallback.
 
-## Reminders (PR #28/#29, not on `main` yet)
+## Reminders
 
 - Opt-in stored in Turso (`users` table that reminders hang off, so it can grow into Vault): email + Hijri date. Opt-outs stored as a hash.
 - A daily cron (`vercel.json`, 14:00 UTC) calls a `CRON_SECRET`-protected route; emails at 30 days, 7 days and on the day; never twice; catches up after a missed day.
@@ -73,4 +73,4 @@ Each foreign amount is locked to a rate when entered (user's own rate → backen
 
 ## Environment variables
 
-See the README table and, once PR #26 lands, `docs/infrastructure.md`.
+See the README table and `docs/infrastructure.md`.

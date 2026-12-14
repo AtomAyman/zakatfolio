@@ -24,7 +24,7 @@ A letter with 17 questions was drafted in Notion; some below came later. Ayman i
 
 ### Settings only he can change
 - **Publish the stock dataset.** Repo variable `PUBLISH_DATASET=true` (Variables tab, not Secrets) and secret `DATA_REPO_TOKEN` scoped to `zakatfolio-data` on the backend repo, then run "Stock dataset" by hand and turn on Pages (`gh-pages` / root). Until then, filing look-ups fall back and the site must keep saying "being added". Details: `zakatfolio-backend/docs/publishing.md`.
-- **Per-environment `NEXTAUTH_SECRET`** (32+ chars) and separate OAuth clients, before PR #26 merges.
+- **Per-environment `NEXTAUTH_SECRET`** (32+ chars) and separate OAuth clients. The build guard fails a production or staging deploy without them (the live site stays as it was).
 - **Reminders env vars:** `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `RESEND_API_KEY`, `FROM_EMAIL` (verified domain), `CRON_SECRET`, optional `REMINDERS_SECRET`.
 - **Google Picker:** enable the API and set `NEXT_PUBLIC_GOOGLE_PICKER_API_KEY` and `NEXT_PUBLIC_GOOGLE_APP_ID` for "Open a sheet shared with me".
 - Attach zakatfolio.com in Vercel, rename the Vercel project from `zakatflow`, update OAuth redirect URLs.

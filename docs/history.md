@@ -67,6 +67,12 @@ A single Next.js app with Google sign-in, assets and liabilities, a Nisab card w
 - Repos renamed to the Zakatfolio names.
 - New features queued for the backend thread: a "wealth dropped below nisab" check-in that feeds the hawl date, and entering the interest portion of monthly debt payments so it isn't deducted. Both depend on rulings that go to the scholar review doc first.
 
-## Where things stand (12 Dec 2026)
+### 13–14 Dec
+- Brand v2 and v2.1 (typeset ledger, Noto Serif) applied to every page (PRs #32–#35).
+- New brand promise: "Counted with care. Given with heart." The old line about the user's own spreadsheet is retired for new copy.
+- Website launch prep: contact details, legal entity and address, error pages, motion.
+- All open branches consolidated into one PR per repo on top of `main`: docs, promise line, website prep, the Google sign-in message (#22), reminders (#28 + #29), production infrastructure (#26) and the Nisab-drop check and debt interest field. Analytics left out until Ayman decides.
 
-On `main`: V2 app, marketing site, brand, pre-launch fixes, SEO. Open: #22 (Google sign-in message, Canadian tax sources), #26 (infra), #28 + #29 (reminders), #31 (design skills). The stock dataset has still never been published; see the backend repo's `docs/publishing.md`.
+## Where things stand (14 Dec 2026)
+
+Everything built so far is on `main` once the 14 Dec consolidation PR merges. Not in it: the social kit images (`claude/brand-identity`, made on brand v1 and the old promise, to be redone) and the in-app Wasiyyah screens on `claude/focused-mayer-e62g3h` (superseded by the `wasiyyah` repo). The stock dataset has still never been published; see the backend repo's `docs/publishing.md`.
