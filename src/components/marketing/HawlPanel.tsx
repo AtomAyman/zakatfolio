@@ -28,7 +28,7 @@ export function HawlPanel() {
     }, [mounted, opt]);
 
     return (
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-foreground">Your Zakat date</p>
                 <SampleTag />

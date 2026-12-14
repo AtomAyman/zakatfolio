@@ -39,7 +39,7 @@ export function AskAI({
 }) {
     const q = encodeURIComponent(prompt);
     return (
-        <div className={cn(!compact && 'rounded-2xl border border-border bg-card p-5', className)}>
+        <div className={cn(!compact && 'rounded-xl border border-border bg-card p-5', className)}>
             <p className={cn('flex items-center gap-2 font-semibold text-foreground', compact ? 'text-[14px]' : 'text-[16px]')}>
                 <Sparkles className="size-4 text-brass" strokeWidth={1.75} aria-hidden />
                 {heading}

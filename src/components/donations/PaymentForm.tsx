@@ -175,7 +175,7 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                     <button
                         onClick={submit}
                         disabled={saving}
-                        className="flex-1 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+                        className="flex-1 py-2 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 disabled:opacity-60"
                     >
                         Save payment
                     </button>

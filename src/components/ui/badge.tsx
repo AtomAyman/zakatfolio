@@ -19,6 +19,11 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Brand v2 state pills: an outline, a dot and a word. Only for states that change.
+        success: "h-6 gap-1.5 px-2.5 text-[0.8125rem] border-current text-success before:size-1.5 before:rounded-full before:bg-current",
+        warning: "h-6 gap-1.5 px-2.5 text-[0.8125rem] border-current text-warning before:size-1.5 before:rounded-full before:bg-current",
+        danger: "h-6 gap-1.5 px-2.5 text-[0.8125rem] border-current text-destructive before:size-1.5 before:rounded-full before:bg-current",
+        calm: "h-6 gap-1.5 px-2.5 text-[0.8125rem] border-current text-muted-foreground before:size-1.5 before:rounded-full before:bg-current",
       },
     },
     defaultVariants: {

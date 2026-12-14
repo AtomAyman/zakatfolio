@@ -86,7 +86,7 @@ export function OnboardingPreview() {
         });
 
     return (
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-8">
+        <div className="rounded-xl border border-border bg-card p-4 sm:p-8">
             <div className="mx-auto max-w-[560px]">
                 <div className="flex gap-1.5" aria-hidden>
                     {STEPS.map((_, i) => (
@@ -95,7 +95,7 @@ export function OnboardingPreview() {
                 </div>
                 {finished ? (
                     <div className="mk-fade py-6">
-                        <p className="text-label font-semibold uppercase text-muted-foreground">All set</p>
+                        <p className="text-label font-semibold text-muted-foreground">All set</p>
                         <h3 ref={headRef} tabIndex={-1} className="mt-2 font-display text-h2 text-foreground outline-none">
                             Your folio is ready.
                         </h3>
@@ -109,7 +109,7 @@ export function OnboardingPreview() {
                     </div>
                 ) : (
                     <div key={step} className="mk-fade">
-                        <p className="mt-5 text-label font-semibold uppercase text-muted-foreground">
+                        <p className="mt-5 text-label font-semibold text-muted-foreground">
                             Step {step + 1} of {STEPS.length}
                         </p>
                         <h3 ref={headRef} tabIndex={-1} className="mt-2 font-display text-[1.75rem] leading-tight sm:text-h2 text-foreground outline-none">

@@ -61,23 +61,23 @@ export default function InterestPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Still to give away</p>
+                    <p className="text-xs font-medium text-muted-foreground mb-1">Still to give away</p>
                     <p className="text-2xl font-bold tabular-nums text-warning">{fmt(allTime.outstanding)}</p>
                 </div>
                 <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Earned (all time)</p>
+                    <p className="text-xs font-medium text-muted-foreground mb-1">Earned (all time)</p>
                     <p className="text-2xl font-bold tabular-nums text-foreground">{fmt(allTime.earned)}</p>
                     <p className="text-xs text-muted-foreground mt-1">{fmt(thisYear)} in {selectedYear}</p>
                 </div>
                 <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Given away</p>
+                    <p className="text-xs font-medium text-muted-foreground mb-1">Given away</p>
                     <p className="text-2xl font-bold tabular-nums text-primary">{fmt(allTime.givenAway)}</p>
                 </div>
             </div>
 
             {accounts.length > 0 && (
                 <section className="space-y-2">
-                    <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">By account</h2>
+                    <h2 className="text-sm font-semibold text-muted-foreground">By account</h2>
                     <div className="rounded-xl border border-border bg-card divide-y divide-border">
                         {accounts.map((a) => (
                             <div key={a.key} className="flex items-center justify-between px-4 py-3 text-sm">
@@ -90,7 +90,7 @@ export default function InterestPage() {
             )}
 
             <section className="space-y-2">
-                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Entries</h2>
+                <h2 className="text-sm font-semibold text-muted-foreground">Entries</h2>
                 {entries.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-border bg-card/50 p-10 text-center text-sm text-muted-foreground">
                         No interest recorded. Turn on &ldquo;Earns interest&rdquo; when you add a bank account, or add an entry here from your statement.

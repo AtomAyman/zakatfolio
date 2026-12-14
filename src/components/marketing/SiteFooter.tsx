@@ -55,7 +55,7 @@ export function SiteFooter() {
                 <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
                     {COLS.map((c) => (
                         <div key={c.title}>
-                            <p className="text-label font-semibold uppercase text-muted-foreground">{c.title}</p>
+                            <p className="text-label font-semibold text-muted-foreground">{c.title}</p>
                             <ul className="mt-3 space-y-1">
                                 {c.links.map((l) => (
                                     <li key={l.href}>

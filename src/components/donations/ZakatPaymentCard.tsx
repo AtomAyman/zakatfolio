@@ -30,10 +30,10 @@ export default function ZakatPaymentCard({ linkToLedger = false }: { linkToLedge
     if (!(due > 0)) return null;
 
     return (
-        <div className="rounded-2xl border border-border bg-card text-card-foreground p-4 sm:p-6 space-y-4">
+        <div className="rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-6 space-y-4">
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <p className="text-label uppercase font-semibold text-muted-foreground">Zakat due · {selectedYear}</p>
+                    <p className="text-label font-semibold text-muted-foreground">Zakat due · {selectedYear}</p>
                     <p className="font-display text-[2.5rem] leading-none text-foreground tabular-nums mt-2">{fmt(due)}</p>
                 </div>
                 <div className="text-right text-sm">
@@ -74,13 +74,13 @@ export default function ZakatPaymentCard({ linkToLedger = false }: { linkToLedge
                     <div className="flex flex-wrap gap-2">
                         <button
                             onClick={() => setModal('pay')}
-                            className="flex-1 whitespace-nowrap flex h-10 items-center justify-center gap-2 px-4 rounded-[10px] text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary-hover transition-colors"
+                            className="flex-1 whitespace-nowrap flex h-10 items-center justify-center gap-2 px-4 rounded-lg text-sm font-semibold bg-action text-action-foreground hover:bg-action/90 transition-colors"
                         >
                             <HandCoins size={16} strokeWidth={1.75} /> Mark as paid
                         </button>
                         <button
                             onClick={() => setModal('plan')}
-                            className="flex-1 whitespace-nowrap flex h-10 items-center justify-center gap-2 px-4 rounded-[10px] text-sm font-semibold bg-card border border-input text-foreground hover:bg-accent transition-colors"
+                            className="flex-1 whitespace-nowrap flex h-10 items-center justify-center gap-2 px-4 rounded-lg text-sm font-semibold bg-card border border-input text-foreground hover:bg-accent transition-colors"
                         >
                             <CalendarClock size={16} strokeWidth={1.75} /> Pay in instalments
                         </button>

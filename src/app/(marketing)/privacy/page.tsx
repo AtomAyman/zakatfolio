@@ -266,7 +266,7 @@ export default function PrivacyPage() {
             updated={SITE.legalUpdated}
             draft
             intro={
-                <section aria-labelledby="summary" className="mt-10 rounded-2xl border border-border bg-card p-6">
+                <section aria-labelledby="summary" className="mt-10 rounded-xl border border-border bg-card p-6">
                     <h2 id="summary" className="text-h3 font-semibold text-foreground">
                         In short
                     </h2>

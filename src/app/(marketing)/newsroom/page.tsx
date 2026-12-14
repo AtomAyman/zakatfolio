@@ -147,8 +147,8 @@ export default function NewsroomPage() {
                 </h2>
                 <ul className="mt-5 grid gap-4">
                     {NEWS.map((n) => (
-                        <li key={n.title} className="rounded-2xl border border-border bg-card p-6">
-                            <p className="text-label font-semibold uppercase text-brass-ink">{n.date}</p>
+                        <li key={n.title} className="rounded-xl border border-border bg-card p-6">
+                            <p className="text-label font-semibold text-brass-ink">{n.date}</p>
                             <h3 className="mt-2 font-display text-[1.75rem] leading-tight text-foreground">{n.title}</h3>
                             <p className="mt-2 max-w-[65ch] text-[15.5px] leading-relaxed text-muted-foreground">{n.body}</p>
                         </li>
@@ -173,7 +173,7 @@ export default function NewsroomPage() {
                 <div>
                     <h2 className="font-display text-h2 text-foreground">About {BRAND.name}</h2>
                     <p className="mt-2 text-[14px] text-muted-foreground">A short description you are welcome to use.</p>
-                    <blockquote className="mt-5 rounded-2xl border border-border bg-card p-6 text-[15.5px] leading-relaxed text-foreground">{BOILERPLATE}</blockquote>
+                    <blockquote className="mt-5 rounded-xl border border-border bg-card p-6 text-[15.5px] leading-relaxed text-foreground">{BOILERPLATE}</blockquote>
                 </div>
             </section>
 
@@ -187,7 +187,7 @@ export default function NewsroomPage() {
                 </p>
                 <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {ASSETS.map((a) => (
-                        <li key={a.label} className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+                        <li key={a.label} className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
                             <div className="flex h-36 items-center justify-center p-6" style={{ background: SURFACE[a.surface] }}>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={a.preview} alt="" className="max-h-full max-w-full object-contain" />
@@ -203,7 +203,7 @@ export default function NewsroomPage() {
                                             key={f.href}
                                             href={f.href}
                                             download
-                                            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-semibold text-foreground hover:bg-muted"
+                                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-[13px] font-semibold text-foreground hover:bg-muted"
                                             aria-label={`Download ${a.label} as ${f.kind}${f.size ? `, ${f.size}` : ''}`}
                                         >
                                             <Download className="size-4" strokeWidth={1.75} aria-hidden />

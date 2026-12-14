@@ -61,7 +61,7 @@ export default function AboutPage() {
 
             <ul className="mt-12 grid gap-4 md:grid-cols-3">
                 {PILLARS.map((p) => (
-                    <li key={p.title} className="rounded-2xl border border-border bg-card p-6">
+                    <li key={p.title} className="rounded-xl border border-border bg-card p-6">
                         <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
                             <p.icon className="size-5" strokeWidth={1.75} aria-hidden />
                         </span>

@@ -19,7 +19,7 @@ export default function WealthChart({ flow, format }: { flow: WealthFlow; format
     const [view, setView] = useState<View>('donut');
     const [highlightZakat, setHighlightZakat] = useState(false);
 
-    // Remember the last view on this device; phones open on Donut.
+    // Remember the last view on this device; phones open on the Breakdown table (brand v2 §13).
     useEffect(() => {
         let saved: string | null = null;
         try {
@@ -27,7 +27,7 @@ export default function WealthChart({ flow, format }: { flow: WealthFlow; format
         } catch {}
         const initial = saved === 'flow' || saved === 'breakdown' || saved === 'donut'
             ? saved
-            : window.matchMedia('(min-width: 768px)').matches ? 'flow' : 'donut';
+            : window.matchMedia('(min-width: 768px)').matches ? 'flow' : 'breakdown';
         // eslint-disable-next-line react-hooks/set-state-in-effect -- reading a per-device preference once
         setView(initial);
     }, []);
@@ -40,13 +40,13 @@ export default function WealthChart({ flow, format }: { flow: WealthFlow; format
 
     if (flow.groups.length === 0) {
         return (
-            <section className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
+            <section className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
                 <PieChart className="mx-auto mb-3 text-muted-foreground" size={24} strokeWidth={1.75} />
                 <h2 className="font-display text-h3 text-foreground">Where your wealth goes</h2>
                 <p className="mt-1 text-sm text-muted-foreground max-w-sm mx-auto">
-                    Add what you own and we&rsquo;ll show how it splits into what you keep, what&rsquo;s exempt and your Zakat.
+                    Add what you own and we&rsquo;ll show how it splits into what you keep, what isn&rsquo;t zakatable and your Zakat.
                 </p>
-                <Link href="/dashboard/assets" className="mt-4 inline-flex h-10 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover transition-colors duration-[var(--duration-fast)]">
+                <Link href="/dashboard/assets" className="mt-4 inline-flex h-11 items-center rounded-lg bg-action px-5 text-sm font-medium text-action-foreground hover:bg-action/90 transition-colors duration-[var(--duration-fast)]">
                     Add an asset
                 </Link>
             </section>
@@ -54,11 +54,14 @@ export default function WealthChart({ flow, format }: { flow: WealthFlow; format
     }
 
     return (
-        <section className="rounded-2xl border border-border bg-card p-4 sm:p-6" aria-labelledby="wealth-chart-title">
+        <section className="rounded-xl border border-border bg-card p-5 sm:p-7" aria-labelledby="wealth-chart-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="wealth-chart-title" className="font-display text-h3 sm:text-[1.625rem] text-foreground">
-                    Where your wealth goes
-                </h2>
+                <div>
+                    <h2 id="wealth-chart-title" className="font-display text-[1.75rem] leading-tight text-foreground">
+                        Where your wealth goes
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">What you keep, what isn&rsquo;t zakatable, and the Zakat</p>
+                </div>
                 <div className="flex items-center gap-3">
                     {view === 'flow' && (
                         <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer select-none">
@@ -90,34 +93,11 @@ export default function WealthChart({ flow, format }: { flow: WealthFlow; format
                 {view === 'donut' && <DonutView flow={flow} format={format} />}
             </div>
 
-            <SummaryRow flow={flow} format={format} />
         </section>
     );
 }
 
 /* ── Shared ─────────────────────────────────────────────────────────────── */
-
-function SummaryRow({ flow, format }: { flow: WealthFlow; format: (n: number) => string }) {
-    const items: [string, string, boolean?][] = [
-        ['Total assets', format(flow.totalGross)],
-        ['Exempt', flow.totalExempt > 0 ? `−${format(flow.totalExempt)}` : format(0)],
-        ['Zakatable', format(flow.totalZakatable)],
-    ];
-    return (
-        <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 border-t border-border pt-4">
-            {items.map(([k, v]) => (
-                <div key={k}>
-                    <dt className="text-label uppercase font-semibold text-muted-foreground">{k}</dt>
-                    <dd className="mt-1 text-base font-semibold text-foreground tabular-nums">{v}</dd>
-                </div>
-            ))}
-            <div>
-                <dt className="text-label uppercase font-semibold text-muted-foreground">Zakat due</dt>
-                <dd className="mt-0.5 font-display text-[1.75rem] leading-none text-primary tabular-nums">{format(flow.zakatDue)}</dd>
-            </div>
-        </dl>
-    );
-}
 
 interface Tip {
     left: number;
@@ -147,7 +127,7 @@ function useTooltip() {
     const node = tip && (
         <div
             role="tooltip"
-            className="pointer-events-none absolute z-10 min-w-40 max-w-64 rounded-[10px] border border-border bg-popover px-3 py-2 text-sm shadow-overlay"
+            className="pointer-events-none absolute z-10 min-w-40 max-w-64 rounded-lg border border-border bg-popover px-3 py-2 text-sm shadow-overlay"
             style={{ left: tip.left, top: tip.top }}
         >
             <p className="font-semibold text-foreground">{tip.title}</p>
@@ -165,9 +145,9 @@ const pct = (n: number, d: number) => (d > 0 ? `${((n / d) * 100).toFixed(n / d 
 
 type Sink = 'retained' | 'zakat' | 'exempt';
 const SINKS: { key: Sink; label: string; color: string }[] = [
-    { key: 'retained', label: 'Retained', color: 'var(--muted-foreground)' },
-    { key: 'zakat', label: 'Zakat due', color: 'var(--primary)' },
-    { key: 'exempt', label: 'Exempt', color: 'var(--input)' },
+    { key: 'retained', label: 'Kept', color: 'var(--muted-foreground)' },
+    { key: 'zakat', label: 'Zakat due', color: 'var(--brass)' },
+    { key: 'exempt', label: 'Not zakatable', color: 'var(--border-strong)' },
 ];
 
 function FlowView({ flow, format, highlightZakat }: { flow: WealthFlow; format: (n: number) => string; highlightZakat: boolean }) {
@@ -201,7 +181,7 @@ function FlowView({ flow, format, highlightZakat }: { flow: WealthFlow; format: 
             const prev = left[left.length - 1];
             left.push({ g, y: prev ? prev.y + prev.h + GAP_L : PAD_Y, h: Math.max(2, g.gross * scale) });
         }
-        // Right nodes, stacked Retained, Zakat, Exempt; centred vertically
+        // Right nodes, stacked Kept, Zakat, Not zakatable; centred vertically
         const rightH = activeSinks.reduce((t, s) => t + Math.max(3, sinkTotals[s.key] * scale), 0) + GAP_R * (activeSinks.length - 1);
         let ry = (H - rightH) / 2;
         const right = new Map<Sink, { y: number; h: number; total: number; cursor: number }>();
@@ -244,9 +224,10 @@ function FlowView({ flow, format, highlightZakat }: { flow: WealthFlow; format: 
                             key={l.id}
                             d={path(l.y0, l.y1)}
                             fill="none"
-                            stroke={l.g.color}
-                            strokeOpacity={dim ? 0.08 : isZakat ? 0.85 : 0.3}
-                            strokeWidth={thin ? 1.6 : l.w}
+                            // Brand v2 §10: bands are quiet ink; only the Zakat threads carry colour (gold)
+                            stroke={isZakat ? 'var(--brass)' : 'var(--foreground)'}
+                            strokeOpacity={dim ? (isZakat ? 0.2 : 0.03) : isZakat ? 0.9 : l.sink === 'exempt' ? 0.05 : 0.1}
+                            strokeWidth={isZakat ? Math.max(1.5, l.w) : thin ? 1.6 : l.w}
                             className="transition-[stroke-opacity] duration-[var(--duration-base)] ease-soft cursor-pointer"
                             onMouseMove={(e) => {
                                 setHover(l.id);
@@ -265,7 +246,7 @@ function FlowView({ flow, format, highlightZakat }: { flow: WealthFlow; format: 
                 {layout.left.map((n) => (
                     <g key={n.g.key}>
                         <rect x={LEFT_X} y={n.y} width={NODE_W} height={n.h} rx={2} style={{ fill: n.g.color }} />
-                        <text x={LEFT_X - 10} y={n.y + n.h / 2 - 7} textAnchor="end" className="fill-foreground text-[13px] font-semibold">
+                        <text x={LEFT_X - 10} y={n.y + n.h / 2 - 7} textAnchor="end" className="fill-foreground text-[13px] font-medium">
                             {n.g.label}
                         </text>
                         <text x={LEFT_X - 10} y={n.y + n.h / 2 + 10} textAnchor="end" className="fill-muted-foreground text-[12px] tabular-nums">
@@ -279,7 +260,7 @@ function FlowView({ flow, format, highlightZakat }: { flow: WealthFlow; format: 
                     return (
                         <g key={s.key}>
                             <rect x={RIGHT_X} y={r.y} width={NODE_W} height={r.h} rx={2} style={{ fill: s.color }} />
-                            <text x={RIGHT_X + NODE_W + 10} y={r.y + r.h / 2 - 7} className={cn('text-[13px]', isZakat ? 'fill-primary font-bold' : 'fill-foreground font-semibold')}>
+                            <text x={RIGHT_X + NODE_W + 10} y={r.y + r.h / 2 - 7} className={cn('text-[13px]', isZakat ? 'fill-brass-ink font-semibold' : 'fill-foreground font-medium')}>
                                 {s.label}
                             </text>
                             <text x={RIGHT_X + NODE_W + 10} y={r.y + r.h / 2 + 10} className="fill-muted-foreground text-[12px] tabular-nums">
@@ -328,10 +309,10 @@ function BreakdownView({ flow, format }: { flow: WealthFlow; format: (n: number)
                 <table className="w-full min-w-[520px] text-sm">
                     <caption className="sr-only">Your assets, what is exempt, what is zakatable, and the Zakat on each</caption>
                     <thead>
-                        <tr className="text-left text-label uppercase font-semibold text-muted-foreground">
+                        <tr className="text-left text-label font-semibold text-muted-foreground">
                             <th className="py-2 pl-4 sm:pl-0 font-semibold">Asset</th>
                             <th className="py-2 text-right font-semibold">Value</th>
-                            <th className="py-2 text-right font-semibold">Exempt</th>
+                            <th className="py-2 text-right font-semibold">Not zakatable</th>
                             <th className="py-2 text-right font-semibold">Zakatable</th>
                             <th className="py-2 pr-4 sm:pr-0 text-right font-semibold">Zakat</th>
                         </tr>
@@ -356,7 +337,7 @@ function BreakdownView({ flow, format }: { flow: WealthFlow; format: (n: number)
                             <td className="py-2.5 text-right tabular-nums text-foreground">{format(flow.totalGross)}</td>
                             <td className="py-2.5 text-right tabular-nums text-muted-foreground">{flow.totalExempt > 0 ? `−${format(flow.totalExempt)}` : '—'}</td>
                             <td className="py-2.5 text-right tabular-nums text-foreground">{format(flow.totalZakatable)}</td>
-                            <td className="py-2.5 pr-4 sm:pr-0 text-right tabular-nums text-primary">{format(flow.zakatDue)}</td>
+                            <td className="py-2.5 pr-4 sm:pr-0 text-right tabular-nums font-semibold text-brass-ink">{format(flow.zakatDue)}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -416,8 +397,8 @@ function DonutView({ flow, format }: { flow: WealthFlow; format: (n: number) => 
                     )}
                 </svg>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-label uppercase font-semibold text-muted-foreground">Zakat due</span>
-                    <span className="font-display text-[2rem] leading-tight text-primary tabular-nums">{format(flow.zakatDue)}</span>
+                    <span className="text-label font-semibold text-muted-foreground">Zakat due</span>
+                    <span className="text-total font-semibold text-brass-ink tabular-nums">{format(flow.zakatDue)}</span>
                     <span className="text-xs text-muted-foreground tabular-nums">2.5% of {format(flow.totalZakatable)}</span>
                 </div>
             </div>

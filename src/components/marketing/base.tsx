@@ -22,20 +22,20 @@ export const pct = (n: number, digits = 1) => `${(n * 100).toLocaleString('en-US
 // ─── Buttons ──────────────────────────────────────────────
 
 const btnBase =
-    'inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold whitespace-nowrap transition-colors duration-[120ms] ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45 disabled:pointer-events-none';
+    'inline-flex items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap transition-colors duration-[120ms] ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45 disabled:pointer-events-none';
 
 export const btn = {
-    primary: cn(btnBase, 'h-11 px-5 text-[15px] bg-primary text-primary-foreground hover:bg-primary-hover'),
+    primary: cn(btnBase, 'h-11 px-5 text-[15px] bg-action text-action-foreground hover:bg-action/90'),
     secondary: cn(btnBase, 'h-11 px-5 text-[15px] border border-border bg-card text-foreground hover:bg-muted'),
     ghost: cn(btnBase, 'h-10 px-3 text-sm text-foreground hover:bg-muted'),
-    smallPrimary: cn(btnBase, 'h-8 px-3 text-[13px] bg-primary text-primary-foreground hover:bg-primary-hover'),
+    smallPrimary: cn(btnBase, 'h-8 px-3 text-[13px] bg-action text-action-foreground hover:bg-action/90'),
     smallSecondary: cn(btnBase, 'h-8 px-3 text-[13px] border border-border bg-card text-foreground hover:bg-muted'),
 };
 
 // ─── Bits of type ─────────────────────────────────────────
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-    return <p className={cn('text-label font-semibold uppercase text-brass-ink', className)}>{children}</p>;
+    return <p className={cn('text-label font-semibold text-brass-ink', className)}>{children}</p>;
 }
 
 export function SampleTag({ className }: { className?: string }) {

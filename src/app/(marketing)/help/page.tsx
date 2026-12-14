@@ -42,7 +42,7 @@ export default function HelpPage() {
             <div className="mt-8">
                 <HelpCenter topics={HELP_TOPICS} />
             </div>
-            <div className="mt-16 flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-16 flex flex-col gap-4 rounded-xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex gap-3">
                     <Mail className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
                     <div>
@@ -53,10 +53,10 @@ export default function HelpPage() {
                     </div>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
-                    <a href={mailto('Help with Zakatfolio')} className="inline-flex h-10 items-center rounded-[10px] bg-primary px-4 text-[14px] font-semibold text-primary-foreground hover:bg-primary-hover">
+                    <a href={mailto('Help with Zakatfolio')} className="inline-flex h-10 items-center rounded-lg bg-action px-4 text-[14px] font-semibold text-action-foreground hover:bg-action/90">
                         Email {SITE.email}
                     </a>
-                    <Link href="/contact" className="inline-flex h-10 items-center rounded-[10px] border border-border bg-card px-4 text-[14px] font-semibold text-foreground hover:bg-muted">
+                    <Link href="/contact" className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-[14px] font-semibold text-foreground hover:bg-muted">
                         Other ways to reach us
                     </Link>
                 </div>

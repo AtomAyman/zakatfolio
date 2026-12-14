@@ -18,7 +18,7 @@ export default function Explain({ label = 'Why?', children }: { label?: string; 
                 {label}
             </button>
             {open && (
-                <p className="mt-2 rounded-[10px] bg-muted px-4 py-3 text-foreground leading-relaxed">
+                <p className="mt-2 rounded-lg bg-muted px-4 py-3 text-foreground leading-relaxed">
                     {children}
                 </p>
             )}

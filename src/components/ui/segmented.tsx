@@ -29,7 +29,7 @@ export default function Segmented<T extends string>({
         refs.current[n]?.focus();
     };
     return (
-        <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-[10px] bg-muted p-0.5', className)}>
+        <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-lg bg-muted p-0.5', className)}>
             {options.map((o, i) => {
                 const active = o.value === value;
                 return (

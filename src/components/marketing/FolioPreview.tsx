@@ -62,10 +62,10 @@ export function FolioPreview() {
     };
 
     return (
-        <div className="relative rounded-2xl border border-border bg-card shadow-[0_1px_0_rgb(16_41_43/0.03),0_24px_48px_-24px_rgb(16_41_43/0.18)]">
+        <div className="relative rounded-xl border border-border bg-card shadow-[0_1px_0_rgb(16_41_43/0.03),0_24px_48px_-24px_rgb(16_41_43/0.18)]">
             <div className="flex items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
                 <div>
-                    <p className="text-label font-semibold uppercase text-muted-foreground">
+                    <p className="text-label font-semibold text-muted-foreground">
                         Hijri year {SAMPLE_HIJRI_YEAR} · Hanafi
                     </p>
                     <h3 className="mt-1 font-display text-[1.75rem] leading-tight text-foreground">This year&rsquo;s folio</h3>

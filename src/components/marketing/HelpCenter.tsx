@@ -55,7 +55,7 @@ export function HelpCenter({ topics }: { topics: HelpTopic[] }) {
                         <li key={t.id}>
                             <a
                                 href={`#${t.id}`}
-                                className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-colors duration-[120ms] hover:border-primary focus-visible:outline-2 focus-visible:outline-ring"
+                                className="group flex h-full flex-col rounded-xl border border-border bg-card p-5 transition-colors duration-[120ms] hover:border-primary focus-visible:outline-2 focus-visible:outline-ring"
                             >
                                 <span className="text-[17px] font-semibold text-foreground">{t.title}</span>
                                 <span className="mt-1 text-[14px] text-muted-foreground">{t.blurb}</span>
@@ -69,7 +69,7 @@ export function HelpCenter({ topics }: { topics: HelpTopic[] }) {
             )}
 
             {count === 0 && (
-                <div className="mt-6 rounded-2xl border border-dashed border-input p-8 text-center">
+                <div className="mt-6 rounded-xl border border-dashed border-input p-8 text-center">
                     <p className="text-[16px] font-semibold text-foreground">No answers match &ldquo;{q.trim()}&rdquo;</p>
                     <p className="mt-1 text-[14px] text-muted-foreground">Try a shorter word, or ask us directly.</p>
                     <Link href="/contact" className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-primary hover:underline underline-offset-4">

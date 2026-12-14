@@ -86,9 +86,9 @@ export default function CalculationRules({ settings, onChange }: { settings: Set
 
     return (
         <>
-            <section className="rounded-2xl bg-card border border-border p-6 space-y-4">
+            <section className="rounded-xl bg-card border border-border p-6 space-y-4">
                 <div>
-                    <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">Follow a scholar</h2>
+                    <h2 className="text-sm font-semibold text-foreground mb-1">Follow a scholar</h2>
                     <p className="text-xs text-muted-foreground">
                         If you follow a scholar or body, pick them to set the rules they’ve ruled on. You can still change any rule below.
                     </p>
@@ -142,9 +142,9 @@ export default function CalculationRules({ settings, onChange }: { settings: Set
                 )}
             </section>
 
-            <section className="rounded-2xl bg-card border border-border p-6 space-y-5">
+            <section className="rounded-xl bg-card border border-border p-6 space-y-5">
                 <div>
-                    <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">Calculation rules</h2>
+                    <h2 className="text-sm font-semibold text-foreground mb-1">Calculation rules</h2>
                     <p className="text-xs text-muted-foreground">
                         Where scholars differ. Jewelry and debts follow your madhab unless you change them.
                     </p>

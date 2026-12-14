@@ -98,7 +98,7 @@ export default function YearSelector({ showCopyPrompt = true }: YearSelectorProp
             {showCopy && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setShowCopy(false)} />
-                    <div className="relative w-full max-w-sm rounded-2xl bg-card border border-border shadow-overlay p-6">
+                    <div className="relative w-full max-w-sm rounded-xl bg-card border border-border shadow-overlay p-6">
                         <h3 className="text-base font-semibold text-foreground mb-2">
                             No data for {selectedYear}
                         </h3>
@@ -128,7 +128,7 @@ export default function YearSelector({ showCopyPrompt = true }: YearSelectorProp
                             </button>
                             <button
                                 onClick={handleCopy}
-                                className="flex-1 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold transition-all"
+                                className="flex-1 px-4 py-2.5 rounded-xl bg-action hover:bg-action/90 text-action-foreground text-xs font-semibold transition-all"
                             >
                                 Copy Data
                             </button>

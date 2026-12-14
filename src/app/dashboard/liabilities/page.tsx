@@ -204,7 +204,7 @@ export default function LiabilitiesPage() {
                     <YearSelector />
                     <button
                         onClick={openFormForTab}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover transition-colors"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-action text-action-foreground hover:bg-action/90 transition-colors"
                     >
                         <Plus size={16} />
                         Add Debt
@@ -301,13 +301,13 @@ export default function LiabilitiesPage() {
                                             </div>
                                         </div>
                                         <div className="flex flex-wrap gap-2 items-center mb-3">
-                                            <span className="px-2 py-0.5 rounded-md bg-secondary text-[10px] font-semibold text-secondary-foreground uppercase tracking-wider">
+                                            <span className="px-2 py-0.5 rounded-md bg-secondary text-[10px] font-semibold text-secondary-foreground">
                                                 {typeLabels[liability.type]}
                                             </span>
                                             {/* Clickable immediate toggle */}
                                             <button
                                                 onClick={() => toggleImmediate(liability)}
-                                                className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all border outline-none focus:ring-2 ${liability.isImmediate
+                                                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all border outline-none focus:ring-2 ${liability.isImmediate
                                                     ? 'bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20 focus:ring-destructive'
                                                     : 'bg-secondary text-secondary-foreground border-border hover:bg-secondary/80 focus:ring-secondary-foreground/50'
                                                     }`}
@@ -316,7 +316,7 @@ export default function LiabilitiesPage() {
                                                 {liability.isImmediate ? '⚡ Immediate' : '○ Long-term'}
                                             </button>
                                             {liability.currency !== settings.baseCurrency && (
-                                                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-[10px] font-semibold text-primary uppercase tracking-wider">
+                                                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-[10px] font-semibold text-primary">
                                                     {liability.currency}
                                                 </span>
                                             )}
@@ -325,7 +325,7 @@ export default function LiabilitiesPage() {
                                 </div>
                                 <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
                                     <div>
-                                        <p className="text-xs font-medium text-muted-foreground mb-1 uppercase">Total</p>
+                                        <p className="text-xs font-medium text-muted-foreground mb-1">Total</p>
                                         <p className="text-sm font-semibold text-foreground truncate">
                                             {liability.currency} {liability.totalAmount.toLocaleString()}
                                         </p>
@@ -336,7 +336,7 @@ export default function LiabilitiesPage() {
                                         )}
                                     </div>
                                     <div>
-                                        <p className="text-xs font-medium text-muted-foreground mb-1 uppercase">Monthly</p>
+                                        <p className="text-xs font-medium text-muted-foreground mb-1">Monthly</p>
                                         <p className="text-sm font-semibold text-foreground truncate">
                                             {liability.currency} {liability.monthlyPayment.toLocaleString()}
                                         </p>
@@ -356,7 +356,7 @@ export default function LiabilitiesPage() {
             {/* Empty state */}
             {filteredLiabilities.length === 0 && (
                 <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-primary/10 flex items-center justify-center">
+                    <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-primary/10 flex items-center justify-center">
                         <activeTabConfig.icon size={28} className="text-primary" />
                     </div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">
@@ -381,15 +381,15 @@ export default function LiabilitiesPage() {
                 <div className="rounded-xl border border-border bg-card text-card-foreground p-6 mt-6">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 divide-y sm:divide-y-0 sm:divide-x divide-border text-center">
                         <div className="flex flex-col items-center justify-center">
-                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Total Debt</p>
+                            <p className="text-xs font-semibold text-muted-foreground mb-2">Total debt</p>
                             <p className="text-2xl font-bold text-foreground">{formatCurrency(totalDebt)}</p>
                         </div>
                         <div className="flex flex-col items-center justify-center pt-6 sm:pt-0">
-                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Monthly Payments</p>
+                            <p className="text-xs font-semibold text-muted-foreground mb-2">Monthly payments</p>
                             <p className="text-2xl font-bold text-foreground">{formatCurrency(totalMonthly)}</p>
                         </div>
                         <div className="flex flex-col items-center justify-center pt-6 sm:pt-0">
-                            <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-2">Zakat Deduction</p>
+                            <p className="text-xs font-semibold text-primary mb-2">Zakat deduction</p>
                             <p className="text-2xl font-bold text-primary">{formatCurrency(dashboard.liabilityDeduction)}</p>
                         </div>
                     </div>
@@ -420,7 +420,7 @@ export default function LiabilitiesPage() {
                                             key={t}
                                             type="button"
                                             onClick={() => setNewType(t)}
-                                            className={`h-10 px-3 rounded-[10px] text-sm font-medium transition-colors border ${newType === t
+                                            className={`h-10 px-3 rounded-lg text-sm font-medium transition-colors border ${newType === t
                                                 ? 'bg-primary-soft text-primary border-primary/30'
                                                 : 'bg-background text-muted-foreground border-border hover:bg-secondary/50'
                                                 }`}
@@ -494,7 +494,7 @@ export default function LiabilitiesPage() {
 
                             <button
                                 onClick={editingLiability ? handleUpdate : handleAdd}
-                                className="w-full mt-6 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors"
+                                className="w-full mt-6 py-2.5 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 transition-colors"
                             >
                                 {editingLiability ? 'Save Changes' : `Add ${activeTabConfig.label.split(' ')[0]}`}
                             </button>
