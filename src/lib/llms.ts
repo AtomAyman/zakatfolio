@@ -20,7 +20,7 @@ const FACTS = [
     'Nisab: 87.48 g of gold or 612.36 g of silver, valued at live prices. The user picks gold or silver.',
     'Rate: 2.5% of zakatable wealth held for one lunar year (the Hawl).',
     `No sign-up needed to try it: ${abs('/try')} works out Zakat in the browser and stores nothing.`,
-    'Not yet available: email reminders before the Zakat date, and figures read from company filings for each shareholding. Both are being built.',
+    'Not yet available: figures read from company filings for each shareholding. This is being built.',
     'It is guidance, not a fatwa. It shows its working and sources; for unusual situations users should ask a scholar they trust.',
     `Based in: ${ADDRESS_LINE}`,
     `Contact: ${SITE.email}`,

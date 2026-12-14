@@ -292,7 +292,7 @@ export function MadhabSection() {
 const HAWL_POINTS = [
     'Pick your date on the Hijri calendar, or use 1 Ramadan each year.',
     'A countdown on your dashboard, so the date never sneaks up on you.',
-    'Email reminders are on the way. Opt in during setup and you’ll get them once they start. They never contain your figures.',
+    'Opt in and we email you 30 days before, 7 days before and on your Zakat date. They never contain your figures.',
 ];
 
 export function HawlSection() {
