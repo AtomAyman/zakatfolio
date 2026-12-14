@@ -41,6 +41,8 @@ describe('tursoStore', () => {
         await store.setOptOut('a@example.com', '2026-12-09T00:00:00Z');
         expect(await store.getOptOut('a@example.com')).toEqual({ email: 'a@example.com', at: '2026-12-09T00:00:00Z' });
         expect(await store.getOptOut('b@example.com')).toBeNull();
+        // Before: a different letter case missed the opt-out.
+        expect(await store.getOptOut(' A@Example.com')).not.toBeNull();
         const dump = JSON.stringify((await client.execute('SELECT * FROM reminder_opt_outs')).rows);
         expect(dump).not.toContain('example.com');
         await store.clearOptOut('a@example.com');

@@ -71,7 +71,7 @@ export function tursoStore(client: Client, hashKey: string): ReminderStore {
             ready = null;
             throw e;
         }));
-    const hash = (email: string) => createHmac('sha256', hashKey).update(`optout:${email}`).digest('hex');
+    const hash = (email: string) => createHmac('sha256', hashKey).update(`optout:${email.trim().toLowerCase()}`).digest('hex');
     const toRecord = (r: Row): ReminderRecord => ({
         email: String(r.email),
         anniversaryHijri: String(r.anniversary_hijri),

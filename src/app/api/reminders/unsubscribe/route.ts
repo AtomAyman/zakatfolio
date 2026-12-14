@@ -53,7 +53,11 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
     const p = params(request);
-    if (!p) return BAD();
+    if (!p) {
+        // Not a success: one-click mail clients must not read this as "unsubscribed".
+        const res = BAD();
+        return new Response(res.body, { status: 400, headers: res.headers });
+    }
     const store = getReminderStore();
     const failed = () => {
         const res = page('Something went wrong', 'We couldn’t turn reminders off just now. Please try again in a few minutes, or turn them off in Settings.');
@@ -61,8 +65,10 @@ export async function POST(request: Request) {
     };
     if (!store) return failed();
     try {
-        await store.remove(p.email);
+        // Record the opt-out first, so a failed removal can't leave someone removed but
+        // re-enrolled by their next settings save. A failure shows the retry page.
         await store.setOptOut(p.email, new Date().toISOString());
+        await store.remove(p.email);
     } catch (err) {
         console.error('Unsubscribe failed:', err instanceof Error ? err.message : err);
         return failed();
