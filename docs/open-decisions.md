@@ -1,6 +1,6 @@
 # Open decisions and blockers
 
-Things waiting on Ayman or the scholar, as of **12 Dec 2026**. Don't decide these in code. When one is settled, move it to [decisions.md](decisions.md) with the date and delete it here.
+Things waiting on Ayman or the scholar, as of **14 Dec 2026**. Don't decide these in code. When one is settled, move it to [decisions.md](decisions.md) with the date and delete it here.
 
 ## For the scholar (Muftī)
 
@@ -35,7 +35,8 @@ A letter with 17 questions was drafted in Notion; some below came later. Ayman i
 - Legal entity, mailbox on the domain, Apple Developer account for Apple sign-in.
 
 ### Product choices
-- Merge order for open PRs: #29 → #28 (reminders), then #26 (infra), then #31 (design skills). #22 is not on the launch list.
+- **Site analytics:** none, or a cookieless page-view counter (Cloudflare Web Analytics)? Left out of the code until decided; the cookie policy and `llms.txt` say there is none, so update them in the same PR if one is added.
+- Social profiles: `SITE.sameAs` stays empty until the accounts exist.
 - Scholar question as its own sixth wizard step, or inside the Madhab step (current)?
 - Overdue-instalment reminder emails for donation plans.
 - Dividend purification: start with manual entry on the Interest page?

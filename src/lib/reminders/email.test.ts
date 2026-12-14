@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildHtml, sendEmail, subjectFor } from './email';
+import { buildHtml, canEmail, sendEmail, subjectFor } from './email';
 import { unsubscribeToken, verifyUnsubscribeToken } from './token';
 
 afterEach(() => vi.unstubAllEnvs());
@@ -7,6 +7,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe('sendEmail', () => {
     it('sends a reminder with a one-click unsubscribe header', async () => {
         vi.stubEnv('RESEND_API_KEY', 're_test');
+        vi.stubEnv('APP_ENV', 'production');
         const calls: { url: string; body: Record<string, unknown> }[] = [];
         const fetchImpl = (async (url: string, init: RequestInit) => {
             calls.push({ url, body: JSON.parse(String(init.body)) });
@@ -30,6 +31,27 @@ describe('late reminders', () => {
         expect(subjectFor('7day', { daysAway: 1 })).toBe('Your Zakat date is tomorrow');
         expect(subjectFor('30day')).toBe('Your Zakat date is in 30 days');
         expect(buildHtml('30day', { daysAway: 12 })).toContain('is 12 days away');
+    });
+});
+
+describe('canEmail', () => {
+    it('sends anywhere in production', () => {
+        expect(canEmail('someone@gmail.com', 'production', '')).toBe(true);
+    });
+    it('only sends to the allowlist elsewhere', () => {
+        const list = 'me@example.com, @zakatfolio.com';
+        expect(canEmail('Me@Example.com', 'staging', list)).toBe(true);
+        expect(canEmail('team@zakatfolio.com', 'preview', list)).toBe(true);
+        expect(canEmail('someone@gmail.com', 'staging', list)).toBe(false);
+        expect(canEmail('me@example.com', 'development', '')).toBe(false);
+    });
+    it('skips the send instead of calling Resend', async () => {
+        vi.stubEnv('APP_ENV', 'staging');
+        vi.stubEnv('EMAIL_ALLOWLIST', 'me@example.com');
+        vi.stubEnv('RESEND_API_KEY', 're_test');
+        const fetchImpl = vi.fn() as unknown as typeof fetch;
+        expect(await sendEmail('user@gmail.com', '7day', {}, fetchImpl)).toBe('');
+        expect(fetchImpl).not.toHaveBeenCalled();
     });
 });
 
