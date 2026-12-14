@@ -123,7 +123,7 @@ export default function SecurityPage() {
                 eyebrow="Security"
                 title={
                     <>
-                        Safe by <em className="text-primary">design.</em>
+                        Safe by design.
                     </>
                 }
                 lead={`The safest data is data we never hold. ${BRAND.name} is built so your financial figures stay with you.`}

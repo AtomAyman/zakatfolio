@@ -47,7 +47,7 @@ export function SiteFooter() {
                 <div>
                     <Logo variant="lockup" size={32} />
                     <p className="mt-5 font-display text-[1.75rem] leading-tight text-foreground">
-                        Zakat, made <em className="text-primary">clear.</em>
+                        Zakat, made <em className="text-brass-ink">clear.</em>
                     </p>
                     <p className="mt-2 max-w-[38ch] text-[15px] text-muted-foreground">{BRAND.promise}</p>
                     <AskAI compact className="mt-8" />

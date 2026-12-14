@@ -130,7 +130,7 @@ export default function NewsroomPage() {
             <div className="max-w-[65ch]">
                 <Eyebrow>Newsroom</Eyebrow>
                 <h1 className="mt-3 font-display text-[2.75rem] leading-[1.05] text-foreground sm:text-[3.5rem]">
-                    News and <em className="text-primary">press kit.</em>
+                    News and press kit.
                 </h1>
                 <p className="mt-5 text-[17px] leading-[1.65] text-muted-foreground">
                     For press enquiries, email{' '}

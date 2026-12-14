@@ -141,7 +141,7 @@ export default function CookiesPage() {
             eyebrow="Cookie policy"
             title={
                 <>
-                    Only what&rsquo;s needed, <em className="text-primary">nothing that tracks.</em>
+                    Only what&rsquo;s needed, nothing that tracks.
                 </>
             }
             updated={SITE.legalUpdated}

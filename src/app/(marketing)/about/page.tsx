@@ -47,7 +47,7 @@ export default function AboutPage() {
             <div className="max-w-[65ch]">
                 <Eyebrow>About</Eyebrow>
                 <h1 className="mt-3 font-display text-[2.75rem] leading-[1.05] text-foreground sm:text-[3.5rem]">
-                    A clear record, <em className="text-primary">kept in your hands.</em>
+                    A clear record, kept in your hands.
                 </h1>
                 <p className="mt-5 text-[17px] leading-[1.7] text-muted-foreground">
                     Zakat is an act of worship, and getting it right matters. Yet working it out is often a scramble: a spreadsheet from years ago, a

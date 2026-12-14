@@ -39,7 +39,7 @@ export function WealthChart({ folio: given }: { folio?: Folio }) {
                 <div className="max-w-[60ch]">
                     <h3 className="text-h3 font-semibold text-foreground">Where your wealth goes</h3>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Each asset flows to what you keep, what is exempt, and the 2.5% that is Zakat. Hover or tab through for details.
+                        Each asset flows to what you keep, what isn&rsquo;t zakatable, and the 2.5% that is Zakat. Hover or tab through for details.
                     </p>
                 </div>
                 <SampleTag />
@@ -93,7 +93,7 @@ export function WealthChart({ folio: given }: { folio?: Folio }) {
 
             <SummaryRow folio={folio} />
             <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground">
-                &ldquo;Exempt&rdquo; is the estimated tax and early-withdrawal penalty on retirement funds, which isn&rsquo;t zakatable. Debts are
+                &ldquo;Not zakatable&rdquo; is the estimated tax and early-withdrawal penalty on retirement funds. Debts are
                 deducted separately.
             </p>
         </div>
@@ -105,7 +105,7 @@ export function WealthChart({ folio: given }: { folio?: Folio }) {
 function SummaryRow({ folio }: { folio: Folio }) {
     const items: { k: string; v: ReactNode }[] = [
         { k: 'Total assets', v: usd(folio.total) },
-        { k: 'Exempt', v: `−${usd(folio.exempt)}` },
+        { k: 'Not zakatable', v: `−${usd(folio.exempt)}` },
         { k: 'Zakatable', v: usd(folio.zakatable) },
     ];
     return (
@@ -118,7 +118,7 @@ function SummaryRow({ folio }: { folio: Folio }) {
             ))}
             <div>
                 <dt className="text-[13px] text-muted-foreground">Zakat due · {pct(folio.rate)}</dt>
-                <dd className="mt-0.5 font-display text-[1.75rem] leading-none tabular text-primary">{usd(folio.zakat)}</dd>
+                <dd className="mt-1 text-xl font-semibold tabular text-brass-ink">{usd(folio.zakat)}</dd>
             </div>
         </dl>
     );
@@ -225,8 +225,9 @@ function Sankey({ folio, highlightZakat }: { folio: Folio; highlightZakat: boole
         return { leftNodes, rightNodes, flows };
     }, [folio, RX]);
 
-    const TARGET_LABEL: Record<Target, string> = { retained: 'Retained', zakat: 'Zakat due', exempt: 'Exempt' };
-    const TARGET_COLOR: Record<Target, string> = { retained: 'var(--muted-foreground)', zakat: 'var(--primary)', exempt: 'var(--input)' };
+    const TARGET_LABEL: Record<Target, string> = { retained: 'Kept', zakat: 'Zakat due', exempt: 'Not zakatable' };
+    // Brand v2 §10: quiet ink bands; only the Zakat threads carry colour (gold)
+    const TARGET_COLOR: Record<Target, string> = { retained: 'var(--muted-foreground)', zakat: 'var(--brass)', exempt: 'var(--border-strong)' };
 
     const flowTip = (f: Flow) => (
         <>
@@ -250,15 +251,15 @@ function Sankey({ folio, highlightZakat }: { folio: Folio; highlightZakat: boole
 
     const opacityOf = (f: Flow) => {
         const isZ = f.target === 'zakat';
-        const base = isZ ? 0.85 : 0.3;
+        const base = isZ ? 0.9 : f.target === 'exempt' ? 0.05 : 0.1;
         if (hover) return hover === f.id ? Math.max(base, 0.6) : 0.07;
-        if (highlightZakat) return isZ ? 0.95 : 0.06;
+        if (highlightZakat) return isZ ? 0.95 : 0.03;
         return base;
     };
 
     return (
         <div ref={box} className="relative" onMouseLeave={clear}>
-            <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="group" aria-label="Flow of each asset to retained, Zakat due and exempt">
+            <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="group" aria-label="Flow of each asset to what you keep, Zakat due and what isn't zakatable">
                 <g>
                     {layout.flows.map((f) => {
                         const xm = (f.x0 + f.x1) / 2;
@@ -271,9 +272,9 @@ function Sankey({ folio, highlightZakat }: { folio: Folio; highlightZakat: boole
                             <path
                                 key={f.id}
                                 d={d}
-                                fill={thin ? 'none' : f.row.color}
-                                stroke={thin ? f.row.color : 'none'}
-                                strokeWidth={thin ? 1.6 : 0}
+                                fill={thin ? 'none' : f.target === 'zakat' ? 'var(--brass)' : 'var(--foreground)'}
+                                stroke={thin ? (f.target === 'zakat' ? 'var(--brass)' : 'var(--foreground)') : 'none'}
+                                strokeWidth={thin ? 1.5 : 0}
                                 style={{ opacity: opacityOf(f), transition: 'opacity 200ms cubic-bezier(.2,.8,.2,1)' }}
                                 tabIndex={0}
                                 aria-label={`${f.row.label} to ${TARGET_LABEL[f.target]}: ${usd(f.value)}`}
@@ -319,14 +320,14 @@ function Sankey({ folio, highlightZakat }: { folio: Folio; highlightZakat: boole
                         <text
                             x={RX + NODE_W + 10}
                             y={n.y + n.h / 2 - 3}
-                            className={cn('text-[13px] font-semibold', n.t === 'zakat' ? 'fill-primary' : 'fill-foreground')}
+                            className={cn('text-[13px] font-semibold', n.t === 'zakat' ? 'fill-brass-ink' : 'fill-foreground')}
                         >
                             {TARGET_LABEL[n.t]}
                         </text>
                         <text
                             x={RX + NODE_W + 10}
                             y={n.y + n.h / 2 + 13}
-                            className={cn('text-[12px] tabular', n.t === 'zakat' ? 'fill-primary' : 'fill-muted-foreground')}
+                            className={cn('text-[12px] tabular', n.t === 'zakat' ? 'fill-brass-ink' : 'fill-muted-foreground')}
                         >
                             {n.t === 'zakat' ? `${usd(n.value)} · ${pct(folio.rate)} of ${compact(folio.zakatable)}` : usd(n.value)}
                         </text>
@@ -397,12 +398,12 @@ function ChartTable({ folio }: { folio: Folio }) {
     return (
         <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[480px] text-sm">
-                <caption className="sr-only">Sample figures: value, exempt part, zakatable part and Zakat for each asset</caption>
+                <caption className="sr-only">Sample figures: value, part that isn&rsquo;t zakatable, zakatable part and Zakat for each asset</caption>
                 <thead>
                     <tr className="border-b border-border text-left text-[12.5px] text-muted-foreground">
                         <th scope="col" className="py-2 pr-3 font-medium">Asset</th>
                         <th scope="col" className="py-2 px-3 text-right font-medium">Value</th>
-                        <th scope="col" className="py-2 px-3 text-right font-medium">Exempt</th>
+                        <th scope="col" className="py-2 px-3 text-right font-medium">Not zakatable</th>
                         <th scope="col" className="py-2 px-3 text-right font-medium">Zakatable</th>
                         <th scope="col" className="py-2 pl-3 text-right font-medium">Zakat</th>
                     </tr>
@@ -429,7 +430,7 @@ function ChartTable({ folio }: { folio: Folio }) {
                         <td className="py-2.5 px-3 text-right">{usd(folio.total)}</td>
                         <td className="py-2.5 px-3 text-right">−{usd(folio.exempt)}</td>
                         <td className="py-2.5 px-3 text-right">{usd(folio.zakatable)}</td>
-                        <td className="py-2.5 pl-3 text-right text-primary">{usd(folio.zakat)}</td>
+                        <td className="py-2.5 pl-3 text-right font-semibold text-brass-ink">{usd(folio.zakat)}</td>
                     </tr>
                 </tfoot>
             </table>
@@ -495,7 +496,7 @@ function Donut({ folio, animate }: { folio: Folio; animate: boolean }) {
                 </svg>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                     <span className="text-[12.5px] text-muted-foreground">Zakat due</span>
-                    <span className="font-display text-[2rem] leading-none tabular text-primary">{usd(folio.zakat)}</span>
+                    <span className="text-[1.375rem] font-semibold leading-none tabular text-brass-ink">{usd(folio.zakat)}</span>
                     <span className="mt-1 text-[12px] text-muted-foreground tabular">
                         {pct(folio.rate)} of {compact(folio.zakatable)}
                     </span>

@@ -33,7 +33,7 @@ export default function HelpPage() {
             <div className="max-w-[65ch]">
                 <Eyebrow>Help</Eyebrow>
                 <h1 className="mt-3 font-display text-[2.75rem] leading-[1.05] text-foreground sm:text-[3.5rem]">
-                    How can we <em className="text-primary">help?</em>
+                    How can we help?
                 </h1>
                 <p className="mt-4 text-[17px] leading-[1.65] text-muted-foreground">
                     Plain answers about using {BRAND.name} and how your Zakat is worked out.

@@ -259,7 +259,7 @@ export default function PrivacyPage() {
             eyebrow="Privacy policy"
             title={
                 <>
-                    Your numbers stay in <em className="text-primary">your own spreadsheet.</em>
+                    Your numbers stay in your own spreadsheet.
                 </>
             }
             lead={`What ${BRAND.name} sees, what it keeps, and what it doesn't, in plain language.`}
