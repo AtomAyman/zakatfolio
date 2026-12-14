@@ -93,7 +93,7 @@ export function contentSecurityPolicy(env: EnvLike): string {
  */
 export function securityHeaders(env: EnvLike): HeaderPair[] {
     const appEnv = resolveAppEnv(env);
-    const enforce = env.CSP_ENFORCE === 'true';
+    const enforce = /^(true|1|yes)$/i.test(env.CSP_ENFORCE?.trim() ?? '');
     const headers: HeaderPair[] = [
         { key: enforce ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only', value: contentSecurityPolicy(env) },
         { key: 'X-Content-Type-Options', value: 'nosniff' },

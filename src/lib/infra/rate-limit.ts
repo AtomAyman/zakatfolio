@@ -47,13 +47,13 @@ const hashKey = (rule: RateLimitRule, subject: string) =>
 export async function checkRateLimit(
     rule: RateLimitRule,
     subject: string,
-    store: RateLimitStore | null = getRateLimitStore(),
+    store: RateLimitStore | null = null,
     now: number = Date.now()
 ): Promise<RateLimitResult> {
     const nowSec = Math.floor(now / 1000);
     const windowStart = nowSec - (nowSec % rule.windowSeconds);
     const retryAfter = windowStart + rule.windowSeconds - nowSec;
-    const s = store ?? memoryRateLimitStore();
+    const s = store ?? getRateLimitStore();
     let count: number;
     try {
         count = await s.hit(hashKey(rule, subject), windowStart);
@@ -88,12 +88,14 @@ export function tursoRateLimitStore(client: Client): RateLimitStore {
     return {
         hit: async (key, windowStart) => {
             await init();
-            // One atomic statement: a new window resets the count, the same window adds one.
+            // One atomic statement: a newer window resets the count; the same window adds one. An
+            // older window (an instance whose clock is behind) counts against the newer one instead
+            // of resetting it.
             const rs = await client.execute({
                 sql: `INSERT INTO rate_limits (key, window_start, count) VALUES (?, ?, 1)
                       ON CONFLICT(key) DO UPDATE SET
-                        count = CASE WHEN rate_limits.window_start = excluded.window_start THEN rate_limits.count + 1 ELSE 1 END,
-                        window_start = excluded.window_start
+                        count = CASE WHEN excluded.window_start <= rate_limits.window_start THEN rate_limits.count + 1 ELSE 1 END,
+                        window_start = MAX(rate_limits.window_start, excluded.window_start)
                       RETURNING count`,
                 args: [key, windowStart],
             });
@@ -107,7 +109,8 @@ export function memoryRateLimitStore(): RateLimitStore {
     return {
         hit: async (key, windowStart) => {
             const cur = counts.get(key);
-            const next = cur && cur.windowStart === windowStart ? { windowStart, count: cur.count + 1 } : { windowStart, count: 1 };
+            // Same rule as the libSQL store: an older window counts against the newer one.
+            const next = cur && windowStart <= cur.windowStart ? { windowStart: cur.windowStart, count: cur.count + 1 } : { windowStart, count: 1 };
             counts.set(key, next);
             return next.count;
         },

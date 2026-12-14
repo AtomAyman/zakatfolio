@@ -54,3 +54,16 @@ describe('anniversary helpers', () => {
         expect(hawlAfterNisabDrop(report({ droppedOn: undefined, backAboveOn: '2026-01-15' }))).toMatchObject({ status: 'outside_year', hawlStart: '2026-03-01' });
     });
 });
+
+describe('a drop that began before this Zakat year', () => {
+    // Before: all three returned 'outside_year' with the old start.
+    it('changes nothing if wealth was back above before the year began', () => {
+        expect(hawlAfterNisabDrop(report({ droppedOn: '2026-01-15', backAboveOn: '2026-02-10' }))).toMatchObject({ status: 'outside_year', hawlStart: '2026-03-01' });
+    });
+    it('continuous rule: back above during the year restarts it then', () => {
+        expect(hawlAfterNisabDrop(report({ droppedOn: '2026-01-15', backAboveOn: '2026-08-20' }))).toMatchObject({ status: 'restarts', hawlStart: '2026-08-20' });
+    });
+    it('continuous rule: still below pauses the year', () => {
+        expect(hawlAfterNisabDrop(report({ droppedOn: '2026-01-15', backAbove: 'no', backAboveOn: undefined }))).toMatchObject({ status: 'paused', hawlStart: null });
+    });
+});

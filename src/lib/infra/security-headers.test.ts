@@ -9,6 +9,9 @@ describe('securityHeaders', () => {
         expect(get(securityHeaders(prod), 'Content-Security-Policy-Report-Only')).toBeTruthy();
         expect(get(securityHeaders(prod), 'Content-Security-Policy')).toBeUndefined();
         expect(get(securityHeaders({ ...prod, CSP_ENFORCE: 'true' }), 'Content-Security-Policy')).toBeTruthy();
+        expect(get(securityHeaders({ ...prod, CSP_ENFORCE: 'TRUE' }), 'Content-Security-Policy')).toBeTruthy();
+        expect(get(securityHeaders({ ...prod, CSP_ENFORCE: '1' }), 'Content-Security-Policy')).toBeTruthy();
+        expect(get(securityHeaders({ ...prod, CSP_ENFORCE: 'false' }), 'Content-Security-Policy')).toBeUndefined();
     });
 
     it('keeps production indexable and hides everything else', () => {

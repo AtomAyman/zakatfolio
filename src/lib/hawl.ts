@@ -99,9 +99,9 @@ export function hawlAfterNisabDrop(report: NisabDropReport): HawlDecision {
     if (r.droppedOn !== undefined) {
         if (!valid(r.droppedOn)) return needs('Enter the date your wealth fell below the Nisab as a full date, or leave it blank if you don’t know.');
         if (r.droppedOn > r.today) return needs('The date your wealth fell below the Nisab is in the future. Check the date.');
-        if (r.droppedOn < r.hawlStart) {
-            return out('outside_year', r.hawlStart, 'That was before your current Zakat year began, so it doesn’t change this year.');
-        }
+        // A drop before the year only leaves it alone if wealth was back above by the time it began
+        // (checked below with the back-above date). Still below, or back above during the year,
+        // it is handled like a dip inside the year.
     }
     if (r.backAbove === 'yes' && r.backAboveOn !== undefined) {
         if (!valid(r.backAboveOn)) return needs('Enter the date your wealth went back above the Nisab as a full date.');

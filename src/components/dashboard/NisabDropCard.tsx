@@ -10,30 +10,38 @@ import { cn } from '@/lib/utils';
 const fmt = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
 /**
- * Overview card: lets the user report that their wealth fell below the Nisab
- * during the Zakat year, and what that means for their Zakat date. While no
- * Zakat year is running (paused), it asks whether wealth is back above.
+ * Change settings and save them to the user's file. A failed save is kept in
+ * the queue, retried, and shown by the app's save indicator, so it isn't lost.
  */
-/** Change settings and save them to the user's file. */
 function useSaveSettings() {
     const { setSettings, saveCurrentSettings } = useZakatStore();
     return (next: Parameters<typeof setSettings>[0]) => {
         setSettings(next);
-        void saveCurrentSettings();
+        saveCurrentSettings().catch(() => {});
     };
 }
 
+/**
+ * Overview card: lets the user report that their wealth fell below the Nisab
+ * during the Zakat year, and what that means for their Zakat date. While no
+ * Zakat year is running (paused), it asks whether wealth is back above.
+ */
 export default function NisabDropCard() {
     const { settings } = useZakatStore();
     const setSettings = useSaveSettings();
     const [open, setOpen] = useState(false);
     const [recoveredOn, setRecoveredOn] = useState('');
+    const [resumeError, setResumeError] = useState<string | null>(null);
     const today = todayIso();
     const hawlStart = useMemo(() => currentHawlStart(settings.anniversaryHijri), [settings.anniversaryHijri]);
     const paused = settings.hawlPausedSince;
 
     const resume = () => {
-        if (!recoveredOn || recoveredOn > today) return;
+        if (!recoveredOn) return;
+        // The date picker's limits don't stop a typed date, so check here too.
+        if (recoveredOn > today) return setResumeError('That date is in the future. Check the date.');
+        if (paused && recoveredOn < paused) return setResumeError(`That's before your wealth fell below the Nisab (${fmt(paused)}). Check the date.`);
+        setResumeError(null);
         setSettings({ ...settings, anniversaryHijri: anniversaryOf(recoveredOn), hawlPausedSince: undefined });
         setRecoveredOn('');
     };
@@ -43,12 +51,12 @@ export default function NisabDropCard() {
             <section className="rounded-xl border border-warning/30 bg-brass-soft p-5">
                 <p className="text-sm font-semibold text-foreground">Your Zakat year is paused</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                    Your wealth fell below the Nisab ({fmt(paused)}). A new Zakat year starts the day it reaches the Nisab again. Has it?
+                    Your wealth fell below the Nisab (on or after {fmt(paused)}). A new Zakat year starts the day it reaches the Nisab again. Has it?
                 </p>
                 <div className="mt-3 flex flex-wrap items-end gap-2">
                     <label className="text-xs text-muted-foreground">
                         Date it went back above (an estimate is fine)
-                        <input type="date" max={today} min={paused} value={recoveredOn} onChange={(e) => setRecoveredOn(e.target.value)} className="field mt-1 block" />
+                        <input type="date" max={today} min={paused} value={recoveredOn} onChange={(e) => { setRecoveredOn(e.target.value); setResumeError(null); }} className="field mt-1 block" />
                     </label>
                     <button
                         type="button"
@@ -59,6 +67,7 @@ export default function NisabDropCard() {
                         Start my new Zakat year
                     </button>
                 </div>
+                {resumeError && <p role="alert" className="mt-2 text-[13px] text-destructive">{resumeError}</p>}
                 <p className="mt-2 text-[11px] text-muted-foreground">Pending review by our scholar.</p>
             </section>
         );
@@ -111,7 +120,8 @@ function NisabDropDialog({ hawlStart, onClose }: { hawlStart: string | null; onC
         if (decision.status === 'restarts' && decision.hawlStart) {
             setSettings({ ...base, anniversaryHijri: anniversaryOf(decision.hawlStart), hawlPausedSince: undefined });
         } else if (decision.status === 'paused') {
-            setSettings({ ...base, hawlPausedSince: droppedOn || today });
+            // Drop date unknown: it was some time after the year began, so recovery can be any date since then.
+            setSettings({ ...base, hawlPausedSince: droppedOn || hawlStart || today });
         } else {
             setSettings(base);
         }

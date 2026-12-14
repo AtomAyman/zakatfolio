@@ -51,8 +51,8 @@ const SECTIONS: DocSection[] = [
                 </p>
                 <p>
                     Google also gives us a token that lets the app reach your spreadsheet. It is kept, encrypted, in a cookie in your browser. Your
-                    signed-in session lives in that cookie; we don&rsquo;t keep a user database. The only thing we store about you is the email
-                    address and Zakat date for reminders, and only if you opt in.
+                    signed-in session lives in that cookie; we don&rsquo;t keep a user database. Apart from the logs and emails described below, the only thing we store about you is
+                    the email address and Zakat date for reminders, and only if you opt in.
                 </p>
             </>
         ),

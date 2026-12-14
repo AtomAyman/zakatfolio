@@ -53,8 +53,8 @@ export async function PUT(request: Request) {
 
     try {
         if (!body.optIn) {
+            // Turning off never clears an opt-out from an email; only a deliberate turn-on does.
             await store.remove(email);
-            if (body.confirmed === true) await store.clearOptOut(email);
             return NextResponse.json({ status: 'off' });
         }
 

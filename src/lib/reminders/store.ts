@@ -161,7 +161,10 @@ export function memoryStore(): ReminderStore {
     const records = new Map<string, ReminderRecord>();
     const optOuts = new Map<string, string>();
     return {
-        get: async (e) => records.get(e) ?? null,
+        get: async (e) => {
+            const r = records.get(e);
+            return r ? structuredClone(r) : null;
+        },
         put: async (r) => void records.set(r.email, structuredClone(r)),
         remove: async (e) => void records.delete(e),
         all: async () => [...records.values()].map((r) => structuredClone(r)),

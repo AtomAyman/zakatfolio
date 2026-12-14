@@ -28,6 +28,23 @@ describe('checkRateLimit', () => {
         await exercise(tursoRateLimitStore(createClient({ url: ':memory:' })));
     });
 
+    it('an older window (clock behind) adds to the newer count instead of resetting it', async () => {
+        for (const store of [memoryRateLimitStore(), tursoRateLimitStore(createClient({ url: ':memory:' }))]) {
+            await checkRateLimit(rule, 'a', store, T0 + 61_000);
+            await checkRateLimit(rule, 'a', store, T0 + 62_000);
+            // Before: this reset the stored count to 1 for the older window.
+            const late = await checkRateLimit(rule, 'a', store, T0 + 59_000);
+            expect(late.remaining).toBe(0);
+            expect((await checkRateLimit(rule, 'a', store, T0 + 63_000)).ok).toBe(false);
+        }
+    });
+
+    it('a null store uses the shared store, so the count carries over', async () => {
+        const first = await checkRateLimit({ ...rule, name: 'shared' }, 'z', null, T0);
+        const second = await checkRateLimit({ ...rule, name: 'shared' }, 'z', null, T0 + 1000);
+        expect(second.remaining).toBe(first.remaining - 1);
+    });
+
     it('allows the request when the store fails', async () => {
         const broken: RateLimitStore = { hit: async () => { throw new Error('down'); } };
         expect((await checkRateLimit(rule, 'a', broken, T0)).ok).toBe(true);
