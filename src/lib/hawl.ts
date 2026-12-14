@@ -83,7 +83,7 @@ const valid = (d?: string) => {
 const given = (d?: string) => (d !== undefined && d.trim() !== '' ? d.trim() : undefined);
 
 export function hawlAfterNisabDrop(report: NisabDropReport): HawlDecision {
-    const r: NisabDropReport = { ...report, droppedOn: given(report.droppedOn), backAboveOn: given(report.backAboveOn) };
+    const r: NisabDropReport = { ...report, hawlStart: report.hawlStart?.trim(), today: report.today?.trim(), droppedOn: given(report.droppedOn), backAboveOn: given(report.backAboveOn) };
     const rule = hawlRuleFor(r.madhab, r.rule);
     const out = (status: HawlStatus, hawlStart: string | null, explanation: string, ask?: string): HawlDecision => ({
         status,

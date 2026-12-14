@@ -17,6 +17,10 @@ describe('hawl (app copy of the backend rules)', () => {
         const d = hawlAfterNisabDrop({ madhab: 'Shafi', hawlStart: '2026-03-01', today: '2026-12-01', backAbove: 'yes', backAboveOn: '2026-08-20' });
         expect(d).toMatchObject({ status: 'restarts', hawlStart: '2026-08-20' });
     });
+    it('trims padded required dates instead of throwing', () => {
+        // Before: ' 2026-03-01 ' threw. Now trimmed like the optional dates.
+        expect(hawlAfterNisabDrop(report({ hawlStart: ' 2026-03-01 ', today: '2026-12-01 ' }))).toMatchObject({ status: 'restarts', hawlStart: '2026-08-20' });
+    });
     it('Hanafi keeps the year running', () => {
         expect(hawlAfterNisabDrop({ madhab: 'Hanafi', hawlStart: '2026-03-01', today: '2026-12-01', backAbove: 'no' }).status).toBe('continues');
     });
