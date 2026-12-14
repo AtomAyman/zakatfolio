@@ -73,9 +73,17 @@ export interface HawlDecision {
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const valid = (d?: string) => !!d && DATE.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`));
+/** A real calendar date: 2026-02-30 is rejected rather than rolled into March. */
+const valid = (d?: string) => {
+    if (!d || !DATE.test(d)) return false;
+    const t = new Date(`${d}T00:00:00Z`);
+    return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+};
+/** A blank form field means "don't know", the same as leaving it out. */
+const given = (d?: string) => (d !== undefined && d.trim() !== '' ? d.trim() : undefined);
 
-export function hawlAfterNisabDrop(r: NisabDropReport): HawlDecision {
+export function hawlAfterNisabDrop(report: NisabDropReport): HawlDecision {
+    const r: NisabDropReport = { ...report, droppedOn: given(report.droppedOn), backAboveOn: given(report.backAboveOn) };
     const rule = hawlRuleFor(r.madhab, r.rule);
     const out = (status: HawlStatus, hawlStart: string | null, explanation: string, ask?: string): HawlDecision => ({
         status,
@@ -99,6 +107,9 @@ export function hawlAfterNisabDrop(r: NisabDropReport): HawlDecision {
         if (!valid(r.backAboveOn)) return needs('Enter the date your wealth went back above the Nisab as a full date.');
         if (r.backAboveOn > r.today) return needs('The date your wealth went back above the Nisab is in the future. Check the date.');
         if (r.droppedOn && r.backAboveOn < r.droppedOn) return needs('Your wealth can’t have gone back above the Nisab before it fell below. Check both dates.');
+        if (r.backAboveOn < r.hawlStart) {
+            return out('outside_year', r.hawlStart, 'Your wealth was back above the Nisab before your current Zakat year began, so it doesn’t change this year.');
+        }
     }
 
     if (rule === 'Start_And_End' && !r.lostEverything) {

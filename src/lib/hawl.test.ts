@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { anniversaryOf, currentHawlStart, hawlAfterNisabDrop } from './hawl';
+import { anniversaryOf, currentHawlStart, hawlAfterNisabDrop, type NisabDropReport } from './hawl';
 import { gregorianToHijri } from './hijri-calendar';
+
+const report = (o: Partial<NisabDropReport> = {}): NisabDropReport => ({
+    madhab: 'Shafi',
+    hawlStart: '2026-03-01',
+    today: '2026-12-01',
+    droppedOn: '2026-06-10',
+    backAbove: 'yes',
+    backAboveOn: '2026-08-20',
+    ...o,
+});
 
 describe('hawl (app copy of the backend rules)', () => {
     it('continuous rule restarts the year on the recovery date', () => {
@@ -27,5 +37,20 @@ describe('anniversary helpers', () => {
         expect(start < '2026-12-12').toBe(true);
         expect(start > '2025-12-01').toBe(true);
         expect(currentHawlStart(undefined)).toBeNull();
+    });
+
+    it('treats a blank date field as not known', () => {
+        expect(hawlAfterNisabDrop(report({ droppedOn: '' }))).toMatchObject({ status: 'restarts', hawlStart: '2026-08-20' });
+        expect(hawlAfterNisabDrop(report({ backAboveOn: ' ' })).status).toBe('needs_date');
+    });
+
+    it('rejects dates that do not exist instead of rolling them over', () => {
+        expect(hawlAfterNisabDrop(report({ droppedOn: '2026-02-30' })).status).toBe('needs_date');
+        expect(hawlAfterNisabDrop(report({ backAboveOn: '2026-09-31' })).status).toBe('needs_date');
+    });
+
+    it('a recovery before the current Zakat year began leaves the year as it is', () => {
+        // Before: hawlStart moved back to 2026-01-15, earlier than the running year's start.
+        expect(hawlAfterNisabDrop(report({ droppedOn: undefined, backAboveOn: '2026-01-15' }))).toMatchObject({ status: 'outside_year', hawlStart: '2026-03-01' });
     });
 });
