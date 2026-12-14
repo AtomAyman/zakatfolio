@@ -4,6 +4,8 @@
 
 > Scope: this folder defines the brand only. It doesn't change any app page or component. A redesign session reads these files and applies them.
 
+**v2.1 (December 2026).** The display face changes from Instrument Serif to Noto Serif, used Light at two widths, and the wordmark is redrawn in it. The Z icon is unchanged.
+
 **What changed from v1.** The name, voice, logo and colours stay. The look moves from "cards with labels" to "a well-set ledger": fewer boxes, hairlines and dotted leaders instead of nested cards, one large serif figure per screen, buttons in three clear weights, pills only for states that change, and gold kept for Zakat alone. The reference for every rule below is the set of screens in `mockups/`.
 
 ---
@@ -94,7 +96,7 @@ The mark is a square tile of lagoon teal, cut into pieces by fine dark grout lik
 | `zakatfolio-mark-mono.svg` / `-white.svg` | One-colour versions for embossing, stamps and single-colour print |
 | `zakatfolio-lockup.svg` / `-reverse.svg` | Mark + wordmark for light / dark backgrounds |
 | `zakatfolio-lockup-mono.svg` / `-white.svg` | One-colour lockups |
-| `zakatfolio-wordmark.svg` (+ `-reverse`, `-white`) | The wordmark alone, Instrument Serif at −0.5% tracking, outlined |
+| `zakatfolio-wordmark.svg` (+ `-reverse`, `-white`) | The wordmark alone, Noto Serif Condensed Regular at −0.5% tracking, kerned and outlined |
 | `zakatfolio-app-icon.svg` / `-rounded.svg` | Store icon (full square) / web and PWA icon (corners rounded) |
 | `favicon.svg` | The tile with slightly heavier grout |
 | `png/…` | App icons (1024, 512, 192, 180), favicon.ico, the social image and 2400px logo PNGs |
@@ -158,15 +160,15 @@ One calm primary (lagoon teal), cool mist neutrals, ink for the main button, and
 
 | Role | Family | Use |
 |---|---|---|
-| Display | **Instrument Serif** 400 (italic only for *clear.*) | Page titles ("Folio 1448", "What you own"), card titles, the one big figure per screen, the landing headline |
+| Display | **Noto Serif** Light 300, one variable font at two widths: **Condensed** (75%) by default, **ExtraCondensed** (62.5%, the `display-tight` class) for the landing headline and the one big figure. Italic only for *clear.* | Page titles ("Folio 1448", "What you own"), card titles, the one big figure per screen, the landing headline |
 | Interface | **Hanken Grotesk** 400 / 500 / 600 | Everything else: body, labels, buttons, table figures, totals |
 
 | Style | Size / line height | Family |
 |---|---|---|
-| Hero headline | 84 / 82, −1.5% | serif |
-| Big figure | 88 / 80 (56 on phones, 52 when the figure is long) | serif, tabular |
-| Page title | 48 / 48 | serif |
-| Card title | 24–28 / 1.1 | serif |
+| Hero headline | 84 / 82, −1.5% | serif, ExtraCondensed |
+| Big figure | 88 / 80 (56 on phones, 52 when the figure is long) | serif ExtraCondensed, tabular |
+| Page title | 48 / 48 | serif, Condensed |
+| Card title | 24–28 / 1.1 | serif, Condensed |
 | Total | 22 / 1.2, 500–600 | sans, tabular |
 | Body | 15–16 / 24 | sans 400 |
 | Meta, captions | 13–14 / 20 | sans 400, `--muted-foreground` |
@@ -176,6 +178,9 @@ One calm primary (lagoon teal), cool mist neutrals, ink for the main button, and
 
 - **One big serif figure per screen.** Other Zakat totals on the same screen use the sans at 500–600 in brass ink.
 - Never use the serif for buttons, labels, table cells or anything under 22px.
+- The two widths come from one file: narrow where the type is biggest, a little wider where it is smaller so it stays easy to read. Don't use the normal (100%) width.
+- The wordmark is Noto Serif Condensed **Regular** (400), not Light, so it holds up at small sizes. Use the SVG files or `<Logo variant="lockup">`; never retype it.
+- If Arabic text is ever needed, pair with Noto Naskh Arabic.
 - Numbers that line up use `font-variant-numeric: tabular-nums`. Show whole units for big amounts ($11,250); show cents only where the user typed them or a sum needs them.
 - No uppercase labels, no letter-spaced labels, no italic emphasis (except *clear.*).
 - **The signature:** a 9px square in `--portion` with a hairline brass edge sits before "Zakat due" and "Zakat at 2.5%". Use it nowhere else.

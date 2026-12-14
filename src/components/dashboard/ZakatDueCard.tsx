@@ -45,7 +45,7 @@ export default function ZakatDueCard({ format, assetCount }: { format: (n: numbe
                     </p>
                     <p
                         className={cn(
-                            'mt-2 font-display leading-[0.9] tracking-[-0.01em] text-foreground tabular-nums',
+                            'mt-2 font-display display-tight leading-[0.9] tracking-[-0.01em] text-foreground tabular-nums',
                             figure.length > 9 ? 'text-[3.25rem] sm:text-[4rem]' : 'text-[3.5rem] sm:text-figure-lg'
                         )}
                     >

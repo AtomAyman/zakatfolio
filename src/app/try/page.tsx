@@ -9,7 +9,6 @@ import { Lock } from 'lucide-react';
 import Logo from '@/components/Logo';
 import Explain from '@/components/flow/Explain';
 import ChoiceCard from '@/components/flow/ChoiceCard';
-import { BRAND } from '@/lib/brand';
 import { CURRENCIES, DEFAULT_PRICES, metalPricesKnown, type CalcBasis, type NisabStandard, type PriceData } from '@/lib/types';
 import { EXPLAIN } from '@/lib/onboarding';
 import { money } from '@/lib/format';
@@ -74,8 +73,7 @@ export default function TryPage() {
         <div className="min-h-screen bg-surface">
             <header className="flex items-center justify-between px-4 sm:px-8 py-4">
                 <Link href="/" className="flex items-center gap-2">
-                    <Logo size={28} />
-                    <span className="font-semibold text-foreground">{BRAND.name}</span>
+                    <Logo size={28} variant="lockup" />
                 </Link>
                 <button
                     onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
@@ -167,7 +165,7 @@ export default function TryPage() {
                                 <>
                                     <p className="flex items-center gap-2 text-sm text-muted-foreground"><span className="portion-mark" aria-hidden />Your Zakat</p>
                                     {result.aboveNisab ? (
-                                        <p className="font-display text-[2.75rem] leading-none tabular-nums text-foreground">
+                                        <p className="font-display display-tight text-[2.75rem] leading-none tabular-nums text-foreground">
                                             {money(result.zakatExact, currency, { cents: true })}
                                             {result.longTermUpTo > 0 && (
                                                 <span className="mt-2 block font-sans text-sm text-muted-foreground">

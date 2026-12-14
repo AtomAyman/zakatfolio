@@ -22,7 +22,7 @@ export default function Logo({
     return (
         <span className={cn('inline-flex items-center', className)} style={{ gap: Math.round(size * 0.24) }}>
             {mark}
-            <span className="font-display text-foreground leading-none tracking-[-0.005em]" style={{ fontSize: Math.round(size * 1.05) }}>
+            <span className="font-display font-normal text-foreground leading-none tracking-[-0.005em]" style={{ fontSize: Math.round(size * 1.05) }}>
                 {BRAND.name}
             </span>
         </span>

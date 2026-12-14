@@ -142,7 +142,7 @@
 
 @theme inline {
   --font-sans: var(--font-hanken), "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-instrument), "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-noto-serif), "Noto Serif", Georgia, "Times New Roman", serif;
 
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
@@ -361,4 +361,13 @@ select option {
     font-size: 0.875rem; font-weight: 600; color: var(--muted-foreground); pointer-events: none;
   }
   .money-field > .field { padding-left: 3.25rem; text-align: right; }
+}
+
+/* Display face (brand v2.1): Noto Serif Light, Condensed for titles,
+   ExtraCondensed (display-tight) for the hero headline and the one big figure. */
+@layer base {
+  .font-display { font-stretch: 75%; font-weight: 300; }
+}
+@utility display-tight {
+  font-stretch: 62.5%;
 }

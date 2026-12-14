@@ -35,7 +35,7 @@ export default function ZakatPaymentCard({ linkToLedger = false, showActions = t
                         <span className="portion-mark" aria-hidden />
                         {remaining <= 0 ? `Zakat for ${selectedYear}` : `Zakat left to pay for ${selectedYear}`}
                     </p>
-                    <p className="mt-2 font-display text-[3rem] leading-none tabular-nums text-foreground">
+                    <p className="mt-2 font-display display-tight text-[3rem] leading-none tabular-nums text-foreground">
                         {remaining <= 0 ? 'Paid in full' : fmt(remaining)}
                     </p>
                 </div>

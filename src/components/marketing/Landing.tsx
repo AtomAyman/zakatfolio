@@ -85,7 +85,7 @@ export function Hero() {
         <section aria-labelledby="hero-title" className="relative">
             <Wrap className="grid items-center gap-14 pb-16 pt-12 sm:pt-16 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-20 lg:pb-24">
                 <div className="max-w-[600px]">
-                    <h1 id="hero-title" className="font-display text-[3.5rem] leading-[0.98] tracking-[-0.015em] text-foreground sm:text-[4.5rem] lg:text-[5.25rem]">
+                    <h1 id="hero-title" className="font-display display-tight text-[3.5rem] leading-[0.98] tracking-[-0.015em] text-foreground sm:text-[4.5rem] lg:text-[5.25rem]">
                         Zakat, made <em className="text-brass-ink">clear.</em>
                     </h1>
                     <p className="mt-6 max-w-[31rem] text-[19px] leading-[30px] text-muted-foreground">

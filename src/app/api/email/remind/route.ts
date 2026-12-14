@@ -74,11 +74,11 @@ function layout(heading: string, body: string, cta: { label: string; href: strin
     <div style="padding:24px 32px;border-bottom:1px solid ${HAIRLINE};">
       <a href="${APP_URL}" style="text-decoration:none;color:${INK};">
         <img src="${APP_URL}/brand/zakatfolio-mark-48.png" width="24" height="24" alt="" style="vertical-align:middle;border:0;" />
-        <span style="font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-size:22px;vertical-align:middle;margin-left:8px;">Zakatfolio</span>
+        <span style="font-family:'Noto Serif',Georgia,'Times New Roman',serif;font-size:22px;vertical-align:middle;margin-left:8px;">Zakatfolio</span>
       </a>
     </div>
     <div style="padding:32px;">
-      <h1 style="margin:0 0 12px;font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-weight:400;font-size:30px;line-height:1.2;color:${INK};">${heading}</h1>
+      <h1 style="margin:0 0 12px;font-family:'Noto Serif',Georgia,'Times New Roman',serif;font-weight:400;font-size:30px;line-height:1.2;color:${INK};">${heading}</h1>
       ${body}
       <p style="margin:28px 0 0;">
         <a href="${cta.href}" style="display:inline-block;background:${LAGOON};color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:11px 20px;border-radius:10px;">${cta.label}</a>

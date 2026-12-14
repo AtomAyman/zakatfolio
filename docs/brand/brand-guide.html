@@ -6,13 +6,13 @@
 <title>Zakatfolio brand guide · v2.0</title>
 <link rel="icon" href="logo/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Noto+Serif:ital,wdth,wght@0,62.5..100,100..900;1,62.5..100,100..900&display=swap" rel="stylesheet">
 <style>
 :root {
   --background: #F4F7F7; --card: #FFFFFF; --foreground: #10292B; --muted-foreground: #4A6466; --faint: #6B8183;
   --border: #D5E1E1; --border-strong: rgb(16 41 43 / .5); --primary: #0E6A66; --action: #10292B; --action-foreground: #F4F7F7;
   --portion: #F0D594; --brass: #A87B2F; --brass-ink: #7D5A1E; --success: #1F7A4D; --warning: #8A5A00; --destructive: #B42318; --input: #738C8D;
-  --serif: 'Instrument Serif', Georgia, serif; --sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --serif: 'Noto Serif', Georgia, serif; --sans: 'Hanken Grotesk', system-ui, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--background); color: var(--foreground); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
@@ -21,7 +21,7 @@ body { background: var(--background); color: var(--foreground); font: 400 16px/1
 header.top { padding: 56px 0 64px; border-bottom: 1px solid var(--border); }
 header.top img { height: 36px; margin-bottom: 56px; }
 header.top .ver { font-size: 14px; color: var(--muted-foreground); margin-bottom: 12px; }
-header.top h1 { font: 400 88px/.96 var(--serif); letter-spacing: -.015em; }
+header.top h1 { font:300 88px/.96 var(--serif); letter-spacing: -.015em; }
 header.top h1 em { color: var(--brass-ink); }
 header.top p { font-size: 19px; line-height: 30px; color: var(--muted-foreground); max-width: 40rem; margin-top: 24px; }
 nav.toc { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 36px; font-size: 15px; }
@@ -29,21 +29,21 @@ nav.toc a { color: var(--foreground); text-decoration: underline; text-decoratio
 section { padding: 80px 0; border-bottom: 1px solid var(--border); }
 .sh { display: grid; grid-template-columns: 220px 1fr; gap: 40px; margin-bottom: 36px; }
 .sh .n { font-size: 14px; color: var(--faint); padding-top: 12px; }
-.sh h2 { font: 400 44px/1.05 var(--serif); }
+.sh h2 { font:300 44px/1.05 var(--serif); }
 .sh p { font-size: 17px; line-height: 28px; color: var(--muted-foreground); max-width: 44rem; margin-top: 14px; }
 .body { margin-left: 260px; }
 .card { background: var(--card); border-radius: 12px; box-shadow: 0 0 0 1px var(--border); padding: 28px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .note { font-size: 13px; line-height: 20px; color: var(--faint); margin-top: 12px; }
-h3 { font: 400 26px/1.1 var(--serif); margin-bottom: 10px; }
+h3 { font:300 26px/1.1 var(--serif); margin-bottom: 10px; }
 .card p { font-size: 15px; line-height: 24px; color: var(--muted-foreground); }
 
 /* principles */
 .princ { counter-reset: p; border-top: 1.5px solid var(--border-strong); }
 .princ div { display: grid; grid-template-columns: 48px 280px 1fr; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--border); }
 .princ .i { font-size: 14px; color: var(--faint); }
-.princ b { font: 400 24px/1.15 var(--serif); }
+.princ b { font:300 24px/1.15 var(--serif); }
 .princ span { font-size: 15px; line-height: 24px; color: var(--muted-foreground); }
 
 /* colour */
@@ -102,6 +102,9 @@ figcaption b { color: var(--foreground); font-weight: 600; }
 .pair.phone { grid-template-columns: 1fr 1fr; align-items: start; }
 .tile { width: 160px; height: 160px; filter: drop-shadow(0 24px 28px rgb(16 41 43 / .22)) drop-shadow(0 4px 8px rgb(16 41 43 / .12)); }
 footer { padding: 48px 0 80px; font-size: 14px; color: var(--faint); }
+  /* v2.1: Noto Serif at 75% width; 62.5% for the hero and the big figure. Hanken has no width axis, so this only moves the serif. */
+  * { font-stretch: 75% !important; }
+  [style*="84px"][style*="--serif"], [style*="88px"][style*="--serif"], .hero h1, .fig, .big { font-stretch: 62.5% !important; }
 </style>
 </head>
 <body>
@@ -158,14 +161,14 @@ footer { padding: 48px 0 80px; font-size: 14px; color: var(--faint); }
 </section>
 
 <section id="type">
-  <div class="sh"><span class="n">04</span><div><h2>Instrument Serif and Hanken Grotesk</h2><p>The serif sets titles and the one big figure per screen. Everything you read or tap is in the sans. Sentence case, no letter-spaced labels, and the only italic is <em style="font-family:var(--serif);color:var(--brass-ink)">clear.</em></p></div></div>
+  <div class="sh"><span class="n">04</span><div><h2>Noto Serif and Hanken Grotesk</h2><p>The serif sets titles and the one big figure per screen. Everything you read or tap is in the sans. Sentence case, no letter-spaced labels, and the only italic is <em style="font-family:var(--serif); font-weight:300;color:var(--brass-ink)">clear.</em></p></div></div>
   <div class="body card">
-    <div class="spec"><small>Hero · serif 84</small><span style="font:400 84px/.98 var(--serif);letter-spacing:-.015em">Zakat, made <em style="color:var(--brass-ink)">clear.</em></span></div>
-    <div class="spec num"><small>Big figure · serif 88</small><span style="font:400 88px/.9 var(--serif)">$11,250</span></div>
-    <div class="spec"><small>Page title · serif 48</small><span style="font:400 48px/1 var(--serif)">Folio 1448</span></div>
-    <div class="spec"><small>Card title · serif 28</small><span style="font:400 28px/1.1 var(--serif)">Where your wealth goes</span></div>
+    <div class="spec"><small>Hero · serif 84</small><span style="font:300 84px/.98 var(--serif);letter-spacing:-.015em">Zakat, made <em style="color:var(--brass-ink)">clear.</em></span></div>
+    <div class="spec num"><small>Big figure · serif 88</small><span style="font:300 88px/.9 var(--serif)">$11,250</span></div>
+    <div class="spec"><small>Page title · serif 48</small><span style="font:300 48px/1 var(--serif)">Folio 1448</span></div>
+    <div class="spec"><small>Card title · serif 28</small><span style="font:300 28px/1.1 var(--serif)">Where your wealth goes</span></div>
     <div class="spec num"><small>Total · sans 22, 600</small><span style="font:600 22px/1.2 var(--sans);color:var(--brass-ink)">$11,250</span></div>
-    <div class="spec"><small>Body · sans 15–16</small><span>The Hanafi school counts jewellery you wear, so this still counts for you. The other three schools exempt it.</span></div>
+    <div class="spec"><small>Body · sans 15–16</small><span>The Hanafi school counts jewellery you wear, so this still counts for you. The other three schools don’t count it.</span></div>
     <div class="spec"><small>Label · sans 14, 600</small><span style="font-size:14px;font-weight:600">Weight</span></div>
     <div class="spec"><small>Meta · sans 13–14</small><span style="font-size:14px;color:var(--muted-foreground)">Hanafi · gold nisab · values in USD at today's prices</span></div>
   </div>
