@@ -1,20 +1,17 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
-import { CalendarClock, CheckCircle2, HandCoins } from 'lucide-react';
 import { useZakatStore } from '@/lib/store';
 import { planProgress, zakatPaidForYear, FREQUENCY_LABELS } from '@/lib/donations';
-import PaymentForm from './PaymentForm';
-import PlanForm from './PlanForm';
+import RecordPaymentButton from '@/components/dashboard/RecordPaymentButton';
 
 /**
  * After Zakat is calculated: how much is due, paid and left for the selected
  * year, and "pay once or set up a plan?" when something is still owed.
  */
-export default function ZakatPaymentCard({ linkToLedger = false }: { linkToLedger?: boolean }) {
+export default function ZakatPaymentCard({ linkToLedger = false, showActions = true }: { linkToLedger?: boolean; showActions?: boolean }) {
     const { dashboard, history, donations, donationPlans, selectedYear, settings } = useZakatStore();
-    const [modal, setModal] = useState<'pay' | 'plan' | null>(null);
 
     const finalized = history.find((h) => h.year === selectedYear);
     const due = finalized ? finalized.zakatPaid : dashboard.zakatDue;
@@ -28,73 +25,47 @@ export default function ZakatPaymentCard({ linkToLedger = false }: { linkToLedge
         new Intl.NumberFormat('en-US', { style: 'currency', currency: settings.baseCurrency || 'USD' }).format(n);
 
     if (!(due > 0)) return null;
+    const fmtDay = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
     return (
-        <div className="rounded-xl border border-border bg-card text-card-foreground p-4 sm:p-6 space-y-4">
-            <div className="flex items-start justify-between gap-4">
+        <section className="rounded-xl border border-border bg-card px-5 py-6 text-card-foreground sm:px-7" aria-label={`Zakat for ${selectedYear}`}>
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p className="text-label font-semibold text-muted-foreground">Zakat due · {selectedYear}</p>
-                    <p className="font-display text-[2.5rem] leading-none text-foreground tabular-nums mt-2">{fmt(due)}</p>
-                </div>
-                <div className="text-right text-sm">
-                    <p className="text-success font-semibold tabular-nums">Paid {fmt(paid)}</p>
-                    <p className="text-muted-foreground tabular-nums">Left {fmt(remaining)}</p>
-                </div>
-            </div>
-            <div className="h-2 rounded-full bg-secondary overflow-hidden">
-                <div className="h-full bg-success rounded-full" style={{ width: `${Math.min(100, (paid / due) * 100)}%` }} />
-            </div>
-
-            {remaining <= 0 ? (
-                <p className="flex items-center gap-2 text-sm text-success">
-                    <CheckCircle2 size={16} /> Your Zakat for {selectedYear} is fully paid. May Allah accept it.
-                </p>
-            ) : plan && progress ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                    <p className="flex items-center gap-2 text-muted-foreground">
-                        <CalendarClock size={16} />
-                        {FREQUENCY_LABELS[plan.frequency]} plan
-                        {progress.next && (
-                            <>
-                                {' '}· next {fmt(progress.next.amount)} on{' '}
-                                {new Date(`${progress.next.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
-                            </>
-                        )}
-                        {progress.overdue > 0 && <span className="text-warning"> · {progress.overdue} overdue</span>}
+                    <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <span className="portion-mark" aria-hidden />
+                        {remaining <= 0 ? `Zakat for ${selectedYear}` : `Zakat left to pay for ${selectedYear}`}
                     </p>
-                    {linkToLedger ? (
-                        <Link href="/dashboard/donations" className="font-semibold text-primary hover:text-primary-hover">
-                            Open donation ledger →
-                        </Link>
-                    ) : null}
+                    <p className="mt-2 font-display display-tight text-[3rem] leading-none tabular-nums text-foreground">
+                        {remaining <= 0 ? 'Paid in full' : fmt(remaining)}
+                    </p>
                 </div>
-            ) : (
-                <div className="space-y-3">
-                    <p className="text-sm text-muted-foreground">How would you like to pay?</p>
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            onClick={() => setModal('pay')}
-                            className="flex-1 whitespace-nowrap flex h-10 items-center justify-center gap-2 px-4 rounded-lg text-sm font-semibold bg-action text-action-foreground hover:bg-action/90 transition-colors"
-                        >
-                            <HandCoins size={16} strokeWidth={1.75} /> Mark as paid
-                        </button>
-                        <button
-                            onClick={() => setModal('plan')}
-                            className="flex-1 whitespace-nowrap flex h-10 items-center justify-center gap-2 px-4 rounded-lg text-sm font-semibold bg-card border border-input text-foreground hover:bg-accent transition-colors"
-                        >
-                            <CalendarClock size={16} strokeWidth={1.75} /> Pay in instalments
-                        </button>
-                    </div>
-                </div>
-            )}
+                {remaining > 0 && showActions && !(plan && progress) && (
+                    <RecordPaymentButton remaining={remaining} year={selectedYear} className="w-full sm:w-auto" />
+                )}
+            </div>
 
-            {modal === 'pay' && (
-                <PaymentForm
-                    defaults={{ category: 'Zakat', amount: remaining, title: `Pay Zakat for ${selectedYear}` }}
-                    onClose={() => setModal(null)}
-                />
+            <div className="mt-6 h-1 overflow-hidden rounded-full bg-secondary" aria-hidden>
+                <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (paid / due) * 100)}%` }} />
+            </div>
+            <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums text-muted-foreground">
+                <div className="flex gap-1.5"><dt>Due</dt><dd className="text-foreground">{fmt(due)}</dd></div>
+                <div className="flex gap-1.5"><dt>Paid so far</dt><dd className="text-foreground">{fmt(paid)}</dd></div>
+                {plan && progress && remaining > 0 && (
+                    <div className="flex gap-1.5">
+                        <dt>{FREQUENCY_LABELS[plan.frequency]} plan</dt>
+                        <dd className="text-foreground">
+                            {progress.next ? `next ${fmt(progress.next.amount)} on ${fmtDay(progress.next.date)}` : 'all scheduled'}
+                            {progress.overdue > 0 && <span className="text-warning"> · {progress.overdue} overdue</span>}
+                        </dd>
+                    </div>
+                )}
+            </dl>
+            {remaining <= 0 && <p className="mt-4 text-[15px] text-foreground">May Allah accept it.</p>}
+            {linkToLedger && (
+                <Link href="/dashboard/donations" className="mt-4 inline-block text-sm text-foreground underline decoration-brass underline-offset-4">
+                    See every payment
+                </Link>
             )}
-            {modal === 'plan' && <PlanForm defaultTotal={remaining} defaultCategory="Zakat" onClose={() => setModal(null)} />}
-        </div>
+        </section>
     );
 }

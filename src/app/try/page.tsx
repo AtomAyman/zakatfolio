@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button';
 import { signIn } from 'next-auth/react';
-import { ArrowRight, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import Logo from '@/components/Logo';
 import Explain from '@/components/flow/Explain';
 import ChoiceCard from '@/components/flow/ChoiceCard';
-import { BRAND } from '@/lib/brand';
 import { CURRENCIES, DEFAULT_PRICES, metalPricesKnown, type CalcBasis, type NisabStandard, type PriceData } from '@/lib/types';
 import { EXPLAIN } from '@/lib/onboarding';
 import { money } from '@/lib/format';
@@ -72,12 +73,11 @@ export default function TryPage() {
         <div className="min-h-screen bg-surface">
             <header className="flex items-center justify-between px-4 sm:px-8 py-4">
                 <Link href="/" className="flex items-center gap-2">
-                    <Logo size={28} />
-                    <span className="font-semibold text-foreground">{BRAND.name}</span>
+                    <Logo size={28} variant="lockup" />
                 </Link>
                 <button
                     onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
-                    className="text-sm font-medium text-primary hover:underline underline-offset-4"
+                    className="text-sm font-medium text-foreground underline decoration-brass underline-offset-4"
                 >
                     Sign in
                 </button>
@@ -87,7 +87,7 @@ export default function TryPage() {
                 <div className="mx-auto max-w-5xl grid gap-6 lg:grid-cols-[1fr_360px]">
                     <div className="space-y-6">
                         <div className="space-y-1.5">
-                            <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">Work out your Zakat</h1>
+                            <h1 className="font-display text-[2.5rem] leading-none text-foreground sm:text-title">Work out your Zakat</h1>
                             <p className="text-muted-foreground">A quick estimate. Nothing you type leaves this page.</p>
                         </div>
 
@@ -126,12 +126,12 @@ export default function TryPage() {
                             </div>
                         </div>
 
-                        <div className="grid gap-3">
+                        <div className="rounded-xl border border-border bg-card px-5 sm:px-6">
                             {FIELDS.map((f) => (
-                                <label key={f.key} className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl border border-border bg-card p-3">
+                                <label key={f.key} className="flex flex-col gap-2 border-t border-border py-3.5 first:border-t-0 sm:flex-row sm:items-center">
                                     <span className="flex-1">
-                                        <span className="block text-sm font-medium text-foreground">{f.label}</span>
-                                        <span className="block text-xs text-muted-foreground">{f.hint}</span>
+                                        <span className="block text-[15px] text-foreground">{f.label}</span>
+                                        <span className="block text-[13px] text-muted-foreground">{f.hint}</span>
                                     </span>
                                     <input
                                         type="number"
@@ -163,12 +163,12 @@ export default function TryPage() {
                                 </p>
                             ) : result && anyEntered ? (
                                 <>
-                                    <p className="text-xs font-medium text-muted-foreground">Your Zakat</p>
+                                    <p className="flex items-center gap-2 text-sm text-muted-foreground"><span className="portion-mark" aria-hidden />Your Zakat</p>
                                     {result.aboveNisab ? (
-                                        <p className="text-3xl font-bold tabular-nums text-foreground">
+                                        <p className="font-display display-tight text-[2.75rem] leading-none tabular-nums text-foreground">
                                             {money(result.zakatExact, currency, { cents: true })}
                                             {result.longTermUpTo > 0 && (
-                                                <span className="block text-sm font-medium text-muted-foreground">
+                                                <span className="mt-2 block font-sans text-sm text-muted-foreground">
                                                     plus up to {money(result.longTermUpTo, currency)} for long-term investments
                                                 </span>
                                             )}
@@ -195,9 +195,9 @@ export default function TryPage() {
                             )}
                             <button
                                 onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
-                                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                                className={cn(buttonVariants(), 'w-full')}
                             >
-                                Save it and get the exact figure <ArrowRight size={16} />
+                                Save it and get the exact figure
                             </button>
                             <p className="flex gap-1.5 text-[11px] text-muted-foreground">
                                 <Lock size={12} className="mt-0.5 shrink-0" /> Signing in saves your figures to a sheet in your own Google

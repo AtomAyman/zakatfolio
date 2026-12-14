@@ -1,5 +1,7 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
+
 import { useState } from 'react';
 import { ExternalLink, Loader2, Search, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { zakatData } from '@/lib/zakat-data/client';
@@ -83,13 +85,13 @@ export default function HoldingLookup({
                     }}
                     placeholder="Ticker, e.g. AAPL or VOO"
                     aria-label="Ticker symbol"
-                    className="field flex-1 min-w-0 uppercase"
+                    className="field flex-1 min-w-0 uppercase placeholder:normal-case"
                 />
                 <button
                     type="button"
                     onClick={lookup}
                     disabled={busy || !ticker.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                    className={buttonVariants({ variant: 'outline' })}
                 >
                     {busy ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
                     Look up
@@ -108,7 +110,7 @@ export default function HoldingLookup({
                     <button
                         type="button"
                         onClick={() => applyFigure(result.percent as number, true)}
-                        className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                        className={buttonVariants({ size: 'sm' })}
                     >
                         Use {result.percent}%
                     </button>
@@ -144,7 +146,7 @@ export default function HoldingLookup({
                     <button
                         type="button"
                         onClick={() => setShowManual(true)}
-                        className="text-sm text-primary font-medium hover:underline underline-offset-4"
+                        className="text-sm text-foreground underline decoration-brass underline-offset-4"
                     >
                         Enter my own figure
                     </button>
@@ -207,7 +209,7 @@ function SourceLine({ result }: { result: HoldingResult }) {
                     href={result.source.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-primary hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-1 text-foreground underline decoration-brass underline-offset-4"
                 >
                     {result.source.label} <ExternalLink size={11} />
                 </a>

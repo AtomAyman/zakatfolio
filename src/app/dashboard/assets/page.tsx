@@ -1,6 +1,10 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { useZakatStore } from '@/lib/store';
 import HoldingLookup from '@/components/flow/HoldingLookup';
 import { lookupDate } from '@/lib/format';
@@ -9,7 +13,6 @@ import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, join
 import { assetGrossInBase, ownershipFraction, resolveRules } from '@/lib/zakat-engine';
 import {
     DollarSign,
-    Plus,
     Trash2,
     X,
     Landmark,
@@ -19,7 +22,6 @@ import {
     Gem,
     Package,
     FileText,
-    Scale,
     Banknote,
     BarChart3,
     Pencil,
@@ -71,30 +73,49 @@ const typeIcons: Record<AssetType, typeof DollarSign> = {
 };
 
 const typeLabels: Record<AssetType, string> = {
-    Cash: 'Cash / Hand',
-    Bank: 'Bank Account',
-    Stock: 'Stocks',
-    Crypto: 'Cryptocurrency',
-    Retirement: 'Retirement',
+    Cash: 'Cash',
+    Bank: 'Bank account',
+    Stock: 'Stocks and funds',
+    Crypto: 'Crypto',
+    Retirement: 'Retirement account',
     Gold: 'Gold',
     Silver: 'Silver',
-    Merchandise: 'Merchandise',
-    Debt_Receivable: 'Debt Receivable',
-    Real_Estate: 'Real Estate',
+    Merchandise: 'Goods you sell',
+    Debt_Receivable: 'Money owed to you',
+    Real_Estate: 'Property',
+};
+
+const shortLabels: Record<AssetType, string> = {
+    Cash: 'Cash', Bank: 'Bank', Debt_Receivable: 'Owed to you', Stock: 'Stocks', Crypto: 'Crypto',
+    Retirement: 'Retirement', Merchandise: 'Goods', Gold: 'Gold', Silver: 'Silver', Real_Estate: 'Property',
+};
+
+/** One line under each type in "What is it?": what happens next, never a ruling. */
+const typeHints: Record<AssetType, string> = {
+    Cash: 'At home or in a wallet, any currency',
+    Bank: 'Current and savings accounts',
+    Debt_Receivable: 'Loans you expect to get back',
+    Stock: 'We’ll ask whether you’re selling or holding',
+    Crypto: 'We’ll ask how you hold it',
+    Retirement: '401(k), RRSP and similar; we’ll ask about tax and access',
+    Merchandise: 'Business stock, at resale value',
+    Gold: 'By weight and purity, or a gold fund',
+    Silver: 'By weight and purity, or a silver fund',
+    Real_Estate: 'Counted only if you’re holding it to sell',
 };
 
 const WEIGHT_UNITS: { value: WeightUnit; label: string; toGrams: number }[] = [
     { value: 'grams', label: 'Grams (g)', toGrams: 1 },
-    { value: 'troy_oz', label: 'Troy Oz', toGrams: 31.1035 },
+    { value: 'troy_oz', label: 'Troy oz', toGrams: 31.1035 },
     { value: 'tola', label: 'Tola', toGrams: 11.6638038 },
 ];
 
 const GOLD_PURITIES = [
-    { value: 24, label: '24K (Pure)' },
-    { value: 22, label: '22K' },
-    { value: 21, label: '21K' },
-    { value: 18, label: '18K' },
-    { value: 14, label: '14K' },
+    { value: 24, label: '24k pure' },
+    { value: 22, label: '22k' },
+    { value: 21, label: '21k' },
+    { value: 18, label: '18k' },
+    { value: 14, label: '14k' },
 ];
 
 
@@ -105,11 +126,12 @@ export default function AssetsPage() {
     const yearAssets = getAssetsForYear(selectedYear);
     const [activeTab, setActiveTab] = useState<AssetTab>('Money');
     const [showForm, setShowForm] = useState(false);
+    // Adding starts with "What is it?" (brand v2 §12); editing goes straight to the form.
+    const [picking, setPicking] = useState(false);
     const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
 
     // Form state
     const activeTabConfig = ASSET_TABS.find((t) => t.key === activeTab)!;
-    const filteredAssets = yearAssets.filter((a) => activeTabConfig.types.includes(a.type));
 
     const [newType, setNewType] = useState<AssetType>(activeTabConfig.types[0]);
     const [newName, setNewName] = useState('');
@@ -158,15 +180,6 @@ export default function AssetsPage() {
             maximumFractionDigits: 0,
         }).format(n);
 
-    // When switching tabs, reset the form type to the first type in that tab
-    const handleTabSwitch = (tab: AssetTab) => {
-        setActiveTab(tab);
-        const tabConfig = ASSET_TABS.find((t) => t.key === tab)!;
-        setNewType(tabConfig.types[0]);
-        setShowForm(false);
-        setEditingAsset(null);
-    };
-
     const resetForm = () => {
         setNewName('');
         setNewValue('');
@@ -193,16 +206,34 @@ export default function AssetsPage() {
         setIsForSale(false);
     };
 
-    const openFormForTab = () => {
+    const openFormForTab = (tab?: AssetTab) => {
         setEditingAsset(null);
-        setNewType(activeTabConfig.types[0]);
+        const key = tab ?? activeTab;
+        setActiveTab(key);
+        setNewType(ASSET_TABS.find((t) => t.key === key)!.types[0]);
         setNewCurrency(settings.baseCurrency);
         resetForm();
+        setPicking(!tab);
         setShowForm(true);
+    };
+
+    const pickType = (t: AssetType) => {
+        const tab = ASSET_TABS.find((g) => g.types.includes(t))!;
+        setActiveTab(tab.key);
+        setNewType(t);
+        setPicking(false);
+    };
+
+    const closeForm = () => {
+        setShowForm(false);
+        setEditingAsset(null);
+        setPicking(false);
     };
 
     const openEditModal = (asset: Asset) => {
         setEditingAsset(asset);
+        setActiveTab(ASSET_TABS.find((t) => t.types.includes(asset.type))?.key ?? activeTab);
+        setPicking(false);
         setNewType(asset.type);
         setNewName(asset.name);
         setNewValue(asset.grossValue.toString());
@@ -344,287 +375,253 @@ export default function AssetsPage() {
         removeAsset(id);
     };
 
-    // Tab counts
-    const tabCounts = ASSET_TABS.reduce((acc, tab) => {
-        acc[tab.key] = yearAssets.filter((a) => tab.types.includes(a.type)).length;
-        return acc;
-    }, {} as Record<AssetTab, number>);
-
-    // Per-tab zakat breakdown
-    const tabTotal = filteredAssets.reduce((s, a) => s + ((a as typeof a & { _computedGross?: number })._computedGross || a.grossValue) * ownershipFraction(a), 0);
-    const tabNetZakatable = filteredAssets.reduce((s, a) => s + a.netZakatableValue, 0);
-    const tabZakatDue = tabNetZakatable > 0 ? tabNetZakatable * 0.025 : 0;
-
-    // All-tab zakat breakdown for summary
-    const tabBreakdown = ASSET_TABS.map((tab) => {
-        const tabAssets = yearAssets.filter((a) => tab.types.includes(a.type));
-        const gross = tabAssets.reduce((s, a) => s + ((a as typeof a & { _computedGross?: number })._computedGross || a.grossValue) * ownershipFraction(a), 0);
-        const net = tabAssets.reduce((s, a) => s + a.netZakatableValue, 0);
-        return { key: tab.key, label: tab.label, icon: tab.icon, gross, net, zakat: net > 0 ? net * 0.025 : 0 };
-    });
+    const pendingIds = new Set((dashboard.pendingHoldings ?? []).map((h) => h.id));
+    const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+    const grossOf = (asset: Asset) => ((asset as typeof asset & { _computedGross?: number })._computedGross || asset.grossValue) * ownershipFraction(asset);
+    const detailOf = (asset: Asset): string => {
+        const bits: string[] = [typeLabels[asset.type]];
+        if (asset.isETF) bits.push('fund');
+        if (asset.weightGrams && !asset.isETF) bits.push(`${+asset.weightGrams.toFixed(2)} g${asset.goldPurity && asset.goldPurity < 24 ? ` · ${asset.goldPurity}k` : asset.type === 'Gold' ? ' · 24k' : ''}`);
+        if (asset.isJewelry) bits.push('jewellery worn regularly');
+        if (asset.type === 'Stock' && asset.stockHoldingType === 'Long_Term') {
+            // Mirrors assetZakatValue in the engine, method by method.
+            if (asset.zakatMethod === 'Passive_Proxy') bits.push('held long term, 30% proxy');
+            else if (asset.zakatMethod === 'Commodity_ETF') bits.push('commodity fund, counted in full');
+            else if (asset.zakatMethod === 'Filings') {
+                if (!pendingIds.has(asset.id)) bits.push(`held long term, ${asset.zakatableAssetPercent}% zakatable from filings`);
+                else bits.push('held long term, figure from filings not found yet');
+            } else bits.push(`held long term, ${asset.zakatableAssetPercent ?? 40}% zakatable`);
+        }
+        else if (asset.type === 'Stock') bits.push('selling within the year, counted in full');
+        if (asset.retirementType === 'Mandatory') bits.push('mandatory plan, not zakatable');
+        if (asset.cryptoIntent === 'Platform_Token') bits.push('platform token, not zakatable');
+        if (asset.type === 'Real_Estate') bits.push(asset.isForSale ? 'held to sell' : 'not for sale, not zakatable');
+        if (asset.debtStrength) bits.push(`${asset.debtStrength.toLowerCase()} debt`);
+        if (asset.valuationPercent < 100) bits.push(`${asset.valuationPercent}% zakatable`);
+        if (asset.ownership === 'Joint') bits.push(`joint, my share ${Math.round(ownershipFraction(asset) * 100)}%${asset.coOwnerName ? ` with ${asset.coOwnerName}` : ''}`);
+        const lock = describeLock(asset, settings.baseCurrency);
+        if (lock) bits.push(`${asset.currency} ${asset.grossValue.toLocaleString()} at ${lock}`);
+        else if (asset.currency !== settings.baseCurrency) bits.push(asset.currency);
+        return bits.join(' · ');
+    };
+    const pendingCount = pendingIds.size;
+    const zakatOnAssets = dashboard.totalNetZakatableAssets * (dashboard.zakatRate || 0.025);
 
     return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1">
-                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">Assets</h1>
-                    <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                        {yearAssets.length} asset{yearAssets.length !== 1 ? 's' : ''} in {selectedYear}
+        <div className="mx-auto max-w-[1160px] space-y-5 pb-10">
+            <header className="flex flex-col gap-5 pb-2 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <h1 className="font-display text-[2.5rem] leading-none text-foreground sm:text-title">What you own</h1>
+                    <p className="mt-2.5 text-[15px] text-muted-foreground">
+                        Folio {selectedYear} · values in {settings.baseCurrency} at today&rsquo;s prices
                     </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                     <YearSelector showCopyPrompt={false} />
-                    <button
-                        onClick={openFormForTab}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                    >
-                        <Plus size={16} />
-                        Add Asset
+                    <Link href="/dashboard/import" className={buttonVariants({ variant: 'outline' })}>
+                        Import a statement
+                    </Link>
+                    <button type="button" onClick={() => openFormForTab()} className={cn(buttonVariants(), 'order-first w-full sm:order-none sm:w-auto')}>
+                        Add an asset
                     </button>
                 </div>
-            </div>
+            </header>
 
-            {/* Section Tabs */}
-            <div className="flex flex-wrap gap-2">
-                {ASSET_TABS.map((tab) => {
-                    const isActive = activeTab === tab.key;
-                    const count = tabCounts[tab.key];
-                    return (
-                        <button
-                            key={tab.key}
-                            onClick={() => handleTabSwitch(tab.key)}
-                            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all border ${isActive
-                                ? 'bg-primary/10 text-primary border-primary/20 '
-                                : 'bg-secondary/50 text-muted-foreground border-border hover:bg-secondary hover:text-foreground'
-                                }`}
-                        >
-                            <tab.icon size={16} />
-                            {tab.label}
-                            {count > 0 && (
-                                <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${isActive ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                                    {count}
-                                </span>
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
-
-            {/* Per-tab zakat summary */}
-            {filteredAssets.length > 0 && (
-                <div className="rounded-xl border border-border bg-card text-card-foreground px-5 py-4">
-                    <div className="grid grid-cols-3 gap-4 text-center divide-x divide-border">
-                        <div>
-                            <p className="text-xs text-muted-foreground font-medium mb-1">Gross value</p>
-                            <p className="text-lg font-bold text-foreground">{formatCurrency(tabTotal)}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground font-medium mb-1">Net zakatable</p>
-                            <p className="text-lg font-bold text-foreground">{formatCurrency(tabNetZakatable)}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground font-medium mb-1">Zakat due (2.5%)</p>
-                            <p className="text-lg font-bold text-primary">{formatCurrency(tabZakatDue)}</p>
-                        </div>
+            {yearAssets.length > 0 && (
+                <section className="grid grid-cols-2 gap-x-8 gap-y-4 rounded-xl border border-border bg-card px-5 py-5 tabular-nums sm:px-7 lg:grid-cols-4" aria-label="Totals">
+                    <div>
+                        <p className="text-sm text-muted-foreground">Everything you own</p>
+                        <p className="mt-1 text-total font-medium text-foreground">{formatCurrency(dashboard.totalGrossAssets)}</p>
                     </div>
-                </div>
+                    <div>
+                        <p className="text-sm text-muted-foreground">Not zakatable</p>
+                        <p className="mt-1 text-total font-medium text-foreground">−{formatCurrency(dashboard.totalDeductions)}</p>
+                    </div>
+                    <div>
+                        <p className="text-sm text-muted-foreground">{pendingCount > 0 ? 'Zakatable, at least' : 'Zakatable'}</p>
+                        <p className="mt-1 text-total font-medium text-foreground">{formatCurrency(dashboard.totalNetZakatableAssets)}</p>
+                    </div>
+                    <div>
+                        <p className="flex items-center gap-2 text-sm text-muted-foreground"><span className="portion-mark" aria-hidden />Zakat on these, before debts</p>
+                        <p className="mt-1 text-total font-semibold text-brass-ink">{formatCurrency(zakatOnAssets)}</p>
+                    </div>
+                </section>
             )}
 
-            {/* Asset list for active tab */}
-            <div className="space-y-4">
-                {filteredAssets.map((asset) => {
-                    const Icon = typeIcons[asset.type] || DollarSign;
-                    const assetZakat = asset.netZakatableValue > 0 ? asset.netZakatableValue * 0.025 : 0;
-                    return (
-                        <div
-                            key={asset.id}
-                            className="group rounded-xl border border-border bg-card text-card-foreground p-5 hover:border-primary/30 transition-all"
-                        >
-                            <div className="flex items-center gap-4">
+            {ASSET_TABS.map((group) => {
+                const items = yearAssets.filter((a) => group.types.includes(a.type));
+                if (items.length === 0) return null;
+                const groupGross = items.reduce((t, a) => t + grossOf(a), 0);
+                return (
+                    <section key={group.key} className="rounded-xl border border-border bg-card px-5 pt-2 pb-3 sm:px-7" aria-label={group.label}>
+                        <div className="flex items-baseline justify-between border-b border-border pt-4 pb-3">
+                            <h2 className="font-display text-[1.6rem] leading-none text-foreground">{group.label === 'Gold & Silver' ? 'Gold and silver' : group.label}</h2>
+                            <span className="text-sm text-muted-foreground tabular-nums">{formatCurrency(groupGross)}</span>
+                        </div>
+                        <div className="hidden grid-cols-[1fr_120px_130px_130px_72px] gap-4 pt-3 pb-1.5 text-[13px] text-muted-foreground md:grid">
+                            <span>Asset</span>
+                            <span className="text-right">Value</span>
+                            <span className="text-right">Not zakatable</span>
+                            <span className="text-right">Zakatable</span>
+                            <span />
+                        </div>
+                        {items.map((asset) => {
+                            const gross = grossOf(asset);
+                            const pending = pendingIds.has(asset.id);
+                            const notZ = Math.max(0, gross - asset.netZakatableValue);
+                            return (
                                 <div
-                                    className={`w-12 h-12 rounded-xl bg-primary-soft text-primary flex items-center justify-center flex-shrink-0`}
+                                    key={asset.id}
+                                    className={cn(
+                                        'group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-t border-border py-3.5 text-[15px] tabular-nums first-of-type:border-t-0 md:grid-cols-[1fr_120px_130px_130px_72px]',
+                                        pending && '-mx-5 bg-warning/5 px-5 sm:-mx-7 sm:px-7'
+                                    )}
                                 >
-                                    <Icon size={20} strokeWidth={1.75} />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                        <p className="text-base font-semibold text-foreground truncate tracking-tight">{asset.name}</p>
-                                        <span className="px-2 py-0.5 rounded-full bg-secondary text-xs text-muted-foreground font-medium border border-border">
-                                            {typeLabels[asset.type]}
-                                        </span>
-                                        {asset.isETF && (
-                                            <span className="px-2 py-0.5 rounded-full bg-chart-3/10 text-xs text-chart-3 font-medium border border-chart-3/20">ETF</span>
-                                        )}
-                                        {asset.weightGrams && !asset.isETF && (
-                                            <span className="px-2 py-0.5 rounded-full bg-warning/10 text-xs text-warning font-medium border border-warning/20">
-                                                {asset.weightGrams.toFixed(2)}g
-                                                {asset.goldPurity && asset.goldPurity < 24 ? ` · ${asset.goldPurity}K` : ''}
-                                            </span>
-                                        )}
-                                        {asset.currency !== settings.baseCurrency && (
-                                            <span className="px-2 py-0.5 rounded-full bg-chart-3/10 text-xs text-chart-3 font-medium border border-chart-3/20">{asset.currency}</span>
-                                        )}
-                                        {asset.isJewelry && (
-                                            <span className="px-2 py-0.5 rounded-full bg-chart-5/10 text-xs text-chart-5 font-medium border border-chart-5/20">Jewelry</span>
-                                        )}
-                                        {asset.retirementType === 'Mandatory' && (
-                                            <span className="px-2 py-0.5 rounded-full bg-warning/10 text-xs text-warning font-medium border border-warning/20">Mandatory (exempt)</span>
-                                        )}
-                                        {asset.type === 'Real_Estate' && (
-                                            <span className="px-2 py-0.5 rounded-full bg-warning/10 text-xs text-warning font-medium border border-warning/20">
-                                                {asset.isForSale ? 'For sale' : 'Not for sale (exempt)'}
-                                            </span>
-                                        )}
-                                        {asset.ownership === 'Joint' && (
-                                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-xs text-primary font-medium border border-primary/20">
-                                                Joint · my share {Math.round(ownershipFraction(asset) * 100)}%{asset.coOwnerName ? ` · with ${asset.coOwnerName}` : ''}
-                                            </span>
-                                        )}
-                                        {asset.cryptoIntent === 'Platform_Token' && (
-                                            <span className="px-2 py-0.5 rounded-full bg-chart-5/10 text-xs text-chart-5 font-medium border border-chart-5/20">Platform Token (exempt)</span>
-                                        )}
+                                    <div className="min-w-0">
+                                        <p className="flex flex-wrap items-center gap-2 text-foreground">
+                                            <button type="button" onClick={() => openEditModal(asset)} className="text-left md:pointer-events-none">
+                                                {asset.name}
+                                            </button>
+                                            {pending && <Badge variant="warning">Needs a figure</Badge>}
+                                        </p>
+                                        <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">
+                                            {detailOf(asset)}
+                                            {pending && (
+                                                <>
+                                                    {' '}·{' '}
+                                                    <button type="button" onClick={() => openEditModal(asset)} className="text-foreground underline decoration-brass underline-offset-4">
+                                                        Add the figure
+                                                    </button>
+                                                </>
+                                            )}
+                                        </p>
                                     </div>
-                                    <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
-                                        <span className="font-medium text-foreground">{settings.baseCurrency} {((asset as typeof asset & { _computedGross?: number })._computedGross || asset.grossValue).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                                        {assetZakat > 0 && (
-                                            <span className="text-primary font-medium">Zakat: {formatCurrency(assetZakat)}</span>
-                                        )}
-                                        {asset.valuationPercent < 100 && <span>{asset.valuationPercent}% zakatable</span>}
-                                        {asset.stockHoldingType === 'Long_Term' && (
-                                            <span>
-                                                {asset.zakatableAssetPercent === undefined || asset.zakatableAssetPercent === null
-                                                    ? 'Long-term (needs a figure)'
-                                                    : `Long-term (${asset.zakatableAssetPercent}%${asset.zakatMethod === 'Filings' ? ', from filings' : ''})`}
-                                            </span>
-                                        )}
-                                        {asset.debtStrength && <span>{asset.debtStrength} debt</span>}
-                                        {describeLock(asset, settings.baseCurrency) && (
-                                            <span title="Converted once, when you entered it. Edit the value or currency to use a new rate.">
-                                                {asset.currency} {asset.grossValue.toLocaleString()} at {describeLock(asset, settings.baseCurrency)}
-                                            </span>
-                                        )}
-                                    </div>
+                                    <span className="text-right text-foreground md:order-none">{n0(gross)}</span>
+                                    <span className="hidden text-right text-muted-foreground md:block">{notZ > 0.5 ? `−${n0(notZ)}` : '–'}</span>
+                                    <span className={cn('hidden text-right md:block', pending ? 'text-muted-foreground' : 'text-foreground')}>{pending ? 'pending' : n0(asset.netZakatableValue)}</span>
+                                    <span className="hidden justify-end gap-0.5 md:flex">
+                                        <button
+                                            type="button"
+                                            onClick={() => openEditModal(asset)}
+                                            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                                            aria-label={`Edit ${asset.name}`}
+                                        >
+                                            <Pencil size={16} strokeWidth={1.75} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDelete(asset.id)}
+                                            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                                            aria-label={`Delete ${asset.name}`}
+                                        >
+                                            <Trash2 size={16} strokeWidth={1.75} />
+                                        </button>
+                                    </span>
                                 </div>
-                                <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all">
-                                    <button
-                                        onClick={() => openEditModal(asset)}
-                                        className="p-2.5 rounded-lg text-muted-foreground hover:text-chart-3 hover:bg-chart-3/10 transition-all"
-                                    >
-                                        <Pencil size={18} />
-                                    </button>
-                                    <button
-                                        onClick={() => handleDelete(asset.id)}
-                                        className="p-2.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
-                                    >
-                                        <Trash2 size={18} />
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
+                            );
+                        })}
+                        <button
+                            type="button"
+                            onClick={() => openFormForTab(group.key)}
+                            className="flex w-full items-center gap-2 border-t border-border pt-3.5 pb-1.5 text-left text-sm text-muted-foreground"
+                        >
+                            +{' '}
+                            <span className="text-foreground underline decoration-brass underline-offset-4">
+                                Add {group.key === 'Gold & Silver' ? 'gold or silver' : group.key === 'Stocks' ? 'an investment' : group.key === 'Property' ? 'property' : 'money'}
+                            </span>
+                        </button>
+                    </section>
+                );
+            })}
 
-            {/* Empty state */}
-            {filteredAssets.length === 0 && (
-                <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-primary/10 flex items-center justify-center">
-                        <activeTabConfig.icon size={28} className="text-primary" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-foreground mb-2">
-                        No {activeTab.toLowerCase()} assets for {selectedYear}
-                    </h3>
-                    <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-                        {activeTab === 'Money' && 'Add cash, bank accounts, or debts owed to you.'}
-                        {activeTab === 'Stocks' && 'Add stocks, cryptocurrency, retirement accounts, or merchandise.'}
-                        {activeTab === 'Gold & Silver' && 'Add physical gold, silver, or precious metal ETFs.'}
-                        {activeTab === 'Property' && 'Add property you own. Only property you plan to sell is Zakatable.'}
+            {yearAssets.length === 0 && (
+                <section className="rounded-xl border border-dashed border-border-strong bg-card px-6 py-12 text-center">
+                    <h2 className="font-display text-[1.75rem] text-foreground">Nothing added for {selectedYear} yet</h2>
+                    <p className="mx-auto mt-2 max-w-md text-[15px] leading-6 text-muted-foreground">
+                        Add what you own and we&rsquo;ll work out which parts count. You can also import a statement or copy last year&rsquo;s folio.
                     </p>
-                </div>
-            )}
-
-            {/* Zakat breakdown by section */}
-            {yearAssets.length > 0 && (
-                <div className="rounded-xl border border-border bg-card text-card-foreground p-6">
-                    <h3 className="text-sm font-medium text-muted-foreground tracking-wide mb-5">
-                        Zakat Breakdown by Section
-                    </h3>
-                    <div className="space-y-4">
-                        {tabBreakdown.filter((t) => t.gross > 0).map((t) => (
-                            <div key={t.key} className="flex items-center gap-4">
-                                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-                                    <t.icon size={18} className="text-primary" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-semibold text-foreground">{t.label}</p>
-                                    <p className="text-xs text-muted-foreground mt-0.5">
-                                        Gross {formatCurrency(t.gross)} → <span className="font-medium text-foreground">Net {formatCurrency(t.net)}</span>
-                                    </p>
-                                </div>
-                                <p className="text-base font-bold text-primary">{formatCurrency(t.zakat)}</p>
-                            </div>
-                        ))}
-                        <div className="border-t border-border/50 pt-4 mt-4 flex items-center justify-between">
-                            <p className="text-sm font-semibold text-muted-foreground">Total Zakat on Assets</p>
-                            <p className="text-xl font-black text-primary">
-                                {formatCurrency(tabBreakdown.reduce((s, t) => s + t.zakat, 0))}
-                            </p>
-                        </div>
+                    <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
+                        <button type="button" onClick={() => openFormForTab()} className={buttonVariants()}>
+                            Add an asset
+                        </button>
+                        <Link href="/dashboard/import" className={buttonVariants({ variant: 'outline' })}>
+                            Import a statement
+                        </Link>
                     </div>
-                </div>
-            )}
-
-            {/* Overall summary */}
-            {yearAssets.length > 0 && (
-                <div className="rounded-xl border border-border bg-card text-card-foreground p-6">
-                    <div className="grid grid-cols-3 gap-4 text-center divide-x divide-border">
-                        <div>
-                            <p className="text-xs text-muted-foreground font-medium mb-1">Gross assets</p>
-                            <p className="text-xl font-bold text-foreground">{formatCurrency(dashboard.totalGrossAssets)}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground font-medium mb-1">Exempt</p>
-                            <p className="text-xl font-bold text-muted-foreground">−{formatCurrency(dashboard.totalDeductions)}</p>
-                        </div>
-                        <div>
-                            <p className="text-xs text-muted-foreground font-medium mb-1">Net zakatable</p>
-                            <p className="text-xl font-bold text-primary">{formatCurrency(dashboard.totalNetZakatableAssets)}</p>
-                        </div>
-                    </div>
-                </div>
+                </section>
             )}
 
             {/* ─── Add / Edit Form Modal ───────────────────────── */}
             {showForm && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => { setShowForm(false); setEditingAsset(null); }} />
-                    <div className="relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-xl bg-card border border-border shadow-overlay p-6">
-                        <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-lg font-semibold text-foreground">
-                                {editingAsset ? 'Edit Asset' : `Add ${activeTab} Asset`}
+                <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="asset-panel-title">
+                    <div className="absolute inset-0 bg-foreground/25 dark:bg-black/50" onClick={closeForm} />
+                    <div className="absolute inset-x-0 bottom-0 top-16 flex flex-col rounded-t-[20px] bg-card shadow-overlay sm:inset-y-0 sm:left-auto sm:top-0 sm:w-[520px] sm:rounded-none sm:border-l sm:border-border">
+                        <div className="border-b border-border px-6 pt-5 pb-4 sm:px-8 sm:pt-7">
+                            <div className="mb-2 flex items-center justify-between text-[13px] text-muted-foreground">
+                                {editingAsset ? (
+                                    <span>Edit · {typeLabels[newType]}</span>
+                                ) : picking ? (
+                                    <span>Add an asset · 1 of 2</span>
+                                ) : (
+                                    <button type="button" onClick={() => setPicking(true)} className="hover:text-foreground">
+                                        ‹ {typeLabels[newType]} · 2 of 2
+                                    </button>
+                                )}
+                                <button type="button" onClick={closeForm} className="rounded-lg p-1.5 hover:bg-accent hover:text-foreground" aria-label="Close">
+                                    <X size={18} />
+                                </button>
+                            </div>
+                            <h2 id="asset-panel-title" className="font-display text-[2rem] leading-none text-foreground">
+                                {editingAsset ? editingAsset.name : picking ? 'What is it?' : typeLabels[newType]}
                             </h2>
-                            <button onClick={() => { setShowForm(false); setEditingAsset(null); }} className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
-                                <X size={18} />
-                            </button>
                         </div>
 
-                        <div className="space-y-5">
+                        {picking ? (
+                            <div className="flex-1 overflow-y-auto px-6 py-5 sm:px-8">
+                                {ASSET_TABS.map((group) => (
+                                    <div key={group.key} className="mb-4">
+                                        <p className="mb-2 text-[13px] text-muted-foreground">{group.label === 'Gold & Silver' ? 'Gold and silver' : group.label}</p>
+                                        {group.types.map((t) => {
+                                            const Icon = typeIcons[t];
+                                            return (
+                                                <button
+                                                    key={t}
+                                                    type="button"
+                                                    onClick={() => pickType(t)}
+                                                    className="mb-2 flex w-full items-center gap-4 rounded-lg border border-border px-4 py-3 text-left transition-colors hover:border-primary hover:bg-primary/5"
+                                                >
+                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
+                                                        <Icon size={18} strokeWidth={1.6} />
+                                                    </span>
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block text-[15px] font-medium text-foreground">{typeLabels[t]}</span>
+                                                        <span className="block text-[13px] text-muted-foreground">{typeHints[t]}</span>
+                                                    </span>
+                                                    <span className="text-muted-foreground" aria-hidden>›</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                        <>
+                        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6 sm:px-8">
                             {/* Type — only show types for current tab */}
-                            <div>
+                            <div className={activeTabConfig.types.length < 2 ? 'hidden' : undefined}>
                                 <label className="field-label">Type</label>
-                                <div className="grid grid-cols-3 gap-2">
+                                <div className="grid grid-cols-2 gap-1 rounded-lg border border-border p-1 sm:grid-cols-4">
                                     {activeTabConfig.types.map((t) => (
                                         <button
                                             key={t}
                                             type="button"
                                             onClick={() => { setNewType(t); setIsETF(false); setWeightInput(''); }}
-                                            className={`px-2 py-2.5 rounded-lg text-xs font-semibold transition-all border ${newType === t
-                                                ? 'bg-primary text-primary-foreground border-transparent '
-                                                : 'bg-secondary text-muted-foreground border-border hover:bg-secondary/80'
+                                            className={`h-9 rounded-md px-2 text-[13px] transition-colors ${newType === t
+                                                ? 'bg-action font-medium text-action-foreground'
+                                                : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                                                 }`}
                                         >
-                                            {typeLabels[t]}
+                                            {shortLabels[t]}
                                         </button>
                                     ))}
                                 </div>
@@ -647,12 +644,12 @@ export default function AssetsPage() {
                                 <div className="space-y-4">
                                     <div className="flex items-center gap-3">
                                         <button type="button" onClick={() => setIsETF(!isETF)}
-                                            className={`w-10 h-6 rounded-full transition-all relative ${isETF ? 'bg-primary' : 'bg-input/50'}`}
+                                            className={`w-10 h-6 rounded-full transition-all relative ${isETF ? 'bg-primary' : 'bg-border-strong'}`}
                                         >
                                             <span className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${isETF ? 'left-5' : 'left-1'}`} />
                                         </button>
-                                        <label className="text-xs text-muted-foreground">
-                                            This is a {newType} ETF (enter dollar value directly)
+                                        <label className="text-sm text-foreground">
+                                            It’s a {newType.toLowerCase()} fund (enter its value)
                                         </label>
                                     </div>
 
@@ -663,28 +660,28 @@ export default function AssetsPage() {
                                                 <div className="grid grid-cols-4 gap-2">
                                                     {CURRENCIES.map((cur) => (
                                                         <button key={cur} type="button" onClick={() => setNewCurrency(cur)}
-                                                            className={`px-2 py-2 rounded-xl text-[10px] font-medium transition-all ${newCurrency === cur
-                                                                ? 'bg-primary/15 text-primary border border-primary/30'
-                                                                : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
+                                                            className={`px-2 py-2 rounded-lg text-[13px] font-medium transition-all ${newCurrency === cur
+                                                                ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                                : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                                                         >{cur}</button>
                                                     ))}
                                                 </div>
                                             </div>
                                             <div>
-                                                <label className="field-label">ETF Value ({newCurrency})</label>
+                                                <label className="field-label">Fund value ({newCurrency})</label>
                                                 <MoneyInput currency={newCurrency} value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="0" />
                                             </div>
                                         </>
                                     ) : (
                                         <>
                                             <div>
-                                                <label className="field-label">Weight Unit</label>
+                                                <label className="field-label">Weight unit</label>
                                                 <div className="grid grid-cols-3 gap-2">
                                                     {WEIGHT_UNITS.map((u) => (
                                                         <button key={u.value} type="button" onClick={() => setWeightUnit(u.value)}
-                                                            className={`px-3 py-2 rounded-xl text-xs font-medium transition-all ${weightUnit === u.value
-                                                                ? 'bg-warning/15 text-warning border border-warning/30'
-                                                                : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
+                                                            className={`h-10 px-3 rounded-lg text-[13px] transition-all ${weightUnit === u.value
+                                                                ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                                : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                                                         >{u.label}</button>
                                                     ))}
                                                 </div>
@@ -708,21 +705,18 @@ export default function AssetsPage() {
                                                     <div className="grid grid-cols-5 gap-2">
                                                         {GOLD_PURITIES.map((p) => (
                                                             <button key={p.value} type="button" onClick={() => setGoldPurity(p.value)}
-                                                                className={`px-2 py-2 rounded-xl text-[10px] font-medium transition-all ${goldPurity === p.value
-                                                                    ? 'bg-warning/15 text-warning border border-warning/30'
-                                                                    : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
+                                                                className={`px-2 py-2 rounded-lg text-[13px] font-medium transition-all ${goldPurity === p.value
+                                                                    ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                                    : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                                                             >{p.label}</button>
                                                         ))}
                                                     </div>
                                                 </div>
                                             )}
                                             {computedValue !== null && (
-                                                <div className="rounded-xl bg-warning/5 border border-warning/15 p-4 mt-4">
-                                                    <div className="flex items-center gap-2 mb-1">
-                                                        <Scale size={14} className="text-warning" />
-                                                        <span className="text-xs text-warning font-medium">Live Value</span>
-                                                    </div>
-                                                    <p className="text-2xl font-bold text-foreground">
+                                                <div className="mt-4 rounded-lg border border-border px-4 py-3">
+                                                    <p className="text-[13px] text-muted-foreground">Worth today</p>
+                                                    <p className="text-total font-medium tabular-nums text-foreground">
                                                         {metalPricesKnown(prices)
                                                             ? `$${computedValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
                                                             : '—'}
@@ -731,7 +725,7 @@ export default function AssetsPage() {
                                                         {!metalPricesKnown(prices)
                                                             ? 'Today’s price hasn’t loaded. The weight is saved and valued once it does.'
                                                             : newType === 'Gold' ? `Gold $${prices.goldPerGram.toFixed(2)}/g` : `Silver $${prices.silverPerGram.toFixed(2)}/g`}
-                                                        {newType === 'Gold' && goldPurity < 24 && ` · ${goldPurity}K (${((goldPurity / 24) * 100).toFixed(0)}% pure)`}
+                                                        {newType === 'Gold' && goldPurity < 24 && ` · ${goldPurity}k (${((goldPurity / 24) * 100).toFixed(0)}% pure)`}
                                                     </p>
                                                 </div>
                                             )}
@@ -741,13 +735,13 @@ export default function AssetsPage() {
                                     {/* Jewelry toggle */}
                                     <div className="flex items-center gap-3">
                                         <button type="button" onClick={() => setIsJewelry(!isJewelry)}
-                                            className={`w-10 h-6 rounded-full transition-all relative ${isJewelry ? 'bg-primary' : 'bg-input/50'}`}
+                                            className={`w-10 h-6 rounded-full transition-all relative ${isJewelry ? 'bg-primary' : 'bg-border-strong'}`}
                                         >
                                             <span className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${isJewelry ? 'left-5' : 'left-1'}`} />
                                         </button>
-                                        <label className="text-xs font-medium text-muted-foreground">
-                                            This is jewelry
-                                            {resolveRules(settings).jewelryRule === 'Exempt' && ' (exempt if worn, per your settings)'}
+                                        <label className="text-sm text-foreground">
+                                            It’s jewellery
+                                            {resolveRules(settings).jewelryRule === 'Exempt' && ' (not zakatable if worn, per your school)'}
                                         </label>
                                     </div>
                                 </div>
@@ -761,9 +755,9 @@ export default function AssetsPage() {
                                         <div className="grid grid-cols-4 gap-2">
                                             {CURRENCIES.map((cur) => (
                                                 <button key={cur} type="button" onClick={() => setNewCurrency(cur)}
-                                                    className={`px-2 py-2 rounded-xl text-[10px] font-semibold transition-all ${newCurrency === cur
-                                                        ? 'bg-primary/15 text-primary border border-primary/30 '
-                                                        : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
+                                                    className={`px-2 py-2 rounded-lg text-[13px] font-medium transition-all ${newCurrency === cur
+                                                        ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                        : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                                                 >{cur}</button>
                                             ))}
                                         </div>
@@ -783,29 +777,29 @@ export default function AssetsPage() {
                             {/* Stock-specific — Zoya methodology */}
                             {newType === 'Stock' && (
                                 <div className="space-y-4">
-                                    <label className="field-label">Holding Type</label>
+                                    <label className="field-label">How you hold it</label>
                                     <div className="grid grid-cols-2 gap-2">
                                         <button type="button" onClick={() => { setStockHoldingType('Short_Term'); setZakatMethod('Market'); }}
-                                            className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${stockHoldingType === 'Short_Term'
-                                                ? 'bg-warning/15 text-warning border border-warning/30'
-                                                : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
-                                        >Active (&lt;1 year)</button>
+                                            className={`h-11 px-3 rounded-lg text-[13px] transition-all ${stockHoldingType === 'Short_Term'
+                                                ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
+                                        >Selling within a year</button>
                                         <button type="button" onClick={() => { setStockHoldingType('Long_Term'); if (zakatMethod === 'Market') setZakatMethod('Filings'); }}
-                                            className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${stockHoldingType === 'Long_Term'
-                                                ? 'bg-chart-5/15 text-chart-5 border border-chart-5/30'
-                                                : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
-                                        >Passive (&gt;1 year)</button>
+                                            className={`h-11 px-3 rounded-lg text-[13px] transition-all ${stockHoldingType === 'Long_Term'
+                                                ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
+                                        >Holding long term</button>
                                     </div>
 
                                     {stockHoldingType === 'Short_Term' && (
-                                        <p className="text-[10px] text-warning/60 bg-warning/5 p-2 rounded-lg">
-                                            Active holdings are treated like cash. <strong>Full market value × 2.5%</strong> is your Zakat.
+                                        <p className="text-[13px] leading-5 text-muted-foreground border-l-2 border-warning/50 pl-3">
+                                            Counted like cash: the full market value is zakatable.
                                         </p>
                                     )}
 
                                     {stockHoldingType === 'Long_Term' && (
                                         <>
-                                            <label className="field-label">Zakat Calculation Method</label>
+                                            <label className="field-label">How to work it out</label>
                                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                                 {([
                                                     { val: 'Filings' as ZakatMethod, label: 'From filings', desc: 'Exact, from the company’s balance sheet' },
@@ -815,14 +809,14 @@ export default function AssetsPage() {
                                                 ]).map((m) => (
                                                     <button key={m.val} type="button"
                                                         onClick={() => setZakatMethod(m.val)}
-                                                        className={`p-2 rounded-xl text-center transition-all ${
+                                                        className={`p-2.5 rounded-lg text-center transition-all ${
                                                             zakatMethod === m.val
-                                                                ? 'bg-chart-5/15 text-chart-5 border border-chart-5/30'
-                                                                : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'
+                                                                ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                                : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'
                                                         }`}
                                                     >
-                                                        <p className="text-[10px] font-semibold">{m.label}</p>
-                                                        <p className={`text-[8px] mt-0.5 ${zakatMethod === m.val ? 'text-chart-5/70' : 'text-muted-foreground'}`}>{m.desc}</p>
+                                                        <p className="text-[13px]">{m.label}</p>
+                                                        <p className={`text-[11px] mt-0.5 font-normal text-muted-foreground`}>{m.desc}</p>
                                                     </button>
                                                 ))}
                                             </div>
@@ -858,7 +852,7 @@ export default function AssetsPage() {
                                             )}
                                             {zakatMethod === 'Manual' && (
                                                 <div>
-                                                    <label className="field-label">Zakatable Current Assets %</label>
+                                                    <label className="field-label">Zakatable share of the company, %</label>
                                                     <input type="number" value={zakatableAssetPercent}
                                                         onChange={(e) => setZakatableAssetPercent(e.target.value)} placeholder="40"
                                                         className="field w-full"
@@ -869,12 +863,12 @@ export default function AssetsPage() {
                                                 </div>
                                             )}
                                             {zakatMethod === 'Passive_Proxy' && (
-                                                <p className="text-[10px] text-chart-5/60 bg-chart-5/5 p-2 rounded-lg">
+                                                <p className="text-[13px] leading-5 text-muted-foreground border-l-2 border-chart-5/50 pl-3">
                                                     Scholar-approved: <strong>30% of market value</strong> used as proxy for current assets when data is unavailable.
                                                 </p>
                                             )}
                                             {zakatMethod === 'Commodity_ETF' && (
-                                                <p className="text-[10px] text-warning/60 bg-warning/5 p-2 rounded-lg">
+                                                <p className="text-[13px] leading-5 text-muted-foreground border-l-2 border-warning/50 pl-3">
                                                     Commodity ETFs hold physical goods. <strong>100% of market value</strong> is zakatable.
                                                 </p>
                                             )}
@@ -886,28 +880,28 @@ export default function AssetsPage() {
                             {/* Retirement-specific */}
                             {newType === 'Retirement' && (
                                 <div className="space-y-4">
-                                    <label className="field-label">Retirement Type</label>
+                                    <label className="field-label">Kind of plan</label>
                                     <div className="grid grid-cols-2 gap-2">
                                         <button type="button" onClick={() => setRetirementType('Mandatory')}
-                                            className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${retirementType === 'Mandatory'
-                                                ? 'bg-warning/15 text-warning border border-warning/30'
-                                                : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
+                                            className={`h-11 px-3 rounded-lg text-[13px] transition-all ${retirementType === 'Mandatory'
+                                                ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                                         >Mandatory (pension)</button>
                                         <button type="button" onClick={() => setRetirementType('Voluntary')}
-                                            className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${retirementType === 'Voluntary'
-                                                ? 'bg-chart-3/15 text-chart-3 border border-chart-3/30'
-                                                : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
+                                            className={`h-11 px-3 rounded-lg text-[13px] transition-all ${retirementType === 'Voluntary'
+                                                ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                                         >Voluntary (401k/IRA)</button>
                                     </div>
                                     {retirementType === 'Mandatory' && (
-                                        <p className="text-[10px] text-warning/60 bg-warning/5 p-2 rounded-lg">
+                                        <p className="text-[13px] leading-5 text-muted-foreground border-l-2 border-warning/50 pl-3">
                                             Per the ruling: mandatory retirement funds are <strong>not zakatable</strong> until received by the employee.
                                         </p>
                                     )}
                                     {retirementType === 'Voluntary' && (
                                         <>
                                             {/* Account Type */}
-                                            <label className="field-label">Account Type</label>
+                                            <label className="field-label">Account type</label>
                                             <div className="grid grid-cols-2 gap-2">
                                                 {([
                                                     { val: 'Taxable_401k' as RetirementAccountType, label: '401(k) / IRA', tag: 'Taxable' },
@@ -918,16 +912,16 @@ export default function AssetsPage() {
                                                 ]).map((a) => (
                                                     <button key={a.val} type="button"
                                                         onClick={() => setRetirementAccountType(a.val)}
-                                                        className={`p-2 rounded-xl text-left transition-all ${
+                                                        className={`p-2.5 rounded-lg text-left transition-all ${
                                                             retirementAccountType === a.val
                                                                 ? a.val.startsWith('Taxable')
-                                                                    ? 'bg-destructive/10 text-destructive border border-destructive/25 '
-                                                                    : 'bg-primary/10 text-primary border border-primary/25 '
-                                                                : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'
+                                                                    ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                                    : 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                                : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'
                                                         }`}
                                                     >
-                                                        <p className="text-[10px] font-semibold">{a.label}</p>
-                                                        <p className={`text-[8px] mt-0.5 font-medium ${a.val.startsWith('Taxable') ? 'text-destructive/70' : 'text-primary/70'}`}>{a.tag}</p>
+                                                        <p className="text-[13px]">{a.label}</p>
+                                                        <p className={`text-[11px] mt-0.5 font-normal text-muted-foreground`}>{a.tag}</p>
                                                     </button>
                                                 ))}
                                             </div>
@@ -957,7 +951,7 @@ export default function AssetsPage() {
                                                                     <span className="text-foreground">In hand</span>
                                                                     <span className="text-foreground tabular-nums">{formatCurrency(est.netInBase)}</span>
                                                                 </div>
-                                                                <p className="text-[10px] text-muted-foreground mt-1">
+                                                                <p className="text-[13px] text-muted-foreground mt-1">
                                                                     {est.approximate ? 'Estimate. ' : ''}{est.source}. Income, state/province and age are set in Settings.
                                                                 </p>
                                                             </>
@@ -973,7 +967,7 @@ export default function AssetsPage() {
                                             )}
 
                                             <div className="mt-4">
-                                                <label className="field-label">Zakatable Assets %</label>
+                                                <label className="field-label">Zakatable share, %</label>
                                                 <input type="number" value={zakatableAssetPercent} onChange={(e) => setZakatableAssetPercent(e.target.value)} placeholder="40"
                                                     className="field w-full"
                                                 />
@@ -990,14 +984,14 @@ export default function AssetsPage() {
                                     <div className="grid grid-cols-3 gap-2">
                                         {(['Currency', 'Resale', 'Platform_Token'] as CryptoIntent[]).map((i) => (
                                             <button key={i} type="button" onClick={() => setCryptoIntent(i)}
-                                                className={`px-2 py-2 rounded-xl text-[10px] font-semibold transition-all ${cryptoIntent === i
-                                                    ? 'bg-warning/15 text-warning border border-warning/30'
-                                                    : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
+                                                className={`px-2 py-2 rounded-lg text-[13px] font-medium transition-all ${cryptoIntent === i
+                                                    ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                    : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                                             >{i === 'Platform_Token' ? 'Platform' : i}</button>
                                         ))}
                                     </div>
                                     {cryptoIntent === 'Platform_Token' && (
-                                        <p className="text-[10px] text-warning/60 bg-warning/5 p-2 rounded-lg">
+                                        <p className="text-[13px] leading-5 text-muted-foreground border-l-2 border-warning/50 pl-3">
                                             Platform tokens used within their platform (not for resale) are <strong>not zakatable</strong>.
                                         </p>
                                     )}
@@ -1007,13 +1001,13 @@ export default function AssetsPage() {
                             {/* Debt receivable strength */}
                             {newType === 'Debt_Receivable' && (
                                 <div className="space-y-3">
-                                    <label className="field-label">Debt Strength</label>
+                                    <label className="field-label">How likely you are to get it back</label>
                                     <div className="grid grid-cols-3 gap-2">
                                         {(['Strong', 'Intermediate', 'Weak'] as const).map((s) => (
                                             <button key={s} type="button" onClick={() => setDebtStrength(s)}
-                                                className={`px-2 py-2 rounded-xl text-[10px] font-medium transition-all ${debtStrength === s
-                                                    ? 'bg-chart-3/15 text-chart-3 border border-chart-3/30 '
-                                                    : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
+                                                className={`px-2 py-2 rounded-lg text-[13px] font-medium transition-all ${debtStrength === s
+                                                    ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                    : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                                             >{s}</button>
                                         ))}
                                     </div>
@@ -1027,7 +1021,7 @@ export default function AssetsPage() {
 
                             {/* Interest earned */}
                             {canEarnInterest && (
-                                <div className="rounded-xl border border-border p-3 space-y-3">
+                                <div className="rounded-lg border border-border p-3 space-y-3">
                                     <label className="flex items-center justify-between gap-3 cursor-pointer">
                                         <span>
                                             <span className="block text-sm font-medium text-foreground">This account earns interest</span>
@@ -1078,7 +1072,7 @@ export default function AssetsPage() {
                             {/* Real estate: only Zakatable when held to sell */}
                             {newType === 'Real_Estate' && (
                                 <div className="space-y-2">
-                                    <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-secondary/30">
+                                    <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border">
                                         <div>
                                             <p className="text-sm font-medium text-foreground">Planning to sell it?</p>
                                             <p className="field-help">Bought or now held to sell, not to live in or rent out.</p>
@@ -1110,14 +1104,33 @@ export default function AssetsPage() {
                                 </div>
                             )}
 
+                        </div>
+                        <div className="flex items-center justify-end gap-2.5 border-t border-border px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
+                            {editingAsset ? (
+                                <button
+                                    type="button"
+                                    onClick={() => { handleDelete(editingAsset.id); closeForm(); }}
+                                    className="mr-auto text-sm text-destructive underline-offset-4 hover:underline"
+                                >
+                                    Delete
+                                </button>
+                            ) : (
+                                <span className="mr-auto hidden text-[13px] text-muted-foreground sm:block">Saved to your sheet</span>
+                            )}
+                            <button type="button" onClick={closeForm} className={cn(buttonVariants({ variant: 'outline' }), 'hidden sm:inline-flex')}>
+                                Cancel
+                            </button>
                             <button
+                                type="button"
                                 onClick={editingAsset ? handleUpdate : handleAdd}
                                 disabled={isGoldSilver && !isETF && !weightInput}
-                                className="w-full py-3.5 rounded-xl bg-action hover:bg-action/90 text-action-foreground font-semibold text-sm transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                                className={cn(buttonVariants(), 'flex-1 sm:flex-none')}
                             >
-                                {editingAsset ? 'Save Changes' : 'Add Asset'}
+                                {editingAsset ? 'Save changes' : `Add ${isGoldSilver ? newType.toLowerCase() : typeLabels[newType].toLowerCase()}`}
                             </button>
                         </div>
+                        </>
+                        )}
                     </div>
                 </div>
             )}

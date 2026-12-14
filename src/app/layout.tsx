@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Instrument_Serif } from "next/font/google";
+import { Hanken_Grotesk, Noto_Serif } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import RouteLoader from "@/components/RouteLoader";
@@ -9,11 +9,12 @@ import { SITE } from "@/components/marketing/site";
 import { graph, isIndexable, ldJson, organizationLd, websiteLd } from "@/lib/seo";
 
 const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
-const display = Instrument_Serif({
+// Brand v2.1 display face: one variable file, used at two widths (see globals.css).
+const display = Noto_Serif({
   subsets: ["latin"],
-  weight: "400",
+  axes: ["wdth"],
   style: ["normal", "italic"],
-  variable: "--font-instrument",
+  variable: "--font-noto-serif",
 });
 
 const indexable = isIndexable();

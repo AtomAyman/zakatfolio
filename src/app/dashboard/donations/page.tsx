@@ -3,17 +3,21 @@
 import { useMemo, useState } from 'react';
 import { useZakatStore } from '@/lib/store';
 import type { DonationCategory, DonationPlan } from '@/lib/types';
-import { FREQUENCY_LABELS, groupPayments, planProgress } from '@/lib/donations';
+import { FREQUENCY_LABELS, groupPayments, planProgress, zakatPaidForYear } from '@/lib/donations';
 import PaymentForm, { type PaymentDefaults } from '@/components/donations/PaymentForm';
 import PlanForm from '@/components/donations/PlanForm';
 import ZakatPaymentCard from '@/components/donations/ZakatPaymentCard';
-import { Plus, Trash2, Heart, Download, Calendar, CalendarClock, Ban } from 'lucide-react';
+import { Trash2, Ban } from 'lucide-react';
+import YearSelector from '@/components/YearSelector';
+import RecordPaymentButton from '@/components/dashboard/RecordPaymentButton';
+import { buttonVariants } from '@/components/ui/button';
 
-const CATEGORY_STYLE: Record<DonationCategory, { bar: string; badge: string; label: string }> = {
-    Zakat: { bar: 'bg-primary', badge: 'bg-primary/10 text-primary', label: 'Zakat' },
-    Sadaqah: { bar: 'bg-chart-5', badge: 'bg-chart-5/10 text-chart-5', label: 'Sadaqah' },
-    Interest: { bar: 'bg-warning', badge: 'bg-warning/10 text-warning', label: 'Interest given away' },
-    Other: { bar: 'bg-chart-3', badge: 'bg-chart-3/10 text-chart-3', label: 'Other' },
+// Gold marks Zakat only (brand v2); everything else is plain text.
+const CATEGORY_STYLE: Record<DonationCategory, { label: string }> = {
+    Zakat: { label: 'Zakat' },
+    Sadaqah: { label: 'Sadaqah' },
+    Interest: { label: 'Interest given away' },
+    Other: { label: 'Other' },
 };
 
 const fmtDate = (d: string, withYear = true) =>
@@ -34,6 +38,8 @@ export default function DonationsPage() {
         saveDonationPlan,
         deleteDonationPlan,
         syncStatus,
+        dashboard,
+        history,
     } = useZakatStore();
     const [payment, setPayment] = useState<PaymentDefaults | null>(null);
     const [planOpen, setPlanOpen] = useState(false);
@@ -84,77 +90,72 @@ export default function DonationsPage() {
         URL.revokeObjectURL(url);
     };
 
+    const finalized = history.find((h) => h.year === selectedYear);
+    const zakatLeft = Math.max(0, (finalized ? finalized.zakatPaid : dashboard.zakatDue) - zakatPaidForYear(allDonations, selectedYear));
+
     return (
-        <div className="max-w-3xl mx-auto space-y-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1">
-                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground flex items-center gap-2">
-                        Payments
-                    </h1>
-                    <p className="text-sm font-medium text-muted-foreground">Your Zakat, Sadaqah and interest given away for {selectedYear}</p>
+        <div className="mx-auto max-w-[1000px] space-y-5 pb-10">
+            <header className="flex flex-col gap-5 pb-2 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <h1 className="font-display text-[2.5rem] leading-none text-foreground sm:text-title">Payments</h1>
+                    <p className="mt-2.5 text-[15px] text-muted-foreground">Folio {selectedYear} · Zakat, sadaqah and interest given away</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <YearSelector />
                     {donations.length > 0 && (
-                        <button onClick={exportCSV} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-secondary border border-border hover:bg-secondary/80">
-                            <Download size={16} /> Export CSV
+                        <button type="button" onClick={exportCSV} className={buttonVariants({ variant: 'outline' })}>
+                            Export CSV
                         </button>
                     )}
-                    <button onClick={() => setPlanOpen(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-secondary border border-border hover:bg-secondary/80">
-                        <CalendarClock size={16} /> Payment plan
+                    <button type="button" onClick={() => setPlanOpen(true)} className={buttonVariants({ variant: 'outline' })}>
+                        Set up a plan
                     </button>
-                    <button onClick={() => setPayment({})} className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-action text-action-foreground hover:bg-action/90">
-                        <Plus size={16} /> Record payment
-                    </button>
+                    <RecordPaymentButton remaining={zakatLeft} year={selectedYear} className="order-first w-full sm:order-none sm:w-auto" />
                 </div>
-            </div>
+            </header>
 
-            <ZakatPaymentCard />
+            <ZakatPaymentCard showActions={false} />
 
-            {/* Totals */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <section className="grid grid-cols-2 gap-x-8 gap-y-4 rounded-xl border border-border bg-card px-5 py-5 tabular-nums sm:px-7 md:grid-cols-4" aria-label="Given this year">
                 {[
-                    ['Total given', totals.all, 'text-foreground'],
-                    ['Zakat', totals.Zakat, 'text-primary'],
-                    ['Sadaqah', totals.Sadaqah, 'text-chart-5'],
-                    ['Interest given away', totals.Interest, 'text-warning'],
-                ].map(([label, value, cls]) => (
-                    <div key={label as string} className="rounded-xl border border-border bg-card p-4">
-                        <p className="text-xs font-medium text-muted-foreground mb-1">{label}</p>
-                        <p className={`text-xl font-bold tabular-nums ${cls}`}>{fmt(value as number)}</p>
+                    ['Given this year', totals.all],
+                    ['Zakat', totals.Zakat],
+                    ['Sadaqah', totals.Sadaqah],
+                    ['Interest given away', totals.Interest],
+                ].map(([label, value]) => (
+                    <div key={label as string}>
+                        <p className="text-sm text-muted-foreground">{label}</p>
+                        <p className="mt-1 text-total font-medium text-foreground">{fmt(value as number)}</p>
                     </div>
                 ))}
-            </div>
+            </section>
 
-            {/* Plans */}
             {plans.length > 0 && (
-                <section className="space-y-3">
-                    <h2 className="text-sm font-semibold text-muted-foreground">Payment plans</h2>
+                <section className="rounded-xl border border-border bg-card px-5 pt-2 pb-3 sm:px-7" aria-label="Payment plans">
+                    <h2 className="border-b border-border pt-4 pb-3 font-display text-[1.6rem] leading-none text-foreground">Plans</h2>
                     {plans.map((plan) => {
                         const p = planProgress(plan, allDonations, today);
                         const pct = plan.totalAmount > 0 ? Math.min(100, (p.paid / plan.totalAmount) * 100) : 0;
                         return (
-                            <div key={plan.id} className="rounded-xl border border-border bg-card p-4 space-y-3">
+                            <div key={plan.id} className="border-t border-border py-4 first-of-type:border-t-0">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
-                                        <p className="font-semibold text-foreground">
-                                            {CATEGORY_STYLE[plan.category].label}: {fmt(plan.totalAmount)}
-                                            <span className="ml-2 text-xs font-medium text-muted-foreground">
-                                                {FREQUENCY_LABELS[plan.frequency]}
-                                                {plan.numberOfPayments > 1 && ` · ${plan.numberOfPayments} payments`}
-                                            </span>
+                                        <p className="text-[15px] text-foreground">
+                                            {CATEGORY_STYLE[plan.category].label}: {fmt(plan.totalAmount)}, {FREQUENCY_LABELS[plan.frequency].toLowerCase()}
+                                            {plan.numberOfPayments > 1 && ` · ${plan.numberOfPayments} payments`}
                                         </p>
-                                        <p className="text-sm text-muted-foreground">
+                                        <p className="mt-0.5 text-[13px] text-muted-foreground tabular-nums">
                                             Paid {fmt(p.paid)} · left {fmt(p.remaining)}
                                             {plan.status === 'active' && p.next && <> · next {fmt(p.next.amount)} on {fmtDate(p.next.date)}</>}
                                             {plan.status === 'active' && p.overdue > 0 && <span className="text-warning"> · {p.overdue} overdue</span>}
                                             {plan.status !== 'active' && ` · ${plan.status}`}
                                         </p>
-                                        {plan.notes && <p className="text-xs text-muted-foreground mt-1">{plan.notes}</p>}
+                                        {plan.notes && <p className="mt-1 text-[13px] text-muted-foreground">{plan.notes}</p>}
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-1.5">
                                         {plan.status === 'active' && !p.complete && (
                                             <button
+                                                type="button"
                                                 onClick={() =>
                                                     setPayment({
                                                         category: plan.category,
@@ -163,30 +164,30 @@ export default function DonationsPage() {
                                                         title: 'Record an instalment',
                                                     })
                                                 }
-                                                className="px-3 py-1.5 text-sm font-medium rounded-md bg-action text-action-foreground hover:bg-action/90"
+                                                className={buttonVariants({ variant: 'outline', size: 'sm' })}
                                             >
                                                 Record instalment
                                             </button>
                                         )}
                                         {plan.status === 'active' && p.complete && (
-                                            <button onClick={() => setStatus(plan, 'completed')} className="px-3 py-1.5 text-sm font-medium rounded-md bg-secondary border border-border">
+                                            <button type="button" onClick={() => setStatus(plan, 'completed')} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
                                                 Mark complete
                                             </button>
                                         )}
                                         {plan.status === 'active' && (
-                                            <button onClick={() => setStatus(plan, 'cancelled')} title="Stop this plan (payments made stay in the ledger)" className="p-2 rounded-md text-muted-foreground hover:bg-secondary">
-                                                <Ban size={16} />
+                                            <button type="button" onClick={() => setStatus(plan, 'cancelled')} aria-label="Stop this plan" title="Stop this plan (payments made stay in the ledger)" className="rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground">
+                                                <Ban size={16} strokeWidth={1.75} />
                                             </button>
                                         )}
                                         {plan.status !== 'active' && (
-                                            <button onClick={() => run(deleteDonationPlan(plan.id), 'Removed')} title="Remove plan (payments made stay in the ledger)" className="p-2 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10">
-                                                <Trash2 size={16} />
+                                            <button type="button" onClick={() => run(deleteDonationPlan(plan.id), 'Removed')} aria-label="Remove plan" title="Remove plan (payments made stay in the ledger)" className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                                                <Trash2 size={16} strokeWidth={1.75} />
                                             </button>
                                         )}
                                     </div>
                                 </div>
-                                <div className="h-2 rounded-full bg-secondary overflow-hidden">
-                                    <div className={`h-full ${CATEGORY_STYLE[plan.category].bar}`} style={{ width: `${pct}%` }} />
+                                <div className="mt-3 h-1 overflow-hidden rounded-full bg-secondary" aria-hidden>
+                                    <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
                                 </div>
                             </div>
                         );
@@ -196,56 +197,60 @@ export default function DonationsPage() {
 
             {error && (syncStatus === 'error' || syncStatus === 'reauth') && <p className="text-sm text-destructive">{error}</p>}
 
-            {/* Payments */}
-            <section className="space-y-3">
-                {payments.length > 0 && <h2 className="text-sm font-semibold text-muted-foreground">Payments</h2>}
-                {payments.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                        <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-muted flex items-center justify-center">
-                            <Heart size={28} strokeWidth={1.75} className="text-muted-foreground" />
-                        </div>
-                        <p className="text-lg font-semibold text-foreground mb-2">No payments recorded yet</p>
-                        <p className="text-sm text-muted-foreground">Record each payment, even one split between several charities.</p>
+            {payments.length === 0 ? (
+                <section className="rounded-xl border border-dashed border-border-strong bg-card px-6 py-12 text-center">
+                    <h2 className="font-display text-[1.75rem] text-foreground">No payments recorded yet</h2>
+                    <p className="mx-auto mt-2 max-w-md text-[15px] leading-6 text-muted-foreground">
+                        Record each payment as you make it, even one split between several recipients.
+                    </p>
+                </section>
+            ) : (
+                <section className="rounded-xl border border-border bg-card px-5 pt-2 pb-3 sm:px-7" aria-label="Payments">
+                    <h2 className="border-b border-border pt-4 pb-3 font-display text-[1.6rem] leading-none text-foreground">Every payment</h2>
+                    <div className="hidden grid-cols-[96px_1fr_150px_120px_40px] gap-4 pt-3 pb-1.5 text-[13px] text-muted-foreground md:grid">
+                        <span>Date</span>
+                        <span>Recipient</span>
+                        <span>For</span>
+                        <span className="text-right">Amount</span>
+                        <span />
                     </div>
-                ) : (
-                    payments.map(({ paymentId, entries, total }) => {
+                    {payments.map(({ paymentId, entries, total }) => {
                         const first = entries[0];
-                        const style = CATEGORY_STYLE[first.category];
                         const plan = first.planId ? donationPlans.find((p) => p.id === first.planId) : undefined;
                         return (
-                            <div key={paymentId} className="group rounded-xl border border-border bg-card p-4 flex gap-4">
-                                <div className={`w-2.5 rounded-full flex-shrink-0 ${style.bar}`} />
-                                <div className="flex-1 min-w-0 space-y-1.5">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${style.badge}`}>{style.label}</span>
-                                        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                            <Calendar size={13} /> {fmtDate(first.date)}
-                                        </span>
-                                        {plan && <span className="text-xs text-muted-foreground">· {FREQUENCY_LABELS[plan.frequency]} plan</span>}
-                                    </div>
+                            <div
+                                key={paymentId}
+                                className="group grid grid-cols-[1fr_auto_auto] items-start gap-x-4 gap-y-0.5 border-t border-border py-3.5 text-[15px] tabular-nums first-of-type:border-t-0 md:grid-cols-[96px_1fr_150px_120px_40px]"
+                            >
+                                <span className="order-2 col-span-3 text-[13px] text-muted-foreground md:order-none md:col-span-1 md:text-[15px]">{fmtDate(first.date)}</span>
+                                <div className="min-w-0">
                                     {entries.map((d) => (
-                                        <div key={d.id} className="flex items-center justify-between gap-3 text-sm">
+                                        <div key={d.id} className="flex justify-between gap-3">
                                             <span className="truncate text-foreground">{d.recipient}</span>
-                                            {entries.length > 1 && <span className="tabular-nums text-muted-foreground">{fmt(d.amount)}</span>}
+                                            {entries.length > 1 && <span className="text-[13px] text-muted-foreground">{fmt(d.amount)}</span>}
                                         </div>
                                     ))}
-                                    {first.notes && <p className="text-xs text-muted-foreground truncate">{first.notes}</p>}
+                                    {first.notes && <p className="truncate text-[13px] text-muted-foreground">{first.notes}</p>}
                                 </div>
-                                <div className="flex flex-col items-end justify-between">
-                                    <p className="text-lg font-bold text-foreground tabular-nums">{fmt(total)}</p>
-                                    <button
-                                        onClick={() => run(deletePayment(paymentId), 'Removed')}
-                                        aria-label="Delete payment"
-                                        className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
-                                </div>
+                                <span className="order-3 col-span-3 flex items-center gap-2 text-[13px] text-muted-foreground md:order-none md:col-span-1 md:text-[15px]">
+                                    {first.category === 'Zakat' && <span className="portion-mark" aria-hidden />}
+                                    {CATEGORY_STYLE[first.category].label}
+                                    {plan && ` · ${FREQUENCY_LABELS[plan.frequency].toLowerCase()} plan`}
+                                </span>
+                                <span className="text-right text-foreground">{fmt(total)}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => run(deletePayment(paymentId), 'Removed')}
+                                    aria-label="Delete payment"
+                                    className="justify-self-end rounded-lg p-1.5 text-muted-foreground transition-opacity hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+                                >
+                                    <Trash2 size={16} strokeWidth={1.75} />
+                                </button>
                             </div>
                         );
-                    })
-                )}
-            </section>
+                    })}
+                </section>
+            )}
 
             {payment && <PaymentForm defaults={payment} onClose={() => setPayment(null)} />}
             {planOpen && <PlanForm onClose={() => setPlanOpen(false)} />}

@@ -1,5 +1,8 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
 import { useMemo, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { useZakatStore } from '@/lib/store';
@@ -15,10 +18,10 @@ export interface PaymentDefaults {
 }
 
 const CATEGORIES: { value: DonationCategory; label: string; active: string }[] = [
-    { value: 'Zakat', label: 'Zakat', active: 'bg-primary/10 text-primary border-primary/30' },
-    { value: 'Sadaqah', label: 'Sadaqah', active: 'bg-chart-5/10 text-chart-5 border-chart-5/30' },
-    { value: 'Interest', label: 'Interest', active: 'bg-warning/10 text-warning border-warning/30' },
-    { value: 'Other', label: 'Other', active: 'bg-chart-3/10 text-chart-3 border-chart-3/30' },
+    { value: 'Zakat', label: 'Zakat', active: 'border-primary bg-primary/8 text-foreground' },
+    { value: 'Sadaqah', label: 'Sadaqah', active: 'border-primary bg-primary/8 text-foreground' },
+    { value: 'Interest', label: 'Interest', active: 'border-primary bg-primary/8 text-foreground' },
+    { value: 'Other', label: 'Other', active: 'border-primary bg-primary/8 text-foreground' },
 ];
 
 const input =
@@ -65,12 +68,12 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6 space-y-5">
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
+            <div className="absolute inset-0 bg-foreground/25 dark:bg-black/50" onClick={onClose} />
+            <div className="absolute inset-x-0 bottom-0 top-16 overflow-y-auto rounded-t-[20px] bg-card text-card-foreground shadow-overlay px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:top-0 sm:w-[520px] sm:rounded-none sm:border-l sm:border-border sm:px-8 sm:pt-8 space-y-5">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-foreground">{defaults?.title ?? 'Record a payment'}</h2>
-                    <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-secondary text-muted-foreground">
+                    <h2 className="font-display text-[2rem] leading-none text-foreground">{defaults?.title ?? 'Record a payment'}</h2>
+                    <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
                         <X size={18} />
                     </button>
                 </div>
@@ -83,7 +86,7 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                                 key={c.value}
                                 type="button"
                                 onClick={() => setCategory(c.value)}
-                                className={`px-2 py-2 rounded-lg text-sm font-medium border transition-all ${category === c.value ? c.active : 'bg-secondary text-muted-foreground border-border hover:bg-secondary/80'}`}
+                                className={`px-2 py-2 rounded-lg text-sm font-medium border transition-all ${category === c.value ? c.active : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                             >
                                 {c.label}
                             </button>
@@ -145,7 +148,7 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                         <button
                             type="button"
                             onClick={() => setRows((rs) => [...rs, { recipient: '', amount: '' }])}
-                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-hover"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline decoration-brass underline-offset-4"
                         >
                             <Plus size={14} /> Add another recipient
                         </button>
@@ -168,14 +171,14 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                     </ul>
                 )}
 
-                <div className="flex gap-3">
-                    <button onClick={onClose} className="flex-1 py-2 rounded-md text-sm font-medium bg-secondary border border-border hover:bg-secondary/80">
+                <div className="flex gap-2.5 border-t border-border pt-5">
+                    <button onClick={onClose} className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}>
                         Cancel
                     </button>
                     <button
                         onClick={submit}
                         disabled={saving}
-                        className="flex-1 py-2 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 disabled:opacity-60"
+                        className={cn(buttonVariants(), 'flex-1')}
                     >
                         Save payment
                     </button>

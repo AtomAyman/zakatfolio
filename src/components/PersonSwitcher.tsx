@@ -95,7 +95,7 @@ export default function PersonSwitcher() {
                             />
                             <p className="text-[11px] text-muted-foreground">Creates a separate sheet for them in your Google Drive.</p>
                             <div className="flex gap-2">
-                                <button type="submit" disabled={busy || !name.trim()} className="flex-1 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-50">Add</button>
+                                <button type="submit" disabled={busy || !name.trim()} className="flex-1 py-1.5 rounded-lg bg-action text-action-foreground text-xs font-medium disabled:opacity-50">Add</button>
                                 <button type="button" onClick={() => setAdding(false)} className="px-3 py-1.5 rounded-lg border border-border text-xs">Cancel</button>
                             </div>
                         </form>
@@ -129,7 +129,7 @@ function PersonRow({ label, hint, active, disabled, onClick }: {
 }) {
     return (
         <button type="button" onClick={onClick} disabled={disabled}
-            className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left ${active ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'}`}>
+            className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left ${active ? 'bg-accent font-medium text-foreground' : 'hover:bg-accent'}`}>
             <span className="min-w-0">
                 <span className="block truncate font-medium">{label}</span>
                 {hint && <span className="block text-[11px] text-muted-foreground">{hint}</span>}

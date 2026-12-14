@@ -46,7 +46,7 @@ export function MadhabDemo() {
                                         <p className="text-sm font-medium text-foreground">{l.name}</p>
                                         <p className={cn('mt-0.5 inline-flex items-center gap-1 text-[12.5px]', counted ? 'text-primary' : 'text-muted-foreground')}>
                                             {counted ? <Check className="size-3.5" strokeWidth={2} aria-hidden /> : <Minus className="size-3.5" strokeWidth={2} aria-hidden />}
-                                            {counted ? 'Counted' : 'Exempt for this madhab'}
+                                            {counted ? 'Counted' : 'Not zakatable in this madhab'}
                                         </p>
                                     </div>
                                     <p className={cn('shrink-0 text-sm tabular', counted ? 'text-foreground' : 'text-muted-foreground line-through decoration-1')}>

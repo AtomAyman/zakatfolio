@@ -59,7 +59,7 @@ export function HelpCenter({ topics }: { topics: HelpTopic[] }) {
                             >
                                 <span className="text-[17px] font-semibold text-foreground">{t.title}</span>
                                 <span className="mt-1 text-[14px] text-muted-foreground">{t.blurb}</span>
-                                <span className="mt-3 text-[13px] font-medium text-primary">
+                                <span className="mt-3 text-[13px] text-muted-foreground">
                                     {t.articles.length} articles
                                 </span>
                             </a>
@@ -72,7 +72,7 @@ export function HelpCenter({ topics }: { topics: HelpTopic[] }) {
                 <div className="mt-6 rounded-xl border border-dashed border-input p-8 text-center">
                     <p className="text-[16px] font-semibold text-foreground">No answers match &ldquo;{q.trim()}&rdquo;</p>
                     <p className="mt-1 text-[14px] text-muted-foreground">Try a shorter word, or ask us directly.</p>
-                    <Link href="/contact" className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-primary hover:underline underline-offset-4">
+                    <Link href="/contact" className="mt-4 inline-flex items-center gap-1.5 text-[15px] text-foreground underline decoration-brass underline-offset-4">
                         Contact us <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
                     </Link>
                 </div>
@@ -99,7 +99,7 @@ export function HelpCenter({ topics }: { topics: HelpTopic[] }) {
                                             Open this answer on its own page
                                         </Link>
                                         {a.links?.map((l) => (
-                                            <Link key={l.href} href={l.href} className="inline-flex w-fit items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4">
+                                            <Link key={l.href} href={l.href} className="inline-flex w-fit items-center gap-1.5 text-foreground underline decoration-brass underline-offset-4">
                                                 {l.label} <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
                                             </Link>
                                         ))}

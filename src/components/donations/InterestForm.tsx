@@ -1,5 +1,8 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
 import { useState } from 'react';
 import { v4 as uuid } from 'uuid';
 import { X } from 'lucide-react';
@@ -51,12 +54,12 @@ export default function InterestForm({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-md rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6 space-y-4">
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
+            <div className="absolute inset-0 bg-foreground/25 dark:bg-black/50" onClick={onClose} />
+            <div className="absolute inset-x-0 bottom-0 top-16 overflow-y-auto rounded-t-[20px] bg-card text-card-foreground shadow-overlay px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:top-0 sm:w-[520px] sm:rounded-none sm:border-l sm:border-border sm:px-8 sm:pt-8 space-y-4">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold">Add interest earned</h2>
-                    <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-secondary text-muted-foreground">
+                    <h2 className="font-display text-[2rem] leading-none text-foreground">Add interest earned</h2>
+                    <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
                         <X size={18} />
                     </button>
                 </div>
@@ -101,9 +104,9 @@ export default function InterestForm({
                     <label className="field-label">Notes (optional)</label>
                     <input value={notes} onChange={(e) => setNotes(e.target.value)} className={input} />
                 </div>
-                <div className="flex gap-3">
-                    <button onClick={onClose} className="flex-1 py-2 rounded-md text-sm font-medium bg-secondary border border-border">Cancel</button>
-                    <button onClick={save} disabled={!valid} className="flex-1 py-2 rounded-md text-sm font-medium bg-warning text-warning-foreground hover:bg-warning/90 disabled:opacity-50">Save</button>
+                <div className="flex gap-2.5 border-t border-border pt-5">
+                    <button onClick={onClose} className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}>Cancel</button>
+                    <button onClick={save} disabled={!valid} className={cn(buttonVariants(), 'flex-1')}>Save</button>
                 </div>
             </div>
         </div>

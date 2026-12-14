@@ -56,7 +56,7 @@ export default function ContactPage() {
                     Talk to a person.
                 </h1>
                 <p className="mt-5 text-[17px] leading-[1.65] text-muted-foreground">
-                    Email <a href={mailto('Hello')} className="font-semibold text-primary underline-offset-4 hover:underline">{SITE.email}</a>.
+                    Email <a href={mailto('Hello')} className="text-foreground underline decoration-brass underline-offset-4">{SITE.email}</a>.
                     We usually reply within two working days.
                 </p>
                 <p className="mt-3 rounded-xl bg-primary-soft px-4 py-3 text-[14.5px] text-foreground">
@@ -71,7 +71,7 @@ export default function ContactPage() {
                         <h2 className="mt-3 text-[17px] font-semibold text-foreground">{w.title}</h2>
                         <p className="mt-1.5 flex-1 text-[14.5px] leading-relaxed text-muted-foreground">{w.body}</p>
                         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[14.5px] font-semibold">
-                            <a href={mailto(w.subject)} className="inline-flex items-center gap-1.5 text-primary hover:underline underline-offset-4">
+                            <a href={mailto(w.subject)} className="inline-flex items-center gap-1.5 text-foreground underline decoration-brass underline-offset-4">
                                 Email us <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
                             </a>
                             {w.extra && (

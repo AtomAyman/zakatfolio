@@ -1,5 +1,8 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
 import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { v4 as uuid } from 'uuid';
@@ -76,12 +79,12 @@ export default function PlanForm({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6 space-y-5">
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
+            <div className="absolute inset-0 bg-foreground/25 dark:bg-black/50" onClick={onClose} />
+            <div className="absolute inset-x-0 bottom-0 top-16 overflow-y-auto rounded-t-[20px] bg-card text-card-foreground shadow-overlay px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:top-0 sm:w-[520px] sm:rounded-none sm:border-l sm:border-border sm:px-8 sm:pt-8 space-y-5">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-foreground">Set up a payment plan</h2>
-                    <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-secondary text-muted-foreground">
+                    <h2 className="font-display text-[2rem] leading-none text-foreground">Set up a payment plan</h2>
+                    <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground">
                         <X size={18} />
                     </button>
                 </div>
@@ -109,7 +112,7 @@ export default function PlanForm({
                                 key={f}
                                 type="button"
                                 onClick={() => setFrequency(f)}
-                                className={`px-2 py-2 rounded-lg text-sm font-medium border transition-all ${frequency === f ? 'bg-primary-soft text-primary border-primary/30' : 'bg-secondary text-muted-foreground border-border hover:bg-secondary/80'}`}
+                                className={`px-2 py-2 rounded-lg text-sm font-medium border transition-all ${frequency === f ? 'border-primary bg-primary/8 text-foreground' : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
                             >
                                 {FREQUENCY_LABELS[f]}
                             </button>
@@ -143,7 +146,7 @@ export default function PlanForm({
                 </div>
 
                 {first && last && (
-                    <div className="rounded-lg border border-border bg-secondary/40 p-4 space-y-2">
+                    <div className="rounded-lg border border-border p-4 space-y-2">
                         <p className="text-sm text-foreground">
                             {schedule.length === 1 ? (
                                 <>
@@ -185,14 +188,14 @@ export default function PlanForm({
                     <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Monthly to our masjid" className={input} />
                 </div>
 
-                <div className="flex gap-3">
-                    <button onClick={onClose} className="flex-1 py-2 rounded-md text-sm font-medium bg-secondary border border-border hover:bg-secondary/80">
+                <div className="flex gap-2.5 border-t border-border pt-5">
+                    <button onClick={onClose} className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}>
                         Cancel
                     </button>
                     <button
                         onClick={save}
                         disabled={!(amount > 0) || !startDate}
-                        className="flex-1 py-2 rounded-md text-sm font-medium bg-action text-action-foreground hover:bg-action/90 disabled:opacity-50"
+                        className={cn(buttonVariants(), 'flex-1')}
                     >
                         Save plan
                     </button>

@@ -115,7 +115,7 @@ export default function DashboardLayout({
                         {reauth ? 'Reconnect Google' : 'Try again'}
                     </button>
                     {activeFileId && !reauth && (
-                        <button onClick={() => switchPerson(null)} className="block mx-auto text-sm text-primary hover:underline">
+                        <button onClick={() => switchPerson(null)} className="block mx-auto text-sm text-foreground underline decoration-brass underline-offset-4">
                             Back to my Zakat
                         </button>
                     )}

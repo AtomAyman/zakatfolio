@@ -30,9 +30,9 @@ const STEPS: Step[] = [
         lead: 'The four schools agree on most of Zakat. Where they differ, we follow your choice and show the difference.',
         choices: [
             { id: 'hanafi', title: 'Hanafi', note: 'Includes gold and silver you wear' },
-            { id: 'shafi', title: "Shafi'i", note: 'Exempts jewellery you wear regularly' },
-            { id: 'maliki', title: 'Maliki', note: 'Exempts jewellery you wear regularly' },
-            { id: 'hanbali', title: 'Hanbali', note: 'Exempts jewellery you wear regularly' },
+            { id: 'shafi', title: "Shafi'i", note: 'Jewellery you wear isn’t zakatable' },
+            { id: 'maliki', title: 'Maliki', note: 'Jewellery you wear isn’t zakatable' },
+            { id: 'hanbali', title: 'Hanbali', note: 'Jewellery you wear isn’t zakatable' },
         ],
     },
     {
@@ -132,7 +132,7 @@ export function OnboardingPreview() {
                                         onClick={() => pick(c.id)}
                                         className={cn(
                                             'min-h-11 rounded-xl border px-4 py-3 text-left transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                                            on ? 'border-primary bg-primary-soft' : 'border-border bg-card hover:bg-muted/60'
+                                            on ? 'border-primary bg-primary/8 ring-1 ring-primary' : 'border-border bg-card hover:bg-muted/60'
                                         )}
                                     >
                                         <span className="block text-[15px] font-semibold text-foreground">{c.title}</span>

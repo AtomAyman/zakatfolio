@@ -7,13 +7,14 @@
  * user's own Google Sheet. Nothing leaves this page.
  */
 import { useId, useMemo, useRef, useState } from 'react';
-import { CircleAlert, CircleCheck, FileSpreadsheet, Save } from 'lucide-react';
+import { FileSpreadsheet, Save } from 'lucide-react';
 import { calculateAssetNetValue, calculateDashboard } from '@/lib/zakat-engine';
 import { ASSETS_TAB } from '@/lib/storage/schema';
 import type { Asset, Madhab } from '@/lib/types';
 import { SAMPLE_PRICES, SAMPLE_YEAR, asset, sampleSettings } from './sample-data';
 import { SampleTag, Segmented, btn, usd } from './ui';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 type Karat = '24' | '22' | '21' | '18';
 type StockKind = 'Short_Term' | 'Long_Term';
@@ -239,7 +240,7 @@ export function CalculatorSheet() {
                             Madhab
                         </span>
                         <span className="ml-2 text-[12.5px] text-muted-foreground">
-                            {inputs.worn ? (madhab === 'Hanafi' ? 'Hanafi counts worn jewellery.' : 'Worn jewellery is exempt here.') : 'Matters for worn jewellery and debts.'}
+                            {inputs.worn ? (madhab === 'Hanafi' ? 'Hanafi counts worn jewellery.' : 'Worn jewellery isn’t zakatable here.') : 'Matters for worn jewellery and debts.'}
                         </span>
                         <div className="mt-1.5">
                             <Segmented
@@ -264,13 +265,9 @@ export function CalculatorSheet() {
                         <p className="text-sm text-muted-foreground">Zakat due</p>
                         {anything &&
                             (s.isAboveNisab ? (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-success px-2 py-0.5 text-xs font-semibold text-success">
-                                    <CircleCheck className="size-3.5" strokeWidth={1.75} aria-hidden /> Above nisab
-                                </span>
+                                <Badge variant="success">Above nisab</Badge>
                             ) : (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-input px-2 py-0.5 text-xs font-semibold text-muted-foreground">
-                                    <CircleAlert className="size-3.5" strokeWidth={1.75} aria-hidden /> Below nisab
-                                </span>
+                                <Badge variant="calm">Below nisab</Badge>
                             ))}
                     </div>
                     <p className="mt-1 font-display text-figure tabular text-foreground">{usd(s.zakatDue, true)}</p>
@@ -431,7 +428,7 @@ function SheetMock({
                         onClick={() => setTab(k)}
                         className={cn(
                             'h-8 rounded-md px-3 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-ring',
-                            tab === k ? 'bg-card text-primary shadow-[0_1px_2px_rgb(16_41_43/0.08)]' : 'text-muted-foreground hover:text-foreground'
+                            tab === k ? 'bg-card text-foreground shadow-[0_1px_2px_rgb(16_41_43/0.08)]' : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
                         {l}

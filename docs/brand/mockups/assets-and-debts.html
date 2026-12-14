@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Zakatfolio mockups: assets and debts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Noto+Serif:ital,wdth,wght@0,62.5..100,100..900;1,62.5..100,100..900&display=block" rel="stylesheet">
 <style>
 /* Reference mockup for brand guide v2. Values mirror docs/brand/tokens.css. */
 :root {
@@ -11,7 +11,7 @@
   --btn: #10292B; --btn-ink: #F4F7F7;
   --flow: rgb(16 41 43 / .10); --flow-ex: rgb(16 41 43 / .05); --thread: #C9973A;
   --c1: #00897D; --c2: #C08A1E; --c3: #2F78C4; --c4: #4E9A3E; --c5: #A957A6;
-  --serif: 'Instrument Serif', Georgia, serif; --sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --serif: 'Noto Serif', Georgia, serif; --sans: 'Hanken Grotesk', system-ui, sans-serif;
   --ease: cubic-bezier(.2,.8,.2,1);
 }
 .dark {
@@ -57,7 +57,7 @@ sup { color: var(--brass); font-size: .7em; }
 .nav .lk { height: 28px; margin-right: auto; }
 .nav a { font-size: 15px; color: var(--ink-2); }
 .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 80px; align-items: center; padding: 96px 64px 112px; min-height: 760px; }
-.hero h1 { font: 400 84px/.98 var(--serif); letter-spacing: -.015em; }
+.hero h1 { font:300 84px/.98 var(--serif); letter-spacing: -.015em; }
 .hero h1 em { color: var(--brass-ink); }
 .hero p { font-size: 19px; line-height: 30px; color: var(--ink-2); max-width: 31rem; margin: 24px 0 36px; }
 .hero .acts { display: flex; align-items: center; gap: 12px; }
@@ -69,8 +69,8 @@ sup { color: var(--brass); font-size: .7em; }
 .work .h { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
 .work .tot { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 12px; }
 .work .due { padding-top: 14px; }
-.work .due span:first-child { font: 400 20px/1 var(--serif); }
-.work .due .v { font: 400 36px/1 var(--serif); color: var(--brass-ink); }
+.work .due span:first-child { font:300 20px/1 var(--serif); }
+.work .due .v { font:300 36px/1 var(--serif); color: var(--brass-ink); }
 
 /* ── App ── */
 .app { display: grid; grid-template-columns: 232px 1fr; min-height: 960px; }
@@ -91,13 +91,13 @@ sup { color: var(--brass); font-size: .7em; }
 .head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
 .head .acts { display: flex; gap: 10px; }
 .head p { display: block; }
-.head h1 { font: 400 48px/1 var(--serif); }
+.head h1 { font:300 48px/1 var(--serif); }
 .head p { font-size: 15px; color: var(--ink-2); margin-top: 10px; }
 .figure { display: grid; grid-template-columns: auto 1fr; gap: 48px; align-items: end; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
 .zcard { margin-bottom: 20px; padding-bottom: 20px; }
 .zcard .top { display: flex; justify-content: space-between; align-items: center; }
 .figure .cap { font-size: 15px; color: var(--ink-2); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-.figure .big { font: 400 88px/.9 var(--serif); letter-spacing: -.01em; }
+.figure .big { font:300 88px/.9 var(--serif); letter-spacing: -.01em; }
 .paid .bar { height: 2px; background: var(--rule); position: relative; margin-bottom: 12px; }
 .paid .bar i { position: absolute; left: 0; top: -1px; height: 4px; width: 40%; background: var(--lagoon); border-radius: 2px; }
 .paid .lbl { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-2); }
@@ -110,7 +110,7 @@ sup { color: var(--brass); font-size: .7em; }
 .next .btn { margin-left: auto; }
 
 .cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; }
-.sec h2 { font: 400 28px/1.1 var(--serif); margin-bottom: 6px; }
+.sec h2 { font:300 28px/1.1 var(--serif); margin-bottom: 6px; }
 .sec .sub { font-size: 14px; color: var(--ink-2); margin-bottom: 20px; }
 .sec .views { display: flex; gap: 20px; font-size: 14px; color: var(--ink-3); margin-bottom: 8px; }
 .sec .views span.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 6px; }
@@ -124,22 +124,22 @@ sup { color: var(--brass); font-size: .7em; }
 
 /* Edge cases */
 .edges { padding: 48px 56px 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.edges h3 { grid-column: 1 / -1; font: 400 28px/1 var(--serif); margin-bottom: 4px; }
+.edges h3 { grid-column: 1 / -1; font:300 28px/1 var(--serif); margin-bottom: 4px; }
 .edge .cap { font-size: 15px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-.edge .big { font: 400 clamp(44px, 4.6vw, 64px)/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
+.edge .big { font: 300 clamp(44px, 4.6vw, 64px)/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
 .edge .big.long { font-size: 52px; }
 .edge p { font-size: 14px; line-height: 21px; color: var(--ink-2); margin-top: 14px; }
 .edge .tag { font-size: 12px; color: var(--ink-3); margin-bottom: 14px; }
 /* Phone */
 .phones { padding: 48px 56px 64px; display: flex; gap: 40px; align-items: flex-start; width: 760px !important; }
-.phones h3 { font: 400 28px/1 var(--serif); width: 220px; }
+.phones h3 { font:300 28px/1 var(--serif); width: 220px; }
 .phones h3 span { display: block; font: 400 14px/21px var(--sans); color: var(--ink-2); margin-top: 12px; }
 .phone { width: 390px; height: 844px; border-radius: 44px; box-shadow: 0 0 0 10px #10292B, 0 30px 60px rgb(16 41 43 / .25); overflow: hidden; position: relative; background: var(--bg); }
 .ph { padding: 56px 20px 100px; }
-.ph h1 { font: 400 36px/1 var(--serif); }
+.ph h1 { font:300 36px/1 var(--serif); }
 .ph .meta { font-size: 13px; color: var(--ink-2); margin: 8px 0 18px; }
 .ph .card { padding: 20px; margin-bottom: 14px; }
-.ph .big { font: 400 56px/1 var(--serif); margin: 6px 0 16px; }
+.ph .big { font:300 56px/1 var(--serif); margin: 6px 0 16px; }
 .ph .cap { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
 .ph .acts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 16px; }
 .ph .acts .btn { justify-content: center; }
@@ -148,7 +148,7 @@ sup { color: var(--brass); font-size: .7em; }
 .ph td:last-child { text-align: right; }
 .ph tr.t td { border-bottom: 0; font-weight: 600; }
 .ph tr.t td:last-child { color: var(--brass-ink); }
-.ph h2 { font: 400 22px/1 var(--serif); margin-bottom: 8px; }
+.ph h2 { font:300 22px/1 var(--serif); margin-bottom: 8px; }
 .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; border-top: 1px solid var(--rule); background: var(--surface); display: grid; grid-template-columns: repeat(5, 1fr); padding: 10px 6px 0; font-size: 11px; color: var(--ink-3); text-align: center; }
 .tabs span::before { content: ""; display: block; width: 22px; height: 22px; margin: 0 auto 6px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px currentColor; }
 .tabs span.on { color: var(--ink); font-weight: 600; }
@@ -159,6 +159,9 @@ sup { color: var(--brass); font-size: .7em; }
 .head p b.when { color: var(--lagoon); }
 .head p b.when.soon { color: #8A5A00; } .dark .head p b.when.soon { color: #E8B65A; }
 .head p b.when.late { color: #B42318; } .dark .head p b.when.late { color: #F08A7C; }
+  /* v2.1: Noto Serif at 75% width; 62.5% for the hero and the big figure. Hanken has no width axis, so this only moves the serif. */
+  * { font-stretch: 75% !important; }
+  [style*="84px"][style*="--serif"], [style*="88px"][style*="--serif"], .hero h1, .fig, .big { font-stretch: 62.5% !important; }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="mk" viewBox="5 5 38 38"><clipPath id="c1"><rect x="5" y="5" width="38" height="38" rx="8"/></clipPath><g clip-path="url(#c1)"><rect x="5" y="5" width="38" height="38" fill="#0E6A66"/><g fill="#0A5652"><polygon points="5,5 24,5 24,12.55 14,12.55"/><polygon points="43,43 24,43 24,35.45 34,35.45"/><polygon points="43,5 43,24 27.55,24 34,17.55 34,12.55"/><polygon points="5,43 5,24 20.45,24 14,30.45 14,35.45"/></g><polygon points="14,12.55 34,12.55 34,17.55 21.1,30.45 34,30.45 34,35.45 14,35.45 14,30.45 26.9,17.55 14,17.55" fill="#D8B166"/><rect x="14" y="12.55" width="5.5" height="5" fill="#F0D594"/><g stroke="#052826" stroke-width="1.3" fill="none"><polygon points="14,12.55 34,12.55 34,17.55 21.1,30.45 34,30.45 34,35.45 14,35.45 14,30.45 26.9,17.55 14,17.55"/><path d="M14 12.55 L0 -1.45 M34 12.55 L48 -1.45 M34 35.45 L48 49.45 M14 35.45 L0 49.45 M24 12.55 V0 M24 35.45 V48 M20.45 24 H0 M27.55 24 H48 M19.5 12.55 V17.55"/></g></g></symbol>
@@ -166,7 +169,7 @@ sup { color: var(--brass); font-size: .7em; }
 <style>
 /* ── Assets and debts pages ── */
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
-.page-head h1 { font: 400 48px/1 var(--serif); }
+.page-head h1 { font:300 48px/1 var(--serif); }
 .page-head p { font-size: 15px; color: var(--ink-2); margin-top: 10px; }
 .page-head p b { font-weight: 600; color: var(--ink); }
 .page-head .acts { display: flex; gap: 10px; }
@@ -176,7 +179,7 @@ sup { color: var(--brass); font-size: .7em; }
 .sum .z b { color: var(--brass-ink); }
 .group { margin-bottom: 16px; padding: 8px 28px 12px; }
 .group .gh { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 0 10px; border-bottom: 1px solid var(--rule); }
-.group .gh h2 { font: 400 24px/1 var(--serif); }
+.group .gh h2 { font:300 24px/1 var(--serif); }
 .group .gh span { font-size: 14px; color: var(--ink-2); }
 .cols-h, .row { display: grid; grid-template-columns: 1fr 140px 140px 160px 24px; gap: 16px; align-items: center; }
 .cols-h { font-size: 13px; color: var(--ink-3); padding: 12px 0 6px; }
@@ -200,7 +203,7 @@ sup { color: var(--brass); font-size: .7em; }
 .panel-side { position: absolute; top: 0; right: 0; bottom: 0; width: 520px; background: var(--surface); box-shadow: -1px 0 0 var(--rule), -24px 0 60px rgb(16 41 43 / .18); display: flex; flex-direction: column; }
 .ps-head { padding: 28px 32px 20px; border-bottom: 1px solid var(--rule); }
 .ps-head .crumbs { font-size: 13px; color: var(--ink-3); margin-bottom: 10px; display: flex; justify-content: space-between; }
-.ps-head h2 { font: 400 32px/1 var(--serif); }
+.ps-head h2 { font:300 32px/1 var(--serif); }
 .ps-body { padding: 24px 32px; flex: 1; overflow: hidden; }
 .ps-foot { padding: 16px 32px; border-top: 1px solid var(--rule); display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
 .ps-foot .note { margin-right: auto; font-size: 13px; color: var(--ink-3); }
@@ -245,12 +248,12 @@ sup { color: var(--brass); font-size: .7em; }
 
 /* Phone sheet */
 .phwrap { padding: 48px 56px 64px; display: flex; gap: 48px; align-items: flex-start; }
-.phwrap h3 { font: 400 28px/1 var(--serif); width: 240px; }
+.phwrap h3 { font:300 28px/1 var(--serif); width: 240px; }
 .phwrap h3 span { display: block; font: 400 14px/21px var(--sans); color: var(--ink-2); margin-top: 12px; }
 .phone .scrim { border-radius: 44px; }
 .sheet-b { position: absolute; left: 0; right: 0; bottom: 0; top: 120px; background: var(--surface); border-radius: 20px 20px 0 0; padding: 12px 20px 24px; box-shadow: 0 -12px 40px rgb(16 41 43 / .2); }
 .sheet-b .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--rule-strong); opacity: .4; margin: 0 auto 16px; }
-.sheet-b h2 { font: 400 28px/1 var(--serif); margin-bottom: 4px; }
+.sheet-b h2 { font:300 28px/1 var(--serif); margin-bottom: 4px; }
 .sheet-b .crumbs { font-size: 13px; color: var(--ink-3); margin-bottom: 18px; }
 .sheet-b .ps-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 34px; background: var(--surface); }
 .sheet-b .ps-foot .btn { flex: 1; justify-content: center; }
@@ -361,7 +364,7 @@ sup { color: var(--brass); font-size: .7em; }
             <div class="field"><label>Weight</label><div class="input focus">120<span class="unit">grams ▾</span></div><p class="hint">Grams, tola or troy ounces</p></div>
             <div class="field"><label>Purity</label><div class="input">21k<span class="unit">▾</span></div><p class="hint">Stamped inside the piece</p></div>
           </div>
-          <div class="toggle"><span class="sw"></span><span><b>I wear it regularly</b><small>The Hanafi school counts jewellery you wear, so this still counts for you. The other three schools exempt it. <span class="link" style="font-size:13px">Why?</span></small></span></div>
+          <div class="toggle"><span class="sw"></span><span><b>I wear it regularly</b><small>The Hanafi school counts jewellery you wear, so this still counts for you. The other three schools don’t count it. <span class="link" style="font-size:13px">Why?</span></small></span></div>
           <div class="live"><span>Value today<small>120 g × 21k (87.5%) × $124.37/g</small></span><b>$13,059</b></div>
         </div>
         <div class="ps-foot"><span class="note">Saved to your sheet</span><span class="btn quiet">Cancel</span><span class="btn">Add gold</span></div>

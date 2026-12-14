@@ -64,7 +64,7 @@ export function jointOwnershipFields(v: JointOwnershipValue, withPayment: boolea
 
 const chip = (active: boolean) =>
     `px-2 py-2 rounded-xl text-[11px] font-semibold transition-all ${active
-        ? 'bg-primary/15 text-primary border border-primary/30 '
+        ? 'border-primary bg-primary/8 text-foreground'
         : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`;
 
 const input =
