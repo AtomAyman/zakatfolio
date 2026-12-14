@@ -8,4 +8,4 @@ Profile pictures, Instagram posts and a story, and banners for X, LinkedIn and Y
 
 The copy, handles, bios and launch plan live in the Claude Doc "Zakatfolio Social Kit".
 
-**Open:** the promise line "Your numbers stay in your own spreadsheet." is being replaced, because Zakatfolio is adding its own database. Several images include that line (the tagline, promise and story posts, and the X, LinkedIn, YouTube and link-preview banners). Re-render them once the new line is chosen.
+**To do:** the promise is now **"Counted with care. Given with heart."** (short form "Given with heart."). The old line, "Your numbers stay in your own spreadsheet.", is retired. It still appears in the tagline and story posts and in the X, LinkedIn, YouTube and link-preview banners, so those need updating and re-rendering. Rework the promise post around the privacy line "Never sold. Never shared.", and only once that's true in the terms of service.

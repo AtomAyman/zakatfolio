@@ -13,7 +13,8 @@
 | **Name** | **Zakatfolio**, one word, capital Z only. Never "ZakatFolio", "Zakat Folio" or "ZAKATFOLIO". |
 | **Say it** | zuh-KAAT-foh-lee-oh |
 | **Tagline** | **Zakat, made clear.** |
-| **Positioning line** | Calculate, track and pay your Zakat with confidence. Your numbers stay in your own spreadsheet. |
+| **Promise** | **Counted with care. Given with heart.** |
+| **Positioning line** | Calculate, track and pay your Zakat with confidence. |
 | **App Store title** | Zakatfolio: Zakat Calculator (subtitle: Track, pay and remember Zakat) |
 
 A *folio* is a page of a ledger, where an honest account is written down. Zakatfolio is that page for your Zakat. It weighs your wealth carefully, shows the working for your madhab, and keeps every year's record in a spreadsheet the user owns.
@@ -28,26 +29,31 @@ The old names (ZakatFlow, NisabFlow) are retired. Replace them everywhere in the
 
 ### Messaging
 
-The tagline is always paired with the promise line, because the tagline names the benefit and the promise carries our real difference (privacy).
+The tagline is always paired with the promise line. Read together, they form one sentence about the Zakat itself: it is *made clear*, *counted with care* and *given with heart*. That is the arc of the product (understand, calculate, pay), and it ends on the person's own act of giving.
 
 > **Zakat, made clear.**
-> Your numbers stay in your own spreadsheet.
+> Counted with care. Given with heart.
 
 | Level | Line | Where it's used |
 |---|---|---|
 | **Tagline** | Zakat, made clear. | Logo lockups, landing hero, social image, email footer |
-| **Promise** | Your numbers stay in your own spreadsheet. | Directly under the tagline, wherever there's room |
-| **Positioning** | Calculate, track and pay your Zakat with confidence. Your numbers stay in your own spreadsheet. | Hero subheading, store descriptions, press |
+| **Promise** | Counted with care. Given with heart. | Directly under the tagline, wherever there's room |
+| **Short promise** | Given with heart. | Bios, footers and anywhere the full promise won't fit |
+| **Positioning** | Calculate, track and pay your Zakat with confidence. | Hero subheading, store descriptions, press |
+| **Privacy line** | Never sold. Never shared. | Privacy page and data-handling copy only. Use it only while it's literally true in the terms of service. |
 | **Descriptor** | Zakat calculator and tracker | Page titles, search snippets, "what is it" contexts |
 | **App Store** | Title: *Zakatfolio: Zakat Calculator* (28 chars) · Subtitle: *Track, pay and remember Zakat* (29) | Apple App Store, Google Play |
 | **Proof points** | All four madhabs · Hijri Zakat date · No bank linking | Trust row under the hero CTA, store screenshots |
+| **Campaign line** | Careful numbers. Peaceful heart. | Ramadan posts, the end of onboarding, email subject lines. Never in place of the promise. |
 | **Seasonal lines** | Ready before Ramadan. · Never miss your Zakat date. · Last year's folio, ready to update. | Ramadan campaigns, reminder emails, notifications |
 
 **Rules**
 
 - Lead with the tagline; never stack more than two lines of slogan.
 - Write "Zakat, made clear." with the comma and the full stop. Only *clear* may be set in the serif italic in `--primary`.
-- Every privacy claim must be literally true. If the storage model changes (for example Excel on OneDrive), update the promise line everywhere at once.
+- Write the promise exactly as "Counted with care. Given with heart.": two sentences, each with a full stop. Don't change "given" to "paid", and don't add "your".
+- The promise makes no claim about where data is stored, so it stays true as storage changes (Google Sheets, Excel, or Zakatfolio's own database).
+- Privacy claims belong on the privacy page and must be literally true for every user. "Your numbers stay in your own spreadsheet." was the promise until December 2026. It's retired because Zakatfolio is adding its own database; don't use it in new copy.
 - **Alternatives to A/B test on the landing page later:** "Know what you owe, and why." (most concrete) and "Every year, accounted for." (ties to the folio and the yearly cycle). Keep the promise line underneath either way.
 
 
