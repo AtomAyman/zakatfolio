@@ -32,7 +32,7 @@ const STEPS: { n: string; h: string; p: string[] }[] = [
         n: '3',
         h: 'See the working',
         p: [
-            'Everything that counts is added up, debts are deducted the way your madhab deducts them, and the total is checked against nisab (87.48 g of gold or 612.36 g of silver at today’s price). If it is above nisab, Zakat is 2.5% on a Hijri year.',
+            'Everything that counts is added up, debts are taken off the way your madhab takes them off, and the total is checked against nisab (87.48 g of gold or 612.36 g of silver at today’s price). If it is above nisab, Zakat is 2.5% on a Hijri year.',
         ],
     },
     {

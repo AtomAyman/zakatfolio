@@ -179,22 +179,22 @@ export const MADHABS: { key: Madhab; label: string; why: string }[] = [
     {
         key: 'Hanafi',
         label: 'Hanafi',
-        why: 'Counts gold and silver you wear, and deducts a year of mortgage payments as well as bills due now.',
+        why: 'Counts gold and silver you wear, and takes off a year of mortgage payments as well as bills due now.',
     },
     {
         key: 'Shafi',
         label: "Shafi'i",
-        why: 'Exempts jewellery worn regularly, and deducts only debts that are due now.',
+        why: 'Doesn’t count jewellery you wear regularly, and takes off only debts that are due now.',
     },
     {
         key: 'Maliki',
         label: 'Maliki',
-        why: 'Exempts jewellery worn regularly, and deducts only debts that are due now.',
+        why: 'Doesn’t count jewellery you wear regularly, and takes off only debts that are due now.',
     },
     {
         key: 'Hanbali',
         label: 'Hanbali',
-        why: 'Exempts jewellery worn regularly, and deducts only debts that are due now.',
+        why: 'Doesn’t count jewellery you wear regularly, and takes off only debts that are due now.',
     },
 ];
 

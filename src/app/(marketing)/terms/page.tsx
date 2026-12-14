@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
-import { A, Bullets, DocPage, ToBeConfirmed, type DocSection } from '@/components/marketing/DocPage';
+import { A, Bullets, DocPage, type DocSection } from '@/components/marketing/DocPage';
 import { LEGAL, SITE, mailto } from '@/components/marketing/site';
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ const SECTIONS: DocSection[] = [
         body: (
             <>
                 <p>
-                    These terms are an agreement between you and {LEGAL.entity ?? <ToBeConfirmed what="Legal entity" />} (&ldquo;we&rdquo;) about
+                    These terms are an agreement between you and {LEGAL.entity} (&ldquo;we&rdquo;) about
                     your use of {BRAND.name}: the website, the try-it calculator and the app. By using {BRAND.name} you agree to them. If you don&rsquo;t
                     agree, please don&rsquo;t use it.
                 </p>
@@ -160,7 +160,7 @@ const SECTIONS: DocSection[] = [
         h: 'Governing law',
         body: (
             <p>
-                These terms are governed by {LEGAL.governingLaw ?? <ToBeConfirmed what="Governing law and courts" />}, without affecting any
+                These terms are governed by {LEGAL.governingLaw}, without affecting any
                 mandatory consumer protections where you live.
             </p>
         ),
@@ -191,7 +191,6 @@ export default function TermsPage() {
             title="The terms, in plain language."
             lead={`What you can expect from ${BRAND.name}, and what we ask of you.`}
             updated={SITE.legalUpdated}
-            draft
             sections={SECTIONS}
         />
     );

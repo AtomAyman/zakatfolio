@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import { BRAND } from '@/lib/brand';
+import { ADDRESS_LINE } from './site';
 import { AskAI } from './AskAI';
 
 const COLS = [
@@ -77,6 +78,7 @@ export function SiteFooter() {
                     <p>
                         © {new Date().getFullYear()} {BRAND.name} · {BRAND.descriptor}
                     </p>
+                    <p>{ADDRESS_LINE}</p>
                     <p>Guidance, not a fatwa. For your own situation, ask a scholar you trust.</p>
                 </div>
             </div>

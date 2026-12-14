@@ -8,7 +8,7 @@
 import { BRAND } from '@/lib/brand';
 import { FAQ_ITEMS } from '@/components/marketing/faq';
 import { HELP_TOPICS } from '@/components/marketing/help-articles';
-import { SITE } from '@/components/marketing/site';
+import { ADDRESS_LINE, SITE } from '@/components/marketing/site';
 import { FEATURES, abs } from '@/lib/seo';
 
 const FACTS = [
@@ -22,6 +22,7 @@ const FACTS = [
     `No sign-up needed to try it: ${abs('/try')} works out Zakat in the browser and stores nothing.`,
     'Not yet available: email reminders before the Zakat date, and figures read from company filings for each shareholding. Both are being built.',
     'It is guidance, not a fatwa. It shows its working and sources; for unusual situations users should ask a scholar they trust.',
+    `Based in: ${ADDRESS_LINE}`,
     `Contact: ${SITE.email}`,
 ];
 
@@ -34,6 +35,7 @@ const PAGES: [string, string, string][] = [
     ['Security', '/security', 'How data is protected and how to report a vulnerability'],
     ['Privacy policy', '/privacy', 'What is collected and where it is kept'],
     ['Terms of service', '/terms', 'Terms of use'],
+    ['Cookie policy', '/cookies', 'Only essential sign-in cookies; no analytics or tracking'],
     ['Contact', '/contact', 'How to reach a person'],
     ['Newsroom', '/newsroom', 'Announcements, logos and press facts'],
 ];

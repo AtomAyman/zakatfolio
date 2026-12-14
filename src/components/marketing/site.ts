@@ -2,8 +2,8 @@
  * Facts about the website that more than one page uses. Change them here,
  * not in the pages.
  *
- * Before launch: the contact mailbox must exist, and the legal entity and
- * governing law must be filled in (pages show "to be confirmed" until then).
+ * If Zakatfolio is registered as a company, put its legal name in
+ * LEGAL.entity: the privacy policy and terms name it as the operator.
  */
 export const SITE = {
     /**
@@ -18,20 +18,29 @@ export const SITE = {
      */
     sameAs: [] as string[],
     /** One inbox for support, privacy, press and security; the subject line routes it. */
-    email: 'hello@zakatfolio.com',
+    email: 'salaam@zakatfolio.com',
     /** Date shown on the privacy policy, terms and cookie policy. */
-    legalUpdated: '8 December 2026',
+    legalUpdated: '14 December 2026',
 } as const;
 
-export const LEGAL: {
-    /** The company or person that runs Zakatfolio, with its registered address. */
-    entity: string | null;
-    /** The law that governs the terms, e.g. "the laws of Ontario, Canada". */
-    governingLaw: string | null;
-} = {
-    entity: null,
-    governingLaw: null,
-};
+/** Where Zakatfolio is based: shown on the contact page and legal pages, and in structured data. */
+export const ADDRESS = {
+    street: '2308 Randolph Ave',
+    city: 'Windsor',
+    region: 'ON',
+    postalCode: 'N9E 3X4',
+    country: 'Canada',
+    countryCode: 'CA',
+} as const;
+
+export const ADDRESS_LINE = `${ADDRESS.street}, ${ADDRESS.city}, ${ADDRESS.region} ${ADDRESS.postalCode}, ${ADDRESS.country}`;
+
+export const LEGAL = {
+    /** Who runs Zakatfolio, as named in the privacy policy and terms. */
+    entity: `Zakatfolio, ${ADDRESS_LINE}`,
+    /** The law that governs the terms. */
+    governingLaw: 'the laws of the Province of Ontario and the federal laws of Canada that apply there, and the courts of Ontario',
+} as const;
 
 export const mailto = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
 

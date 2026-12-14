@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
-import { A, Bullets, DocPage, ToBeConfirmed, type DocSection } from '@/components/marketing/DocPage';
+import { A, Bullets, DocPage, type DocSection } from '@/components/marketing/DocPage';
 import { LEGAL, SITE, mailto } from '@/components/marketing/site';
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ const SECTIONS: DocSection[] = [
             <>
                 <p>
                     {BRAND.name} is a Zakat calculator and tracker. In this policy, &ldquo;we&rdquo; means{' '}
-                    {LEGAL.entity ?? <ToBeConfirmed what="Legal entity and address" />}, which runs {BRAND.name} and is responsible for the personal
+                    {LEGAL.entity}, which runs {BRAND.name} and is responsible for the personal
                     information described here.
                 </p>
                 <p>
@@ -155,11 +155,18 @@ const SECTIONS: DocSection[] = [
     {
         h: 'Legal bases',
         body: (
+            <>
+            <p>
+                {BRAND.name} is based in Canada, so Canada&rsquo;s Personal Information Protection and Electronic Documents Act (PIPEDA) applies to
+                how we handle personal information. We collect only what we need for the purposes in this policy, with your consent, and you can
+                complain to the Office of the Privacy Commissioner of Canada if you are not satisfied with our answer.
+            </p>
             <p>
                 Where data-protection law such as the GDPR or UK GDPR applies, we rely on: <strong className="text-foreground">contract</strong>{' '}
                 to provide the service you asked for; <strong className="text-foreground">legitimate interests</strong> to keep it secure and answer
                 messages; and <strong className="text-foreground">consent</strong> for reminder emails, which you can withdraw at any time.
             </p>
+            </>
         ),
     },
     {
@@ -264,7 +271,6 @@ export default function PrivacyPage() {
             }
             lead={`What ${BRAND.name} sees, what it keeps, and what it doesn't, in plain language.`}
             updated={SITE.legalUpdated}
-            draft
             intro={
                 <section aria-labelledby="summary" className="mt-10 rounded-xl border border-border bg-card p-6">
                     <h2 id="summary" className="text-h3 font-semibold text-foreground">

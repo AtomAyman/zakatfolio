@@ -54,7 +54,7 @@ export default function AboutPage() {
                     calculator that won&rsquo;t say why, rules that change from one source to the next. {BRAND.name} exists to make it calm and exact.
                 </p>
                 <p className="mt-4 text-[17px] leading-[1.7] text-muted-foreground">
-                    A <em>folio</em> is a page of a ledger, where an honest account is written down. {BRAND.name} is that page for your Zakat. It weighs
+                    A folio is a page of a ledger, where an honest account is written down. {BRAND.name} is that page for your Zakat. It weighs
                     your wealth carefully, shows the working for your madhab, and keeps every year&rsquo;s record in a spreadsheet you own.
                 </p>
             </div>
