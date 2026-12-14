@@ -20,6 +20,8 @@ describe('hawl (app copy of the backend rules)', () => {
     it('trims padded required dates instead of throwing', () => {
         // Before: ' 2026-03-01 ' threw. Now trimmed like the optional dates.
         expect(hawlAfterNisabDrop(report({ hawlStart: ' 2026-03-01 ', today: '2026-12-01 ' }))).toMatchObject({ status: 'restarts', hawlStart: '2026-08-20' });
+        // Before: a start date after today was accepted. Now it asks for the date.
+        expect(hawlAfterNisabDrop(report({ madhab: 'Hanafi', hawlStart: '2027-01-01' }))).toMatchObject({ status: 'needs_date', hawlStart: null });
     });
     it('Hanafi keeps the year running', () => {
         expect(hawlAfterNisabDrop({ madhab: 'Hanafi', hawlStart: '2026-03-01', today: '2026-12-01', backAbove: 'no' }).status).toBe('continues');

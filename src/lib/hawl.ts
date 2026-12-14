@@ -96,6 +96,7 @@ export function hawlAfterNisabDrop(report: NisabDropReport): HawlDecision {
     const needs = (ask: string) => out('needs_date', null, 'We need a date to work out your Zakat year.', ask);
 
     if (!valid(r.hawlStart) || !valid(r.today)) throw new Error('hawlStart and today must be dates (YYYY-MM-DD).');
+    if (r.hawlStart > r.today) return needs('Your Zakat year start date is in the future. Check the date.');
     if (r.droppedOn !== undefined) {
         if (!valid(r.droppedOn)) return needs('Enter the date your wealth fell below the Nisab as a full date, or leave it blank if you don’t know.');
         if (r.droppedOn > r.today) return needs('The date your wealth fell below the Nisab is in the future. Check the date.');
