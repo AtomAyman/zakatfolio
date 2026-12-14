@@ -255,7 +255,7 @@ Adding or editing opens a **side panel** (520px, from the right, page dimmed) on
 ## 9. Dates, states and the hard cases
 
 - **The Zakat date** is written in full in the page meta line: "due **1 Ramadan 1448** (8 Feb 2027), **in 58 days**". The date is 600 weight; the countdown is 600 weight in teal while more than 30 days away, warning at 30 days or fewer, destructive when overdue. It becomes a pill only on cards that list the urgent cases.
-- **Below nisab:** the big figure is $0 with a calm "Below nisab" pill and a reassuring sentence: what the user owns, today's nisab, and that we'll keep watching prices until their date.
+- **Below nisab:** the big figure is $0 with a calm "Below nisab" pill and a reassuring sentence: what the user owns, today's nisab, and that prices move, so it's worth checking again on their date. (Don't promise that we watch prices for them; we don't.)
 - **Paid in full:** "Paid in full" pill, the date and number of recipients, and "See the record".
 - **Missing a figure:** totals say "at least", the item is tinted warning at ~5% with a "Needs a figure" pill and a link to fix it, and the menu shows "Assets · 1 needs a figure".
 - **Long amounts** step the big figure down a size so they stay on one line.
