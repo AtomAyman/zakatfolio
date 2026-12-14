@@ -5,7 +5,7 @@ import { describeLock, effectiveRates, itemToBase } from '@/lib/zakat-data/curre
 import { useZakatStore } from '@/lib/store';
 import Switch from '@/components/ui/switch';
 import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
-import { calculateLiabilityDeduction, ownershipFraction, resolveRules } from '@/lib/zakat-engine';
+import { calculateLiabilityDeduction, interestMissing, ownershipFraction, resolveRules } from '@/lib/zakat-engine';
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -94,6 +94,8 @@ export default function LiabilitiesPage() {
     const [newName, setNewName] = useState('');
     const [newTotal, setNewTotal] = useState('');
     const [newMonthly, setNewMonthly] = useState('');
+    // '' = not entered; '0' = confirmed interest-free
+    const [newInterest, setNewInterest] = useState('');
     const [newCurrency, setNewCurrency] = useState(settings.baseCurrency);
     const [newIsImmediate, setNewIsImmediate] = useState(false);
     const [joint, setJoint] = useState<JointOwnershipValue>(EMPTY_JOINT_OWNERSHIP);
@@ -109,6 +111,7 @@ export default function LiabilitiesPage() {
         setNewName('');
         setNewTotal('');
         setNewMonthly('');
+        setNewInterest('');
         setNewIsImmediate(false);
         setJoint(EMPTY_JOINT_OWNERSHIP);
     };
@@ -136,6 +139,10 @@ export default function LiabilitiesPage() {
         setPicking(false);
     };
 
+    const interestField = (): Pick<Liability, 'monthlyInterest'> =>
+        newInterest.trim() === '' ? {} : { monthlyInterest: Math.max(0, Number(newInterest) || 0) };
+    const interestTooHigh = newInterest.trim() !== '' && (Number(newInterest) || 0) > (Number(newMonthly) || 0);
+
     const openEditModal = (liability: Liability) => {
         setEditingLiability(liability);
         setActiveTab(LIABILITY_TABS.find((t) => t.types.includes(liability.type))?.key ?? activeTab);
@@ -144,6 +151,7 @@ export default function LiabilitiesPage() {
         setNewName(liability.name);
         setNewTotal(liability.totalAmount.toString());
         setNewMonthly(liability.monthlyPayment.toString());
+        setNewInterest(liability.monthlyInterest === undefined ? '' : liability.monthlyInterest.toString());
         setNewCurrency(liability.currency);
         setNewIsImmediate(liability.isImmediate || false);
         setJoint(jointOwnershipFrom(liability));
@@ -159,6 +167,7 @@ export default function LiabilitiesPage() {
             currency: newCurrency,
             totalAmount: Number(newTotal) || 0,
             monthlyPayment: Number(newMonthly) || 0,
+            ...interestField(),
             isImmediate: newIsImmediate,
             ...jointOwnershipFields(joint, false),
         };
@@ -179,6 +188,7 @@ export default function LiabilitiesPage() {
             currency: newCurrency,
             totalAmount: Number(newTotal) || 0,
             monthlyPayment: Number(newMonthly) || 0,
+            ...interestField(),
             isImmediate: newIsImmediate,
             ...jointOwnershipFields(joint, false),
         };
@@ -208,7 +218,8 @@ export default function LiabilitiesPage() {
     const reasonOf = (l: Liability): string => {
         if (l.isImmediate) return 'due now, taken off in full';
         if (rule === 'Due_Now') return 'not due yet, not taken off';
-        return l.monthlyPayment > 0 ? '12 months of payments taken off' : 'no monthly payment entered, nothing taken off';
+        if (!(l.monthlyPayment > 0)) return 'no monthly payment entered, nothing taken off';
+        return l.monthlyInterest ? '12 months of payments taken off, less interest' : '12 months of payments taken off';
     };
     const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
 
@@ -274,6 +285,7 @@ export default function LiabilitiesPage() {
                             if (l.ownership === 'Joint') bits.push(`joint, my share ${Math.round(ownershipFraction(l) * 100)}%${l.coOwnerName ? ` with ${l.coOwnerName}` : ''}`);
                             if (lock) bits.push(`${l.currency} ${l.totalAmount.toLocaleString()} at ${lock}`);
                             else if (l.currency !== settings.baseCurrency) bits.push(l.currency);
+                            if (l.monthlyInterest) bits.push(`incl. ${l.currency} ${l.monthlyInterest.toLocaleString()} a month interest, not taken off`);
                             return (
                                 <div
                                     key={l.id}
@@ -282,6 +294,15 @@ export default function LiabilitiesPage() {
                                     <div className="min-w-0">
                                         <p className="text-foreground"><button type="button" onClick={() => openEditModal(l)} className="text-left md:pointer-events-none">{l.name}</button></p>
                                         <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{bits.join(' · ')}</p>
+                                        {interestMissing(l) && (
+                                            <button
+                                                type="button"
+                                                onClick={() => openEditModal(l)}
+                                                className="mt-2 w-full rounded-lg border border-warning/40 bg-brass-soft px-3 py-2 text-left text-[13px] leading-5 text-foreground"
+                                            >
+                                                <span className="font-semibold">Does this payment include interest?</span> Interest isn&rsquo;t taken off your Zakat, so add the interest part, or 0 if there&rsquo;s none.
+                                            </button>
+                                        )}
                                     </div>
                                     <span className="text-right text-foreground">{n0(inBase(l.totalAmount, l))}</span>
                                     <span className="hidden text-right text-muted-foreground md:block">{l.monthlyPayment > 0 ? n0(inBase(l.monthlyPayment, l)) : '–'}</span>
@@ -458,6 +479,19 @@ export default function LiabilitiesPage() {
                                     <label className="field-label">Monthly payment</label>
                                     <MoneyInput currency={newCurrency} value={newMonthly} onChange={(e) => setNewMonthly(e.target.value)} placeholder="0" />
                                 </div>
+
+                                {!newIsImmediate && (
+                                    <div className="sm:col-span-2">
+                                        <label className="field-label">Interest part of the monthly payment</label>
+                                        <MoneyInput currency={newCurrency} value={newInterest} onChange={(e) => setNewInterest(e.target.value)} placeholder="Leave blank if you don't know" />
+                                        <p className="field-help mt-1">
+                                            Interest isn&rsquo;t taken off your Zakat, only the rest of the payment is. Your lender&rsquo;s statement shows the split. Enter 0 if the loan is interest-free.
+                                        </p>
+                                        {interestTooHigh && (
+                                            <p className="mt-1 text-[13px] text-destructive">The interest part can&rsquo;t be more than the whole monthly payment.</p>
+                                        )}
+                                    </div>
+                                )}
                             </div>
 
                             {/* Ownership: only me / joint */}
@@ -492,7 +526,7 @@ export default function LiabilitiesPage() {
                             <button type="button" onClick={closeForm} className={cn(buttonVariants({ variant: 'outline' }), 'hidden sm:inline-flex')}>
                                 Cancel
                             </button>
-                            <button type="button" onClick={editingLiability ? handleUpdate : handleAdd} className={cn(buttonVariants(), 'flex-1 sm:flex-none')}>
+                            <button type="button" onClick={editingLiability ? handleUpdate : handleAdd} disabled={interestTooHigh} className={cn(buttonVariants(), 'flex-1 disabled:opacity-50 sm:flex-none')}>
                                 {editingLiability ? 'Save changes' : `Add ${typeLabels[newType].toLowerCase()}`}
                             </button>
                         </div>
