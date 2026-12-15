@@ -8,6 +8,9 @@ describe('resolveAppEnv', () => {
     it('treats the staging branch preview as staging', () => {
         expect(resolveAppEnv({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'staging' })).toBe('staging');
     });
+    it('treats the dev branch as preview (dev database, allowlisted email)', () => {
+        expect(resolveAppEnv({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'dev' })).toBe('preview');
+    });
     it('treats any other preview as preview', () => {
         expect(resolveAppEnv({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'feature/x' })).toBe('preview');
     });

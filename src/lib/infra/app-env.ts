@@ -3,7 +3,7 @@
  *
  *   production  zakatfolio.com, built from `main`
  *   staging     staging.zakatfolio.com, built from the `staging` branch
- *   preview     a pull request preview
+ *   preview     a pull request preview, or the `dev` branch (dev.zakatfolio.com)
  *   development a laptop
  *
  * APP_ENV wins when set, so a non-Vercel host (Cloudflare Workers later) can

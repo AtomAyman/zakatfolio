@@ -1,12 +1,12 @@
 name: CI
 
-# Every pull request and every push to staging or main must pass these checks.
+# Every pull request and every push to dev, staging or main must pass these checks.
 # Branch rules on GitHub make "CI / checks" required before merging.
 
 on:
   pull_request:
   push:
-    branches: [main, staging]
+    branches: [main, staging, dev]
 
 permissions:
   contents: read
