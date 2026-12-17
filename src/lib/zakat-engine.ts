@@ -84,6 +84,20 @@ export function getZakatRate(calcBasis: CalcBasis): number {
 }
 
 // ─── Nisab Threshold ──────────────────────────────────────
+
+/** Base-currency units per USD, or NaN when the base currency has no rate. */
+function usdToBaseRate(rates: Record<string, number>, baseCurrency: string): number {
+    const b = (baseCurrency || 'USD').toUpperCase();
+    if (b === 'USD') return 1;
+    const r = rates[b];
+    return r > 0 && Number.isFinite(r) ? 1 / r : NaN;
+}
+
+/** A finite, non-negative amount; anything else counts as 0 (debts go in as liabilities). */
+const nonNegative = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
+/** A percentage held to 0–100; not a number → `fallback`. */
+const clampPercent = (n: number | undefined, fallback: number) =>
+    typeof n === 'number' && Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : fallback;
 // Returns nisab in base currency
 
 export function calculateNisab(
@@ -91,8 +105,9 @@ export function calculateNisab(
     prices: PriceData,
     baseCurrency: string
 ): number {
-    // Gold/silver prices are in USD — convert to base currency
-    const usdToBase = 1 / (prices.exchangeRates[baseCurrency] ?? 1);
+    // Gold/silver prices are in USD — convert to base currency. With no rate
+    // for the base currency, Nisab is unknown (NaN), never a 1:1 guess.
+    const usdToBase = usdToBaseRate(prices.exchangeRates, baseCurrency);
 
     if (nisabStandard === 'Gold') {
         return NISAB_GOLD_GRAMS * prices.goldPerGram * usdToBase;
@@ -114,8 +129,8 @@ export function calculateNisab(
 /** Monthly payment without its interest part: interest isn't deducted
  *  (backend docs/methodology/fiqh-review-queue.md, D1). */
 export function monthlyPrincipal(l: Liability): number {
-    const interest = l.monthlyInterest && l.monthlyInterest > 0 ? l.monthlyInterest : 0;
-    return Math.max(0, l.monthlyPayment - interest);
+    const interest = nonNegative(l.monthlyInterest ?? 0);
+    return Math.max(0, nonNegative(l.monthlyPayment) - interest);
 }
 
 const INTEREST_BEARING: LiabilityType[] = ['Mortgage', 'Student_Loan', 'Personal_Loan', 'Commercial_Loan', 'Credit_Balance'];
@@ -133,9 +148,12 @@ export function calculateLiabilityDeduction(
 ): number {
     if (debtRuleFor(rule) === 'Twelve_Months') {
         // Hanafi: deduct 12 months of payments for long-term debts,
-        // or total amount for short-term/immediate debts
+        // or total amount for short-term/immediate debts. A year of payments
+        // never deducts more than is still owed (same as the backend engine).
         return liabilities.reduce((sum, l) => {
-            const converted = itemToBase(l.isImmediate ? l.totalAmount : monthlyPrincipal(l) * 12, l, baseCurrency, exchangeRates);
+            const owed = nonNegative(l.totalAmount);
+            const amount = l.isImmediate ? owed : Math.min(owed, monthlyPrincipal(l) * 12);
+            const converted = itemToBase(amount, l, baseCurrency, exchangeRates);
             return sum + converted * ownershipFraction(l);
         }, 0);
     }
@@ -143,7 +161,7 @@ export function calculateLiabilityDeduction(
     // Shafi/Maliki/Hanbali: only immediate debts
     return liabilities.reduce((sum, l) => {
         if (l.isImmediate) {
-            return sum + itemToBase(l.totalAmount, l, baseCurrency, exchangeRates) * ownershipFraction(l);
+            return sum + itemToBase(nonNegative(l.totalAmount), l, baseCurrency, exchangeRates) * ownershipFraction(l);
         }
         return sum;
     }, 0);
@@ -191,11 +209,12 @@ export function assetGrossInBase(
         const purityMultiplier = asset.goldPurity ? asset.goldPurity / 24 : 1; // e.g. 18K = 0.75
         const valueInUSD = asset.weightGrams * pricePerGram * purityMultiplier;
         // Convert USD to base currency
-        const usdToBase = 1 / (exchangeRates[settings.baseCurrency] ?? 1);
-        return valueInUSD * usdToBase;
+        // No base-currency rate: 0 (the base currency is listed as missing), never 1:1.
+        const usdToBase = usdToBaseRate(exchangeRates, settings.baseCurrency);
+        return nonNegative(valueInUSD * usdToBase);
     } else {
         // Convert gross value to base currency, at the rate locked when it was entered
-        return itemToBase(asset.grossValue, asset, settings.baseCurrency, exchangeRates);
+        return nonNegative(itemToBase(asset.grossValue, asset, settings.baseCurrency, exchangeRates));
     }
 
 }
@@ -227,7 +246,7 @@ export function calculateAssetNetValue(
             return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase };
         }
 
-        const zakatablePercent = asset.zakatableAssetPercent ?? 40;
+        const zakatablePercent = clampPercent(asset.zakatableAssetPercent, 40);
         let effectiveGross = grossInBase;
         let retirementTax: RetirementNet | undefined;
 
@@ -267,13 +286,13 @@ export function calculateAssetNetValue(
                 if (isPendingHolding(asset)) {
                     return { deductible: 0, netZakatable: 0, computedGrossInBase: grossInBase, pending: true };
                 }
-                zakatablePercent = asset.zakatableAssetPercent as number;
+                zakatablePercent = clampPercent(asset.zakatableAssetPercent, 0);
             } else if (asset.zakatMethod === 'Commodity_ETF') {
                 // Commodity ETFs: 100% of market value
                 zakatablePercent = 100;
             } else {
                 // Manual: use the specified current assets percentage
-                zakatablePercent = asset.zakatableAssetPercent ?? 40;
+                zakatablePercent = clampPercent(asset.zakatableAssetPercent, 40);
             }
 
             const netZakatable = grossInBase * (zakatablePercent / 100);
@@ -324,7 +343,7 @@ export function calculateAssetNetValue(
     }
 
     // ── Default: apply valuation percent ──
-    const valuationMultiplier = asset.valuationPercent / 100;
+    const valuationMultiplier = clampPercent(asset.valuationPercent, 100) / 100;
     const netZakatable = grossInBase * valuationMultiplier;
 
     return { deductible: grossInBase - netZakatable, netZakatable: Math.max(0, netZakatable), computedGrossInBase: grossInBase };
@@ -418,17 +437,18 @@ export function calculateDashboard(
 
     // Liability deduction (converted to base currency, your share only)
     const totalLiabilities = liabilities.reduce((s, l) =>
-        s + itemToBase(l.totalAmount, l, settings.baseCurrency, prices.exchangeRates) * ownershipFraction(l), 0
+        s + itemToBase(nonNegative(l.totalAmount), l, settings.baseCurrency, prices.exchangeRates) * ownershipFraction(l), 0
     );
     const liabilityDeduction = calculateLiabilityDeduction(
         liabilities, resolveRules(settings).debtRule, settings.baseCurrency, prices.exchangeRates
     );
 
     // Net zakatable wealth
-    const interestDeduction = Math.max(0, interestToGiveAway);
+    const interestDeduction = nonNegative(interestToGiveAway);
     const netZakatableWealth = Math.max(0, totalNetZakatableAssets - liabilityDeduction - interestDeduction);
     // Without live metal prices Nisab is unknown: don't say Zakat is or isn't due.
-    const pricesMissing = !metalPricesKnown(prices);
+    // A base currency with no rate also leaves Nisab unknown (never priced 1:1).
+    const pricesMissing = !metalPricesKnown(prices) || !Number.isFinite(nisabThreshold);
     const isAboveNisab = !pricesMissing && netZakatableWealth >= nisabThreshold;
     const zakatDue = isAboveNisab ? netZakatableWealth * zakatRate : 0;
 
@@ -449,7 +469,7 @@ export function calculateDashboard(
         liabilityDeduction,
         interestToGiveAway: interestDeduction,
         netZakatableWealth,
-        nisabThreshold,
+        nisabThreshold: Number.isFinite(nisabThreshold) ? nisabThreshold : 0,
         isAboveNisab,
         zakatRate,
         zakatDue,

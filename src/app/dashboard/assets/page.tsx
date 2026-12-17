@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useZakatStore } from '@/lib/store';
 import HoldingLookup from '@/components/flow/HoldingLookup';
-import { lookupDate } from '@/lib/format';
+import { lookupDate, percentOr } from '@/lib/format';
 import { describeLock } from '@/lib/zakat-data/currency';
 import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
 import { assetGrossInBase, ownershipFraction, resolveRules } from '@/lib/zakat-engine';
@@ -278,7 +278,7 @@ export default function AssetsPage() {
         : 0;
 
     const buildAssetFromForm = (id: string): Asset => {
-        let grossValue = Number(newValue) || 0;
+        let grossValue = Math.max(0, Number(newValue) || 0);
         let weightGrams: number | undefined;
 
         if (isGoldSilver && !isETF && weightInput) {
@@ -304,8 +304,8 @@ export default function AssetsPage() {
                     ? zakatMethod === 'Filings' ? 100
                     : zakatMethod === 'Passive_Proxy' ? 30
                         : zakatMethod === 'Commodity_ETF' ? 100
-                            : Number(newValuation) || 100
-                    : Number(newValuation) || 100,
+                            : percentOr(newValuation, 100)
+                    : percentOr(newValuation, 100),
             isJewelry: isGoldSilver ? isJewelry : undefined,
             isETF: isGoldSilver ? isETF : undefined,
             weightGrams: isGoldSilver && !isETF ? weightGrams : undefined,
@@ -320,9 +320,9 @@ export default function AssetsPage() {
                     ? (zakatMethod === 'Filings' ? filingsPercent
                     : zakatMethod === 'Passive_Proxy' ? 30
                         : zakatMethod === 'Commodity_ETF' ? 100
-                            : Number(zakatableAssetPercent) || 40)
+                            : percentOr(zakatableAssetPercent, 40))
                     : (newType === 'Retirement' && retirementType === 'Voluntary')
-                        ? Number(zakatableAssetPercent) || 40
+                        ? percentOr(zakatableAssetPercent, 40)
                         : undefined,
             retirementType: newType === 'Retirement' ? retirementType : undefined,
             retirementAccountType: newType === 'Retirement' && retirementType === 'Voluntary'

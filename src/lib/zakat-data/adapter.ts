@@ -87,6 +87,12 @@ export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string,
         case 'Cash':
         case 'Bank':
         case 'Merchandise':
+            // The form's "Zakatable %" below 100: the app's engine applies it, so the
+            // whole-wealth engine must too (it counts these kinds in full otherwise).
+            if (finite(a.valuationPercent) && a.valuationPercent !== 100) {
+                const percent = Math.min(100, Math.max(0, a.valuationPercent));
+                return { ...head, kind: 'Other', value, share: { percent, basis: 'Your figure', source: `${LABELS[a.type]}: ${percent}% Zakatable (your figure)` } };
+            }
             return { ...head, kind: a.type, value };
         case 'Crypto':
             return { ...head, kind: 'Crypto', value, ...(a.cryptoIntent ? { cryptoIntent: a.cryptoIntent } : {}) };

@@ -45,6 +45,9 @@ const MADHAB_NAME: Record<Madhab, string> = { Hanafi: 'Hanafi', Shafi: "Shafi'i"
 
 const QUESTIONS = SETUP_STEPS.filter((s) => s.id !== 'done');
 
+/** A Nisab figure to show, or null when it can't be worked out (e.g. no rate for the currency). */
+const finiteOrNull = (n: number | null) => (n !== null && Number.isFinite(n) ? n : null);
+
 function today() {
     return new Date().toISOString().slice(0, 10);
 }
@@ -252,8 +255,8 @@ export default function SetupPage() {
                             madhab={answers.madhab}
                             value={answers.nisabStandard}
                             onChange={(v) => set({ nisabStandard: v })}
-                            gold={metalPricesKnown(prices) ? calculateNisab('Gold', prices, answers.baseCurrency) : null}
-                            silver={metalPricesKnown(prices) ? calculateNisab('Silver', prices, answers.baseCurrency) : null}
+                            gold={finiteOrNull(metalPricesKnown(prices) ? calculateNisab('Gold', prices, answers.baseCurrency) : null)}
+                            silver={finiteOrNull(metalPricesKnown(prices) ? calculateNisab('Silver', prices, answers.baseCurrency) : null)}
                             currency={answers.baseCurrency}
                         />
                     )}

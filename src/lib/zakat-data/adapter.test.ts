@@ -170,3 +170,19 @@ describe('joint ownership, real estate and calculation rules', () => {
         expect(c.due).toBe(false);
     });
 });
+
+describe('Zakatable % on cash, bank and business stock', () => {
+    it('sends a figure below 100% so both engines agree (before: the whole-wealth engine counted it at 100%)', () => {
+        // Business stock 10,000 at 60%: the app's engine counts 6,000; the engine now gets 60% too.
+        expect(toZakatAsset(asset({ type: 'Merchandise', name: 'Shop stock', grossValue: 10000, valuationPercent: 60 }), settings, {})).toEqual({
+            id: 'a1',
+            name: 'Shop stock',
+            kind: 'Other',
+            value: { amount: 10000, currency: 'CAD' },
+            share: { percent: 60, basis: 'Your figure', source: 'Business stock: 60% Zakatable (your figure)' },
+        });
+    });
+    it('leaves 100% (the default) as the item’s own kind', () => {
+        expect(toZakatAsset(asset({ valuationPercent: 100 }), settings, {})).toMatchObject({ kind: 'Cash' });
+    });
+});

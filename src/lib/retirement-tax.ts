@@ -102,11 +102,17 @@ export function estimateRetirementNets(
 
     if (published && residence) {
         try {
+            // USD value of one unit; a currency with no rate stops here (rough fallback), never 1:1.
+            const usd = (c: string) => {
+                const r = c.toUpperCase() === 'USD' ? 1 : rates[c.toUpperCase()];
+                if (!(r > 0 && Number.isFinite(r))) throw new Error(`No exchange rate for ${c}`);
+                return r;
+            };
             const accounts: EngineAccountInput[] = taxed.map((a) => {
                 const type = a.retirementAccountType === 'Taxable_RRSP' ? 'CA_RRSP' : 'US_401K';
                 const accountCurrency = type === 'CA_RRSP' ? 'CAD' : 'USD';
                 // The estimator works in the account's own currency.
-                const toAccount = (rates[base] ?? 1) / (rates[accountCurrency] ?? 1);
+                const toAccount = usd(base) / usd(accountCurrency);
                 return { type, balance: Math.max(0, grossInBase(a) * toAccount) };
             });
             const profile: EngineTaxProfile = {
@@ -125,7 +131,7 @@ export function estimateRetirementNets(
             results.forEach((r, i) => {
                 const fraction = Number.isFinite(r.netFraction) ? Math.max(0, Math.min(1, r.netFraction)) : 0;
                 // Lines come in the account's currency.
-                const toBase = (rates[r.currency] ?? 1) / (rates[base] ?? 1);
+                const toBase = usd(r.currency) / usd(base);
                 out.set(taxed[i].id, {
                     netInBase: grossInBase(taxed[i]) * fraction,
                     lines: r.lines.map((l) => ({ label: l.label, amount: l.amount * toBase })),
