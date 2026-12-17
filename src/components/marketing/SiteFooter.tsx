@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import { BRAND } from '@/lib/brand';
+import { ADDRESS_LINE } from './site';
+import { SocialLinks } from './SocialLinks';
 import { AskAI } from './AskAI';
 
 const COLS = [
@@ -50,6 +52,7 @@ export function SiteFooter() {
                         Zakat, made <em className="text-brass-ink">clear.</em>
                     </p>
                     <p className="mt-2 max-w-[38ch] text-[15px] text-muted-foreground">{BRAND.promise}</p>
+                    <SocialLinks className="mt-6" />
                     <AskAI compact className="mt-8" />
                 </div>
                 <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
@@ -77,6 +80,7 @@ export function SiteFooter() {
                     <p>
                         © {new Date().getFullYear()} {BRAND.name} · {BRAND.descriptor}
                     </p>
+                    <p>{ADDRESS_LINE}</p>
                     <p>Guidance, not a fatwa. For your own situation, ask a scholar you trust.</p>
                 </div>
             </div>

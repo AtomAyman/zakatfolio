@@ -24,7 +24,7 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
     },
     {
         q: 'How are retirement accounts handled?',
-        a: 'By default, the zakatable part of what’s in the account counts, after the estimated tax and any early-withdrawal penalty you would pay to take it out. The difference shows as “Exempt”, and Settings offers the other approaches scholars take.',
+        a: 'By default, the zakatable part of what’s in the account counts, after the estimated tax and any early-withdrawal penalty you would pay to take it out. The difference shows as “Not zakatable”, and Settings offers the other approaches scholars take.',
     },
     {
         q: 'Can I use it without signing in?',

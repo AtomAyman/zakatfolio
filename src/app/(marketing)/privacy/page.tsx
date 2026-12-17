@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
-import { A, Bullets, DocPage, ToBeConfirmed, type DocSection } from '@/components/marketing/DocPage';
+import { A, Bullets, DocPage, type DocSection } from '@/components/marketing/DocPage';
 import { LEGAL, SITE, mailto } from '@/components/marketing/site';
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ const SECTIONS: DocSection[] = [
             <>
                 <p>
                     {BRAND.name} is a Zakat calculator and tracker. In this policy, &ldquo;we&rdquo; means{' '}
-                    {LEGAL.entity ?? <ToBeConfirmed what="Legal entity and address" />}, which runs {BRAND.name} and is responsible for the personal
+                    {LEGAL.entity}, which runs {BRAND.name} and is responsible for the personal
                     information described here.
                 </p>
                 <p>
@@ -51,7 +51,8 @@ const SECTIONS: DocSection[] = [
                 </p>
                 <p>
                     Google also gives us a token that lets the app reach your spreadsheet. It is kept, encrypted, in a cookie in your browser. Your
-                    signed-in session lives in that cookie; we don&rsquo;t keep a user database.
+                    signed-in session lives in that cookie; we don&rsquo;t keep a user database. Apart from the logs and emails described below, the only thing we store about you is
+                    the email address and Zakat date for reminders, and only if you opt in.
                 </p>
             </>
         ),
@@ -102,9 +103,11 @@ const SECTIONS: DocSection[] = [
                             never contain your figures.
                         </>,
                         <>
-                            <strong className="text-foreground">Email.</strong> If you opt in to reminders before your Zakat date, we will send them to
-                            the address on your Google account through an email delivery provider. They never contain your financial figures. Email
-                            reminders are not switched on yet.
+                            <strong className="text-foreground">Email.</strong> If you opt in to reminders before your Zakat date, we keep your Google
+                            account email address and your Hijri Zakat date (month and day) on our server, and nothing else, so we can email you 30
+                            days before, 7 days before and on the day through an email delivery provider. They never contain your financial
+                            figures. Turning reminders off, in Settings or from the link in any reminder, deletes your email and date from our
+                            server.
                         </>,
                         <>
                             <strong className="text-foreground">Messages to us.</strong> If you email us, we keep the conversation so we can help you.
@@ -155,11 +158,18 @@ const SECTIONS: DocSection[] = [
     {
         h: 'Legal bases',
         body: (
+            <>
+            <p>
+                {BRAND.name} is based in Canada, so Canada&rsquo;s Personal Information Protection and Electronic Documents Act (PIPEDA) applies to
+                how we handle personal information. We collect only what we need for the purposes in this policy, with your consent, and you can
+                complain to the Office of the Privacy Commissioner of Canada if you are not satisfied with our answer.
+            </p>
             <p>
                 Where data-protection law such as the GDPR or UK GDPR applies, we rely on: <strong className="text-foreground">contract</strong>{' '}
                 to provide the service you asked for; <strong className="text-foreground">legitimate interests</strong> to keep it secure and answer
                 messages; and <strong className="text-foreground">consent</strong> for reminder emails, which you can withdraw at any time.
             </p>
+            </>
         ),
     },
     {
@@ -171,7 +181,9 @@ const SECTIONS: DocSection[] = [
                     items={[
                         'Google: sign-in, and your spreadsheet in Google Drive and Sheets.',
                         'Our hosting provider: runs the website and the server that passes your saves to Google.',
-                        'An email delivery provider: sends reminder emails, once they are switched on.',
+                        'A database provider: stores the email address and Zakat date of people who opted in to reminders.',
+                        'An email delivery provider: sends reminder emails.',
+                        'An error-reporting service: receives technical details when a page or request fails, with email addresses, IP addresses and figures stripped out.',
                     ]}
                 />
                 <p>
@@ -197,6 +209,7 @@ const SECTIONS: DocSection[] = [
                 items={[
                     'Your spreadsheet: in your Drive until you delete it. We don’t hold a copy.',
                     'Your signed-in session: in your browser until you sign out or it expires (30 days without use).',
+                    'Reminder email and Zakat date: until you turn reminders off, which deletes them.',
                     'Server logs: kept for a short period by our hosting provider, then deleted.',
                     'Emails with us: for as long as needed to help you, then deleted.',
                 ]}
@@ -264,7 +277,6 @@ export default function PrivacyPage() {
             }
             lead={`What ${BRAND.name} sees, what it keeps, and what it doesn't, in plain language.`}
             updated={SITE.legalUpdated}
-            draft
             intro={
                 <section aria-labelledby="summary" className="mt-10 rounded-xl border border-border bg-card p-6">
                     <h2 id="summary" className="text-h3 font-semibold text-foreground">

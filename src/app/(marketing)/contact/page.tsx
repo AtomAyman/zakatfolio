@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, BookOpen, LifeBuoy, Newspaper, ShieldCheck, UserLock } from 'lucide-react';
 import { BRAND } from '@/lib/brand';
 import { Eyebrow } from '@/components/marketing/base';
-import { SITE, mailto } from '@/components/marketing/site';
+import { ADDRESS, SITE, mailto } from '@/components/marketing/site';
 
 export const metadata: Metadata = {
     title: 'Contact',
@@ -59,6 +59,15 @@ export default function ContactPage() {
                     Email <a href={mailto('Hello')} className="text-foreground underline decoration-brass underline-offset-4">{SITE.email}</a>.
                     We usually reply within two working days.
                 </p>
+                <address className="mt-4 not-italic text-[15px] leading-[1.6] text-muted-foreground">
+                    {BRAND.name}
+                    <br />
+                    {ADDRESS.street}
+                    <br />
+                    {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postalCode}
+                    <br />
+                    {ADDRESS.country}
+                </address>
                 <p className="mt-3 rounded-xl bg-primary-soft px-4 py-3 text-[14.5px] text-foreground">
                     Please don&rsquo;t email account statements, balances or passwords. We never need them to help you, and we will never ask for them.
                 </p>
