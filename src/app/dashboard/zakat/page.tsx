@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
 import { ArrowRight, CheckCircle2, AlertTriangle, Lock } from 'lucide-react';
@@ -110,11 +110,12 @@ export default function ZakatYearPage() {
     });
 
     const [active, setActive] = useState<ZakatStepId>(status.current);
-    // Open the right step when the year changes.
-    useEffect(() => {
+    // Open the right step when the year changes (adjusted during render, not in an effect).
+    const [stepYear, setStepYear] = useState(selectedYear);
+    if (stepYear !== selectedYear) {
+        setStepYear(selectedYear);
         setActive(status.current);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedYear]);
+    }
 
     const pending = dashboard.pendingHoldings ?? [];
     const go = (id: ZakatStepId) => {

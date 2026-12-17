@@ -10,11 +10,10 @@ import { btn, useMounted } from './ui';
 import { cn } from '@/lib/utils';
 
 const NAV = [
-    { href: '/#demo', label: 'See it work' },
     { href: '/how-it-works', label: 'How it works' },
     { href: '/#madhabs', label: 'Madhabs' },
     { href: '/help', label: 'Help' },
-    { href: '/about', label: 'About' },
+    { href: '/privacy', label: 'Privacy' },
 ];
 
 export function ThemeToggle({ className }: { className?: string }) {
@@ -89,9 +88,16 @@ export function SiteHeader() {
                     <button
                         type="button"
                         onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
-                        className={cn(btn.secondary, 'hidden h-9 px-4 text-sm sm:inline-flex')}
+                        className="hidden rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-[120ms] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring md:inline-flex"
                     >
                         Sign in
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
+                        className={cn(btn.smallPrimary, 'ml-1 hidden sm:inline-flex')}
+                    >
+                        Get started
                     </button>
                     <button
                         type="button"

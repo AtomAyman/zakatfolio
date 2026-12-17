@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
@@ -11,6 +11,7 @@ import Explain from '@/components/flow/Explain';
 import Segmented from '@/components/ui/segmented';
 import Switch from '@/components/ui/switch';
 import { useZakatStore } from '@/lib/store';
+import { fetchReminderStatus } from '@/lib/reminders/client';
 import { CURRENCIES, DEFAULT_SETTINGS, metalPricesKnown, type Madhab, type NisabStandard } from '@/lib/types';
 import CalculationRules from '@/components/CalculationRules';
 import { HIJRI_MONTHS, getNextHijriAnniversary } from '@/lib/hijri-calendar';
@@ -495,6 +496,11 @@ function Finish({ answers }: { answers: SetupAnswers }) {
     const setSettings = useZakatStore((s) => s.setSettings);
     const saveCurrentSettings = useZakatStore((s) => s.saveCurrentSettings);
     const [reminders, setReminders] = useState(settings.remindersOptIn ?? false);
+    // Only offer reminder emails where this deployment can send them.
+    const [canRemind, setCanRemind] = useState(false);
+    useEffect(() => {
+        void fetchReminderStatus().then((s) => setCanRemind(!!s && s.status !== 'unavailable'));
+    }, []);
 
     const chosen = OWNED_CATEGORIES.filter((c) => answers.owned.includes(c.id));
     const next = useMemo(() => {
@@ -505,7 +511,7 @@ function Finish({ answers }: { answers: SetupAnswers }) {
     const toggleReminders = (on: boolean) => {
         setReminders(on);
         setSettings({ ...useZakatStore.getState().settings, remindersOptIn: on });
-        void saveCurrentSettings().catch(() => {});
+        void saveCurrentSettings({ confirmReminders: true }).catch(() => {});
     };
     const addToCalendar = () => {
         if (!next) return;
@@ -543,17 +549,19 @@ function Finish({ answers }: { answers: SetupAnswers }) {
 
             <div className="rounded-xl border border-border bg-card p-4 sm:p-6 space-y-4">
                 <p className="text-label font-semibold text-muted-foreground">Remember your Zakat date</p>
+                {canRemind && (
                 <div className="flex items-center justify-between gap-4">
                     <span className="flex gap-3">
                         <BellRing size={20} strokeWidth={1.75} className="mt-0.5 text-muted-foreground shrink-0" />
                         <span>
-                            <span className="block font-semibold text-foreground">Email me 14 days before my Zakat date</span>
+                            <span className="block font-semibold text-foreground">Email me 30 days before, 7 days before and on my Zakat date</span>
                             <span className="block text-sm text-muted-foreground">{EXPLAIN.reminders}</span>
                         </span>
                     </span>
-                    <Switch checked={reminders} onChange={toggleReminders} label="Email me 14 days before my Zakat date" />
+                    <Switch checked={reminders} onChange={toggleReminders} label="Email me 30 days before, 7 days before and on my Zakat date" />
                 </div>
-                <div className="flex gap-3 border-t border-border pt-4">
+                )}
+                <div className={cn('flex gap-3', canRemind && 'border-t border-border pt-4')}>
                     <CalendarPlus size={20} strokeWidth={1.75} className="mt-0.5 text-muted-foreground shrink-0" />
                     <div className="flex-1">
                         <p className="font-semibold text-foreground">Add it to my calendar</p>

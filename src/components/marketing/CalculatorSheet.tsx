@@ -14,6 +14,7 @@ import type { Asset, Madhab } from '@/lib/types';
 import { SAMPLE_PRICES, SAMPLE_YEAR, asset, sampleSettings } from './sample-data';
 import { SampleTag, Segmented, btn, usd } from './ui';
 import { cn } from '@/lib/utils';
+import Switch from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 
 type Karat = '24' | '22' | '21' | '18';
@@ -199,15 +200,20 @@ export function CalculatorSheet() {
                         <p id={`${id}-gold-hint`} className="mt-1 text-[12.5px] text-muted-foreground">
                             Weight and purity. We work out the value.
                         </p>
-                        <label className="mt-2 inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm text-foreground">
-                            <input
-                                type="checkbox"
+                        <div className="mt-3 flex items-start gap-3">
+                            <Switch
                                 checked={inputs.worn}
-                                onChange={(e) => setInputs((x) => ({ ...x, worn: e.target.checked }))}
-                                className="size-4 rounded border-input accent-[var(--primary)]"
+                                onChange={(v) => setInputs((x) => ({ ...x, worn: v }))}
+                                label="It’s jewellery I wear regularly"
+                                className="mt-0.5"
                             />
-                            It&rsquo;s jewellery I wear regularly
-                        </label>
+                            <p className="text-sm text-foreground">
+                                I wear it regularly
+                                <span className="block text-[13px] text-muted-foreground">
+                                    The Hanafi school counts jewellery you wear; the other three schools don&rsquo;t.
+                                </span>
+                            </p>
+                        </div>
                     </div>
                     <div>
                         <label htmlFor={`${id}-stocks`} className="text-sm font-semibold text-foreground">
