@@ -168,7 +168,7 @@ export function FolioPreview() {
                             <dl className="grid gap-1.5 rounded-xl border border-border p-4 text-[13px]">
                                 <Row k="Zakatable wealth" v={usd(folio.zakatable)} />
                                 <Row k="Nisab today (gold)" v={usd(folio.nisab)} />
-                                <Row k="Debts deducted" v={usd(folio.debts)} />
+                                <Row k="Debts taken off" v={usd(folio.debts)} />
                             </dl>
                         </div>
                     </div>

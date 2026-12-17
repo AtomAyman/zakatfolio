@@ -6,7 +6,7 @@ import { abs } from '@/lib/seo';
 type Freq = MetadataRoute.Sitemap[number]['changeFrequency'];
 
 /** Bump a page's date when its content changes meaningfully. */
-const SITE_UPDATED = '2026-12-09';
+const SITE_UPDATED = '2026-12-14';
 
 const PAGES: { path: string; priority: number; changeFrequency: Freq; updated?: string }[] = [
     { path: '/', priority: 1, changeFrequency: 'weekly' },

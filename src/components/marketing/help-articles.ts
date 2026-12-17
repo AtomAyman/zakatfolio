@@ -125,7 +125,7 @@ export const HELP_TOPICS: HelpTopic[] = [
                 id: 'madhab',
                 q: 'What changes when I pick a madhab?',
                 a: [
-                    'The main differences are worn jewellery (Hanafi counts gold and silver you wear; the other three schools exempt jewellery worn regularly) and which debts are deducted (Hanafi deducts a year of payments on long-term debts; the others deduct only debts due now).',
+                    'The main differences are worn jewellery (Hanafi counts gold and silver you wear; the other three schools don’t count jewellery worn regularly) and which debts are taken off (Hanafi takes off a year of payments on long-term debts; the others take off only debts due now).',
                     'You can also set each rule on its own in Settings, or apply the published position of AMJA or Sheikh Joe Bradford on retirement accounts.',
                 ],
                 links: [{ href: '/#madhabs', label: 'See the madhab example' }],
@@ -156,7 +156,7 @@ export const HELP_TOPICS: HelpTopic[] = [
                 id: 'interest',
                 q: 'I have interest in my bank account. What do I do?',
                 a: [
-                    'Interest isn’t yours to keep: it should be given away in full, and it is not Zakat. Record it on the Interest page. It is deducted from your wealth before the nisab test, and payments of it are tracked separately from Zakat.',
+                    'Interest isn’t yours to keep: it should be given away in full, and it is not Zakat. Record it on the Interest page. It is taken off your wealth before the nisab test, and payments of it are tracked separately from Zakat.',
                 ],
             },
         ],
@@ -191,7 +191,7 @@ export const HELP_TOPICS: HelpTopic[] = [
                 id: 'reminders',
                 q: 'Will you remind me before my Zakat date?',
                 a: [
-                    'Email reminders are on the way. Opt in during setup and you’ll get them once they start. They never contain your financial figures.',
+                    'Yes, if you opt in, during setup or in Settings. We email you 30 days before, 7 days before and on your Zakat date. To do that we keep only your email address and your Hijri Zakat date, never your figures, and every email has a link to turn reminders off.',
                 ],
             },
         ],

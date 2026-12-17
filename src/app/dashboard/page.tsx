@@ -8,6 +8,7 @@ import ModuleSlot from '@/components/flow/ModuleSlot';
 import YearSelector from '@/components/YearSelector';
 import WealthChart from '@/components/dashboard/WealthChart';
 import ZakatDueCard from '@/components/dashboard/ZakatDueCard';
+import NisabDropCard from '@/components/dashboard/NisabDropCard';
 import ZakatDateLine from '@/components/dashboard/ZakatDateLine';
 import RecordPaymentButton from '@/components/dashboard/RecordPaymentButton';
 import { wealthFlow } from '@/lib/wealth-flow';
@@ -71,6 +72,9 @@ export default function DashboardPage() {
             </header>
 
             <ZakatDueCard format={formatCurrency} assetCount={yearAssets.length} />
+
+            {/* Report a drop below the Nisab during the Zakat year (moves or pauses the Zakat date) */}
+            <NisabDropCard />
 
             <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.55fr_1fr]">
                 <WealthChart flow={flow} format={formatCurrency} />

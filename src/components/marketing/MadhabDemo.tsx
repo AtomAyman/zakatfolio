@@ -64,7 +64,7 @@ export function MadhabDemo() {
                                     {mortgage.name} · {usd(mortgage.monthlyPayment)}/month
                                 </p>
                                 <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                                    {hanafi ? 'A year of payments is deducted' : 'Not due now, so not deducted'}
+                                    {hanafi ? 'A year of payments is taken off' : 'Not due now, so not taken off'}
                                 </p>
                             </div>
                             <p className="shrink-0 text-sm tabular text-foreground">{hanafi ? `−${usd(mortgage.monthlyPayment * 12)}` : usd(0)}</p>
@@ -72,7 +72,7 @@ export function MadhabDemo() {
                         <li className="flex items-start justify-between gap-3 py-3">
                             <div>
                                 <p className="text-sm font-medium text-foreground">{card.name}</p>
-                                <p className="mt-0.5 text-[12.5px] text-muted-foreground">Due now, so deducted in every madhab</p>
+                                <p className="mt-0.5 text-[12.5px] text-muted-foreground">Due now, so taken off in every madhab</p>
                             </div>
                             <p className="shrink-0 text-sm tabular text-foreground">−{usd(card.totalAmount)}</p>
                         </li>
@@ -89,7 +89,7 @@ export function MadhabDemo() {
                                 <dd className="font-semibold tabular text-foreground">{usd(summary.totalNetZakatableAssets)}</dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Debts deducted</dt>
+                                <dt className="text-muted-foreground">Debts taken off</dt>
                                 <dd className="font-semibold tabular text-foreground">−{usd(summary.liabilityDeduction)}</dd>
                             </div>
                             <div className="flex justify-between gap-3">

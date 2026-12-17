@@ -85,19 +85,19 @@ export function Hero() {
         <section aria-labelledby="hero-title" className="relative">
             <Wrap className="grid items-center gap-14 pb-16 pt-12 sm:pt-16 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-20 lg:pb-24">
                 <div className="max-w-[600px]">
-                    <h1 id="hero-title" className="font-display display-tight text-[3.5rem] leading-[0.98] tracking-[-0.015em] text-foreground sm:text-[4.5rem] lg:text-[5.25rem]">
+                    <h1 id="hero-title" className="mk-enter font-display display-tight text-[3.5rem] leading-[0.98] tracking-[-0.015em] text-foreground sm:text-[4.5rem] lg:text-[5.25rem]">
                         Zakat, made <em className="text-brass-ink">clear.</em>
                     </h1>
-                    <p className="mt-6 max-w-[31rem] text-[19px] leading-[30px] text-muted-foreground">
+                    <p className="mk-enter mt-6 max-w-[31rem] text-[19px] leading-[30px] text-muted-foreground" style={{ ["--i" as string]: 1 }}>
                         Know what you owe and why, line by line, for your madhab. Your numbers stay in your own Google Sheet.
                     </p>
-                    <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                    <div className="mk-enter mt-9 flex flex-col gap-3 sm:flex-row" style={{ ["--i" as string]: 2 }}>
                         <SignInButton />
                         <Link href="/try" className={btn.secondary}>
                             Try it without signing up
                         </Link>
                     </div>
-                    <ul className="mt-14 flex max-w-[31rem] flex-wrap gap-x-7 gap-y-2 border-t border-border pt-5 text-[14px] text-muted-foreground" aria-label="Why people trust Zakatfolio">
+                    <ul style={{ ["--i" as string]: 3 }} className="mk-enter mt-14 flex max-w-[31rem] flex-wrap gap-x-7 gap-y-2 border-t border-border pt-5 text-[14px] text-muted-foreground" aria-label="Why people trust Zakatfolio">
                         {PROOF.map((p) => (
                             <li key={p}>{p}</li>
                         ))}
@@ -125,7 +125,7 @@ export function DemoSection() {
                     }
                     lead="Your dashboard shows where each asset goes: what you keep, what isn't zakatable and why, and the 2.5% that is Zakat. Switch views, hover a flow, or highlight the Zakat."
                 />
-                <div className="mt-10">
+                <div className="mk-reveal mt-10">
                     <WealthChart />
                 </div>
             </Wrap>
@@ -146,7 +146,7 @@ export function SheetSection() {
                     }
                     lead="Change a figure and the Zakat updates as you type, worked out by the same engine the app uses. Save, and it's written to a spreadsheet in your own Drive that you can open, print or copy any time. Try adding some stocks."
                 />
-                <div className="mt-10">
+                <div className="mk-reveal mt-10">
                     <CalculatorSheet />
                 </div>
             </Wrap>
@@ -175,7 +175,7 @@ export function HowItWorks() {
             <Wrap>
                 <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
                     <SectionHead id="how-title" title="Three steps, once a year" />
-                    <ol className="border-t-[1.5px] border-border-strong">
+                    <ol className="mk-reveal border-t-[1.5px] border-border-strong">
                         {STEPS.map((s, i) => (
                             <Line key={s.title} n={String(i + 1).padStart(2, '0')} title={s.title}>
                                 {s.body}
@@ -273,10 +273,10 @@ export function MadhabSection() {
                     title="Where scholars differ, we say so"
                     lead="The four schools agree on most of Zakat. Where they differ, on worn jewellery and on which debts to deduct, we follow your choice and show the difference. Pick one below."
                 />
-                <div className="mt-10">
+                <div className="mk-reveal mt-10">
                     <MadhabDemo />
                 </div>
-                <ul className="mt-12 grid gap-x-10 border-t-[1.5px] border-border-strong md:grid-cols-3">
+                <ul className="mk-reveal mt-12 grid gap-x-10 border-t-[1.5px] border-border-strong md:grid-cols-3">
                     {SOURCES.map((c) => (
                         <li key={c.title} className="border-b border-border py-5">
                             <h3 className="text-[17px] font-medium text-foreground">{c.title}</h3>
@@ -292,7 +292,7 @@ export function MadhabSection() {
 const HAWL_POINTS = [
     'Pick your date on the Hijri calendar, or use 1 Ramadan each year.',
     'A countdown on your dashboard, so the date never sneaks up on you.',
-    'Email reminders are on the way. Opt in during setup and you’ll get them once they start. They never contain your figures.',
+    'Opt in and we email you 30 days before, 7 days before and on your Zakat date. They never contain your figures.',
 ];
 
 export function HawlSection() {

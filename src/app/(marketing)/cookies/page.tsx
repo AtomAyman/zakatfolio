@@ -145,7 +145,6 @@ export default function CookiesPage() {
                 </>
             }
             updated={SITE.legalUpdated}
-            draft
             sections={SECTIONS}
         />
     );

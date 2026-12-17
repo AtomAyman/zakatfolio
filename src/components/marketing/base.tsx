@@ -21,7 +21,7 @@ export const pct = (n: number, digits = 1) => `${(n * 100).toLocaleString('en-US
 // ─── Buttons ──────────────────────────────────────────────
 
 const btnBase =
-    'inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors duration-[120ms] ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45 disabled:pointer-events-none';
+    'group inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-[120ms] ease-soft active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-45 disabled:pointer-events-none';
 
 export const btn = {
     primary: cn(btnBase, 'h-11 px-5 text-[15px] bg-action text-action-foreground hover:bg-action/90'),
@@ -58,7 +58,7 @@ export function SectionHead({
     center?: boolean;
 }) {
     return (
-        <div className={cn('max-w-[65ch]', center && 'mx-auto text-center')}>
+        <div className={cn('mk-reveal max-w-[65ch]', center && 'mx-auto text-center')}>
             <h2 id={id} className="font-display text-[2.25rem] leading-[1.1] sm:text-h1 text-foreground text-balance">
                 {title}
             </h2>
