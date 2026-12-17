@@ -16,7 +16,11 @@ export const SITE = {
      * Add each one as it is created: search engines and AI assistants use these
      * links to tell that they all belong to the same Zakatfolio.
      */
-    sameAs: [] as string[],
+    sameAs: [
+        'https://www.linkedin.com/company/zakatfolio',
+        'https://www.instagram.com/zakatfolio',
+        'https://x.com/zakatfolio',
+    ] as string[],
     /** One inbox for support, privacy, press and security; the subject line routes it. */
     email: 'salaam@zakatfolio.com',
     /** Date shown on the privacy policy, terms and cookie policy. */
