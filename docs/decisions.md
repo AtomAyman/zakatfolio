@@ -39,7 +39,7 @@ Status: **Decided** (Ayman said so), **Recommended** (proposed, not contradicted
 | Decision | When | Status | Why |
 |---|---|---|---|
 | Google Sheets is the default store. The user owns the sheet; the app holds data only in memory. | Before Nov 2026 | Decided | Privacy is the product. |
-| An own database ("Vault") as a **second** option: Turso, encrypted in the browser so we can never read it (Option B), passkey unlock plus a printable recovery key, one-way Move to Vault / Move to Sheets, no live two-way sync. Vault is free. | 9–10 Dec 2026 | Decided (design), not built | Ayman: "Option B has to be the way." Encrypted blobs are cheap: $0 up to ~50k Vault users. |
+| An own database ("Vault") as a **second** option: Turso, encrypted in the browser so we can never read it (Option B), passkey unlock plus a printable recovery key, one-way Move to Vault / Move to Sheets, no live two-way sync. Vault is free. | 9–10 Dec 2026 | Decided (design), not built; V2 (18 Dec 2026) | Ayman: "Option B has to be the way." Encrypted blobs are cheap: $0 up to ~50k Vault users. |
 | Every person gets their own encryption key from day one. Family: managed under one login (phase 1), hand-over invite (phase 1 if cheap), cross-account sharing later. | 9 Dec 2026 | Decided | Avoids a redesign when sharing comes. |
 | Borrow from zakatflow.org (naheed/zakah): privacy blur, full account deletion, share links, PDF report. Ideas only (AGPL). | 9 Dec 2026 | Decided | |
 | Reminders store only an email and a Hijri date, in Turso. Opt-outs are stored as a hash. Turning reminders off deletes the row. | 9 Dec 2026 | Decided | Upstash was built first; Ayman asked for Turso so reminders and Vault share one vendor. Upstash's free tier is also one database per account. |
@@ -50,7 +50,8 @@ Status: **Decided** (Ayman said so), **Recommended** (proposed, not contradicted
 
 | Decision | When | Status | Why |
 |---|---|---|---|
-| Launch with Google, Apple and email sign-in. Only people who choose Sheets are asked for Drive access. | 9 Dec 2026 | Decided | Needed for app stores. Apple needs a $99/yr developer account. |
+| Launch (V1) with Google sign-in and Google Sheets only. Apple and email sign-in, and the Vault, come in V2. | 18 Dec 2026 | Decided | Ayman: the docs and app were built with a Sheets focus. Replaces the 9 Dec plan of Google, Apple and email sign-in at launch. |
+| (Superseded 18 Dec) Launch with Google, Apple and email sign-in. Only people who choose Sheets are asked for Drive access. | 9 Dec 2026 | Superseded | Needed for app stores. Apple needs a $99/yr developer account. |
 | Google scope is `drive.file` only. | Before Nov 2026 | Decided | The app sees only files it created or the user picked. |
 
 ## Hosting, vendors and cost

@@ -30,7 +30,7 @@ How data moves through Zakatfolio today, and where the seams are for what's plan
 - `src/lib/storage/types.ts` defines `UserData` (settings, assets, liabilities, history, donations, donation plans, interest) and `ChangeOp`. Changes are coalesced on the client and sent in batches.
 - `storage/google` is the only `StorageProvider`. It formats the sheet, upgrades older sheets on load (new tabs and columns), repairs and backs up. The human-readable **Summary** tab is written by the app.
 - Nothing is written to browser storage. Data is loaded once per session.
-- **Vault (planned):** a second `StorageProvider` backed by Turso, with data encrypted in the browser (per-person keys, passkey via WebAuthn PRF, recovery key). Users move between Sheets and Vault one way at a time; there's no live sync.
+- **Vault (V2, not at launch):** a second `StorageProvider` backed by Turso, with data encrypted in the browser (per-person keys, passkey via WebAuthn PRF, recovery key). Users move between Sheets and Vault one way at a time; there's no live sync.
 
 ## People and sharing
 
