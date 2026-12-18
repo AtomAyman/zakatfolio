@@ -73,13 +73,14 @@ Set in Vercel → Settings → Environment Variables. Mark every secret **Sensit
 | `REMINDERS_SECRET`, `CRON_SECRET` | own | own | own | |
 | `NEXT_PUBLIC_SENTRY_DSN` | same DSN | same DSN | same DSN | environment tag separates them |
 | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | set | unset | unset | source maps upload |
+| `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` | site token | unset | unset | Cloudflare Web Analytics; not a secret, and ignored outside production |
 | `CSP_ENFORCE` | `false` then `true` | `false` then `true` | `false` | |
 
 ## Monitoring
 
 - **Errors:** Sentry, project `zakatfolio`, filtered by environment. Alerts by email.
 - **Uptime:** Better Stack checks `/api/health` on production and staging; status page at status.zakatfolio.com.
-- **Traffic:** no analytics for now. Choosing between none and a cookieless page-view counter is an open decision (docs/open-decisions.md); the cookie policy says there is none.
+- **Traffic:** Cloudflare Web Analytics, a cookieless page-view counter (decided 18 Dec 2026). Loads on the landing and marketing pages only, never `/try` or the dashboard, and only in production once `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` is set. The CSP allows its origins only then. Create the site in Cloudflare → Analytics & Logs → Web Analytics → Add a site (zakatfolio.com, manual JS snippet) and copy the token.
 - **Logs:** Vercel runtime logs (1 hour on Hobby).
 
 ## Moving to Cloudflare Workers

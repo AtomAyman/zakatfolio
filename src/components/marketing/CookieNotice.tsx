@@ -20,7 +20,7 @@ export function CookieNotice() {
             <div className="flex flex-col gap-3 rounded-xl border border-border bg-popover px-4 py-3 text-popover-foreground shadow-overlay sm:max-w-[760px] sm:flex-row sm:items-center sm:gap-5 sm:py-2.5 sm:pl-5 sm:pr-2.5">
                 <p className="text-[14px] leading-5 text-muted-foreground">
                     <span className="font-medium text-foreground">Only essential cookies.</span> Cookies only keep you signed in; your browser remembers your
-                    theme. No analytics, ads or tracking.
+                    theme. We count page views without cookies. No ads or tracking.
                 </p>
                 <div className="flex shrink-0 items-center justify-end gap-1">
                     <Link href="/cookies" className={cn(btn.ghost, 'h-9 text-[14px]')}>

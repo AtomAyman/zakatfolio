@@ -35,8 +35,6 @@ A letter with 17 questions was drafted in Notion; some below came later. Ayman i
 - Legal entity, mailbox on the domain, Apple Developer account for Apple sign-in.
 
 ### Product choices
-- **Site analytics:** none, or a cookieless page-view counter (Cloudflare Web Analytics)? Left out of the code until decided; the cookie policy and `llms.txt` say there is none, so update them in the same PR if one is added.
-- Social profiles: `SITE.sameAs` stays empty until the accounts exist.
 - Scholar question as its own sixth wizard step, or inside the Madhab step (current)?
 - Overdue-instalment reminder emails for donation plans.
 - Dividend purification: start with manual entry on the Interest page?

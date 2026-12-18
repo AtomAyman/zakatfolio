@@ -5,7 +5,7 @@ import { COOKIE_NOTICE_KEY, SITE, mailto } from '@/components/marketing/site';
 
 export const metadata: Metadata = {
     title: 'Cookie policy',
-    description: `The cookies and browser storage ${BRAND.name} uses: only what is needed to sign you in and remember your settings. No analytics or advertising.`,
+    description: `The cookies and browser storage ${BRAND.name} uses: only what is needed to sign you in and remember your settings. Page views are counted without cookies. No advertising.`,
     alternates: { canonical: '/cookies' },
 };
 
@@ -78,7 +78,8 @@ const SECTIONS: DocSection[] = [
         body: (
             <p>
                 {BRAND.name} uses only the cookies it needs to sign you in, plus a few settings kept in your browser. There are no analytics,
-                advertising or tracking cookies, and nothing is shared with advertisers. Because these are all essential or remember choices you made,
+                advertising or tracking cookies, and nothing is shared with advertisers. We count visits to our public pages with a counter that
+                uses no cookies (see below). Because these are all essential or remember choices you made,
                 we don&rsquo;t need to ask for consent, but we still want you to know what they are.
             </p>
         ),
@@ -112,6 +113,17 @@ const SECTIONS: DocSection[] = [
                 When you sign in, or choose a shared spreadsheet with Google&rsquo;s file picker, you use Google&rsquo;s own pages, which set
                 Google&rsquo;s cookies under Google&rsquo;s{' '}
                 <A href="https://policies.google.com/technologies/cookies">cookie policy</A>. We can&rsquo;t read those cookies.
+            </p>
+        ),
+    },
+    {
+        h: 'Page-view counter',
+        body: (
+            <p>
+                To see how many people visit, our public pages (such as the home, help and about pages) load{' '}
+                <A href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</A>. It sets no cookies and stores nothing in your
+                browser. It counts the page you opened, the site that sent you, your browser type and your country, and Cloudflare says it doesn&rsquo;t
+                track you across sites. It doesn&rsquo;t run in the signed-in app or the try-it calculator, so it never sees your figures.
             </p>
         ),
     },

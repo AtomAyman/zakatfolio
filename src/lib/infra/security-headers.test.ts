@@ -53,4 +53,14 @@ describe('sentryCspReportUri', () => {
         expect(sentryCspReportUri(undefined, 'production')).toBeNull();
         expect(sentryCspReportUri('not a url', 'production')).toBeNull();
     });
+
+    it('allows the Cloudflare page counter only when it is on', () => {
+        const off = contentSecurityPolicy({ VERCEL_ENV: 'production' });
+        expect(off).not.toContain('cloudflareinsights.com');
+        const on = contentSecurityPolicy({ VERCEL_ENV: 'production', NEXT_PUBLIC_CF_ANALYTICS_TOKEN: 'abc123' });
+        expect(on).toMatch(/script-src [^;]*https:\/\/static\.cloudflareinsights\.com/);
+        expect(on).toMatch(/connect-src [^;]*https:\/\/cloudflareinsights\.com/);
+        const staging = contentSecurityPolicy({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'staging', NEXT_PUBLIC_CF_ANALYTICS_TOKEN: 'abc123' });
+        expect(staging).not.toContain('cloudflareinsights.com');
+    });
 });
