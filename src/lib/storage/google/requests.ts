@@ -15,6 +15,8 @@ import {
     SUMMARY_TITLE,
     columnForHeader,
     isBlankRow,
+    isEmptyRecordRow,
+    isEmptyRow,
     mapHeaders,
     parseCell,
     recordToRow,
@@ -140,7 +142,13 @@ export function normalizeRows(
 ): NormalizeResult {
     let rowsFixed = 0;
     const out = rows.map((row) => {
-        if (isBlankRow(row)) return row;
+        if (isEmptyRecordRow(tab, map, row)) {
+            if (isEmptyRow(row)) return row;
+            // Unticked checkboxes (and any ID or year stamped on them) with no
+            // record behind them: clear the row so it isn't read as an entry.
+            rowsFixed++;
+            return row.map(() => '');
+        }
         const normalized = [...row];
         let fixed = false;
         for (const column of tab.columns) {

@@ -20,6 +20,7 @@ import { interestBalance, type Allocation } from './donations';
 import { needsRelock, setPublishedLocker, withRateLock } from './zakat-data/currency';
 import { zakatData } from './zakat-data/client';
 import { setPublishedTaxEstimator } from './retirement-tax';
+import { MAX_CHANGE_OPS } from './storage/validate';
 import type { ChangeOp, LoadResult, Person, RepairReport, StorageFile, SummaryPayload, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
 import { fetchReminderStatus, syncReminders } from './reminders/client';
@@ -628,9 +629,10 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
             const canSummarize = metalPricesKnown(prices);
             if (!file || (queue.size === 0 && !(summaryDirty && canSummarize))) return;
 
-            const batch = [...queue.entries()];
-            queue.clear();
-            const sendSummary = summaryDirty && canSummarize;
+            // The server takes at most MAX_CHANGE_OPS per save; the rest go next.
+            const batch = [...queue.entries()].slice(0, MAX_CHANGE_OPS);
+            for (const [key] of batch) queue.delete(key);
+            const sendSummary = summaryDirty && canSummarize && queue.size === 0;
             if (sendSummary) summaryDirty = false;
             set({ syncStatus: 'saving', pendingChanges: batch.length });
 
@@ -667,7 +669,10 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
             } finally {
                 inflight = null;
             }
-            if (queue.size > 0) scheduleFlush();
+            // A full batch means more is waiting: save it now, so callers that
+            // await flush() know everything is saved.
+            if (batch.length === MAX_CHANGE_OPS && queue.size > 0) await get().flush();
+            else if (queue.size > 0) scheduleFlush();
         },
 
         retrySync: async () => {
@@ -676,7 +681,9 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
         },
 
         repairFile: async () => {
-            await get().flush();
+            // Repair is what fixes a sheet that won't take saves, so a failed
+            // save mustn't stop it. Unsaved changes stay queued and go after.
+            await get().flush().catch(() => {});
             const { file } = get();
             if (!file) throw new Error('No spreadsheet connected');
             const result = await callApi<RepairReport>('/api/storage/repair', { fileId: file.id });
