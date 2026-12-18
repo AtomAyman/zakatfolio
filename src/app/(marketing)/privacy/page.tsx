@@ -15,7 +15,7 @@ const SUMMARY = [
     'The app can open only that spreadsheet (and files you choose to open with it), using Google’s drive.file permission.',
     'We never connect to your bank, brokerage or retirement accounts.',
     'We keep no database of your finances. Your figures pass through our server when you save and are not stored there.',
-    'We don’t sell or share your data, we don’t show ads, and we don’t use analytics or tracking cookies.',
+    'We don’t sell or share your data, we don’t show ads, and we don’t use analytics or tracking cookies. We count page views on our public pages without cookies.',
 ];
 
 const L = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -103,6 +103,11 @@ const SECTIONS: DocSection[] = [
                             never contain your figures.
                         </>,
                         <>
+                            <strong className="text-foreground">Page views.</strong> Our public pages (not the signed-in app or the try-it
+                            calculator) count visits with Cloudflare Web Analytics, which uses no cookies. It records the page, the site that sent you,
+                            your browser type and your country, never your figures, and isn&rsquo;t used to identify or follow you.
+                        </>,
+                        <>
                             <strong className="text-foreground">Email.</strong> If you opt in to reminders before your Zakat date, we keep your Google
                             account email address and your Hijri Zakat date (month and day) on our server, and nothing else, so we can email you 30
                             days before, 7 days before and on the day through an email delivery provider. They never contain your financial
@@ -184,6 +189,7 @@ const SECTIONS: DocSection[] = [
                         'A database provider: stores the email address and Zakat date of people who opted in to reminders.',
                         'An email delivery provider: sends reminder emails.',
                         'An error-reporting service: receives technical details when a page or request fails, with email addresses, IP addresses and figures stripped out.',
+                        'Cloudflare: runs our domain name and counts page views on our public pages, without cookies.',
                     ]}
                 />
                 <p>
@@ -198,7 +204,8 @@ const SECTIONS: DocSection[] = [
         body: (
             <p>
                 We use only the cookies needed to sign you in, and a few small settings in your browser such as your light or dark theme. There are
-                no analytics, advertising or tracking cookies. The <L href="/cookies">cookie policy</L> lists each one.
+                no analytics, advertising or tracking cookies. Page views on our public pages are counted without cookies. The{' '}
+                <L href="/cookies">cookie policy</L> lists each one.
             </p>
         ),
     },

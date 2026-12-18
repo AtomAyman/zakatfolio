@@ -24,7 +24,7 @@ export const SITE = {
     /** One inbox for support, privacy, press and security; the subject line routes it. */
     email: 'salaam@zakatfolio.com',
     /** Date shown on the privacy policy, terms and cookie policy. */
-    legalUpdated: '14 December 2026',
+    legalUpdated: '18 December 2026',
 } as const;
 
 /** Where Zakatfolio is based: shown on the contact page and legal pages, and in structured data. */

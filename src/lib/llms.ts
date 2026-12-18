@@ -35,7 +35,7 @@ const PAGES: [string, string, string][] = [
     ['Security', '/security', 'How data is protected and how to report a vulnerability'],
     ['Privacy policy', '/privacy', 'What is collected and where it is kept'],
     ['Terms of service', '/terms', 'Terms of use'],
-    ['Cookie policy', '/cookies', 'Only essential sign-in cookies; no analytics or tracking'],
+    ['Cookie policy', '/cookies', 'Only essential sign-in cookies; a cookieless page-view count on public pages; no tracking'],
     ['Contact', '/contact', 'How to reach a person'],
     ['Newsroom', '/newsroom', 'Announcements, logos and press facts'],
 ];

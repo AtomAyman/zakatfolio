@@ -4,6 +4,7 @@
  * Cloudflare `_headers` file or Worker when hosting moves.
  */
 import { resolveAppEnv, type AppEnv } from './app-env';
+import { CF_ANALYTICS_REPORT_ORIGIN, CF_ANALYTICS_SCRIPT_ORIGIN, cfAnalyticsToken } from './analytics';
 
 type EnvLike = Record<string, string | undefined>;
 
@@ -40,7 +41,8 @@ export function sentryCspReportUri(dsn: string | undefined, env: AppEnv): string
 /**
  * Content Security Policy: the only places the app may load code, frames and
  * data from. Google (sign-in, Drive Picker, Sheets), the public Zakat
- * dataset and Sentry. (No analytics: that decision is still open.)
+ * dataset, Sentry, and the cookieless page counter (Cloudflare Web Analytics)
+ * when it is switched on.
  *
  * 'unsafe-inline' scripts are still needed because statically rendered
  * pages can't carry per-request nonces; everything else is locked down.
@@ -51,6 +53,7 @@ export function contentSecurityPolicy(env: EnvLike): string {
     const sentry = env.NEXT_PUBLIC_SENTRY_DSN ? 'https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io' : '';
     const dev = appEnv === 'development';
     const report = sentryCspReportUri(env.NEXT_PUBLIC_SENTRY_DSN, appEnv);
+    const counter = cfAnalyticsToken(env) !== null;
 
     const directives: Record<string, string[]> = {
         'default-src': ["'self'"],
@@ -60,6 +63,7 @@ export function contentSecurityPolicy(env: EnvLike): string {
             "'wasm-unsafe-eval'", // screenshot reader (Tesseract WASM)
             ...(dev ? ["'unsafe-eval'"] : []), // React dev tooling
             'https://apis.google.com',
+            ...(counter ? [CF_ANALYTICS_SCRIPT_ORIGIN] : []),
         ],
         'style-src': ["'self'", "'unsafe-inline'"],
         'img-src': ["'self'", 'data:', 'blob:', 'https://*.googleusercontent.com', 'https://*.gstatic.com', 'https://*.google.com'],
@@ -69,6 +73,7 @@ export function contentSecurityPolicy(env: EnvLike): string {
             'https://*.googleapis.com',
             dataset,
             ...(sentry ? [sentry] : []),
+            ...(counter ? [CF_ANALYTICS_REPORT_ORIGIN] : []),
             ...(dev ? ['ws:'] : []),
         ],
         'frame-src': ['https://docs.google.com', 'https://drive.google.com', 'https://accounts.google.com', 'https://content.googleapis.com'],

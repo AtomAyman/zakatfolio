@@ -63,6 +63,7 @@ Status: **Decided** (Ayman said so), **Recommended** (proposed, not contradicted
 | Email: Resend. Free tier is 3,000/month and 100/day; Pro ($20/mo) when reminders outgrow it. | 9 Dec 2026 | Decided | |
 | Keep running costs as close to $0 as possible. | Nov–Dec 2026 | Decided | "If we are providing for free our runtime costs should also be minimal to none." |
 | Monitoring: Sentry free, Better Stack free (uptime + status page), Cloudflare Web Analytics (cookieless). Rate limits in Turso. No Upstash, no Vercel BotID. Turnstile only on the first public signed-out form. | 9 Dec 2026 | Recommended (PR #26) | All $0 and portable. |
+| Site analytics: a cookieless page-view counter (Cloudflare Web Analytics, free) on public pages only: landing and marketing pages, not `/try` or the signed-in app. Production only, on once `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` is set. | 18 Dec 2026 | Decided | Ayman wants to see promo traffic. No cookies, no personal data, never near amounts; works without the Cloudflare proxy, so it isn't tied to Vercel. |
 | One repo per product, not per environment. Environments: production (`main`, zakatfolio.com), staging (`staging`), preview (PRs), local; each with its own secrets, OAuth client and Turso database. | 9 Dec 2026 | Recommended (PR #26) | Shared secrets across environments were found on the live project. |
 
 ## Process
