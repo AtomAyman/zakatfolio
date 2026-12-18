@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import Logo from '@/components/Logo';
 import SyncBanner from '@/components/SyncBanner';
+import SheetIssuesBanner from '@/components/SheetIssuesBanner';
 import SetupPrompt from '@/components/flow/SetupPrompt';
 import { useZakatStore } from '@/lib/store';
 import { SETUP_DEFERRED_KEY, setupRoute } from '@/lib/onboarding';
@@ -139,6 +140,7 @@ export default function DashboardLayout({
             <Sidebar />
             <main className="lg:ml-60 min-h-screen">
                 <SyncBanner />
+                <SheetIssuesBanner />
                 {activeFileId && person && (
                     <div className="mx-4 sm:mx-6 lg:mx-8 mt-4 lg:mt-6 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-sm text-foreground flex items-center justify-between gap-3 flex-wrap">
                         <span>

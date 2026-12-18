@@ -63,6 +63,8 @@ interface ZakatStore {
     /** null = the user's own sheet. */
     activeFileId: string | null;
     person: LoadResult['person'] | null;
+    /** Sheet cells the app couldn't read (counted as empty), from the last load. */
+    cellIssues: NonNullable<LoadResult['cellIssues']>;
     /** People this user manages or who shared their sheet (not the user). */
     people: Person[];
 
@@ -168,6 +170,7 @@ const initialState = {
     lastSavedAt: null as number | null,
     activeFileId: null as string | null,
     person: null as LoadResult['person'] | null,
+    cellIssues: [] as NonNullable<LoadResult['cellIssues']>,
     people: [] as Person[],
 };
 
@@ -567,10 +570,11 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 return;
             }
 
-            const { file, data, summaryStale, person } = loaded.data;
+            const { file, data, summaryStale, person, cellIssues } = loaded.data;
             set({
                 file,
                 person,
+                cellIssues: cellIssues ?? [],
                 settings: data.settings,
                 assets: data.assets,
                 liabilities: data.liabilities,

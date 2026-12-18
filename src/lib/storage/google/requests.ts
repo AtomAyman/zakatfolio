@@ -155,6 +155,9 @@ export function normalizeRows(
                 value = new Date().getFullYear().toString();
                 fixed = true;
             }
+            // A cell we can't read is left exactly as the user typed it, never blanked.
+            const raw = row[index] ?? null;
+            if (value === undefined && raw !== null && !(typeof raw === 'string' && raw.trim() === '')) continue;
             normalized[index] = serializeCell(column, value);
         }
         if (fixed) rowsFixed++;
