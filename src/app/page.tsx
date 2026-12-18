@@ -3,6 +3,7 @@ import { BRAND } from '@/lib/brand';
 import { SiteHeader } from '@/components/marketing/SiteHeader';
 import { SiteFooter } from '@/components/marketing/SiteFooter';
 import { CookieNotice } from '@/components/marketing/CookieNotice';
+import Analytics from '@/components/Analytics';
 import { SignedInRedirect, SignInError } from '@/components/marketing/SignInButton';
 import { Suspense } from 'react';
 import { Landing } from '@/components/marketing/Landing';
@@ -43,6 +44,7 @@ export default function LandingPage() {
             </main>
             <SiteFooter />
             <CookieNotice />
+            <Analytics />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
         </>
     );
