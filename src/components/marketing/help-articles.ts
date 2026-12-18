@@ -143,6 +143,7 @@ export const HELP_TOPICS: HelpTopic[] = [
                 a: [
                     'By default, the zakatable part of what is in the account, after the estimated tax and any early-withdrawal penalty you would pay to take it out. That difference is shown as “Exempt”.',
                     'Scholars differ here, so Settings also offers paying on the value you could withdraw, noting it yearly and paying when you get access, or waiting until there is no penalty.',
+                    'It covers 33 kinds of account in the US, Canada and the UK, including 401(k)s, IRAs, Roth accounts, HSAs and 529s, RRSPs, TFSAs, RESPs and locked-in plans, and ISAs and pensions. A plan you can’t withdraw from isn’t due while it’s locked, unless you choose to note it yearly and pay on access. An account that belongs to someone else, such as a child’s custodial account or a spousal RRSP, isn’t counted in your Zakat.',
                 ],
             },
             {

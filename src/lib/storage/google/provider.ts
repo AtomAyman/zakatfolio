@@ -8,6 +8,8 @@ import {
     SETTINGS_TAB,
     SUMMARY_TITLE,
     isBlankRow,
+    cellProblem,
+    type CellIssue,
     mapHeaders,
     rowToRecord,
     toAsset,
@@ -455,6 +457,7 @@ export class GoogleSheetsProvider implements StorageProvider {
             data: toUserData(layout.tabs),
             summaryStale: layout.upgraded,
             person: { kind: 'me', name: 'Me', canEdit: true },
+            cellIssues: findCellIssues(layout.tabs),
         };
     }
 
@@ -475,6 +478,7 @@ export class GoogleSheetsProvider implements StorageProvider {
             data: toUserData(layout.tabs),
             summaryStale: layout.upgraded,
             person: { kind: person.kind, name: person.name, canEdit: person.canEdit },
+            cellIssues: findCellIssues(layout.tabs),
         };
     }
 
@@ -562,6 +566,28 @@ export class GoogleSheetsProvider implements StorageProvider {
         const layout = await this.ensureLayout(fileId, { force: true });
         return layout.report;
     }
+}
+
+/** Cells in the data tabs that the app can't read, or reads as a fraction of a percent. */
+export function findCellIssues(tabs: Partial<Record<EntityName, TabState>>, limit = 50): CellIssue[] {
+    const out: CellIssue[] = [];
+    for (const tab of DATA_TABS) {
+        const state = tabs[tab.entity];
+        if (!state) continue;
+        state.rows.forEach((row, i) => {
+            if (isBlankRow(row)) return;
+            for (const column of tab.columns) {
+                const index = state.map.indexByKey[column.key];
+                if (index === undefined) continue;
+                const raw = row[index] ?? null;
+                const problem = cellProblem(column, raw);
+                if (problem && out.length < limit) {
+                    out.push({ tab: tab.title, row: i + 2, column: state.map.headers[index] || column.header, value: String(raw), problem });
+                }
+            }
+        });
+    }
+    return out;
 }
 
 function toUserData(tabs: Partial<Record<EntityName, TabState>>): UserData {

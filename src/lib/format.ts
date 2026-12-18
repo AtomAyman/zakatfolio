@@ -34,3 +34,14 @@ export function lookupDate(year: string, today = new Date().toISOString().slice(
     const end = `${year}-12-31`;
     return end < today ? end : today;
 }
+
+/**
+ * A percentage typed into a form. Empty or not a number → `fallback`; 0 stays 0
+ * (a fund that is 0% Zakatable is a real answer, not "use the default"); held to 0–100.
+ */
+export function percentOr(text: string | number | undefined | null, fallback: number): number {
+    if (text === undefined || text === null || String(text).trim() === '') return fallback;
+    const n = Number(text);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(100, Math.max(0, n));
+}

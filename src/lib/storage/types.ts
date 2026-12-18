@@ -69,6 +69,8 @@ export interface LoadResult {
     /** True when the file was just created or upgraded, so the Summary tab needs filling. */
     summaryStale: boolean;
     person: Pick<Person, 'kind' | 'name' | 'canEdit'>;
+    /** Cells the app couldn't read (counted as empty) or that look like a mistyped percent. */
+    cellIssues?: import('./schema').CellIssue[];
 }
 
 export interface RepairReport {

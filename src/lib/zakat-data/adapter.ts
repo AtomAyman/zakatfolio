@@ -20,10 +20,11 @@
  */
 
 import type { Asset, Liability, PriceData, Settings } from '../types';
-import { assetGrossInBase, calculateAssetNetValue, ownershipFraction, resolveRules } from '../zakat-engine';
+import { assetGrossInBase, calculateAssetNetValue, ownershipFraction, resolveRules, withValuation } from '../zakat-engine';
 import { estimateRetirementNets, type RetirementNet } from '../retirement-tax';
 import { effectiveRates } from './currency';
 import type { LockedRate, Money, ZakatAssetInput, ZakatInput, ZakatLiabilityInput } from './whole-wealth-types';
+import { INTEREST_LINE_ID } from './engine-dashboard';
 import { lockedRateInto, parseFxRates, USER_RATE_SOURCE, type RateLockFields } from './currency';
 
 const LABELS: Record<string, string> = {
@@ -87,6 +88,12 @@ export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string,
         case 'Cash':
         case 'Bank':
         case 'Merchandise':
+            // The form's "Zakatable %" below 100: the app's engine applies it, so the
+            // whole-wealth engine must too (it counts these kinds in full otherwise).
+            if (finite(a.valuationPercent) && a.valuationPercent !== 100) {
+                const percent = Math.min(100, Math.max(0, a.valuationPercent));
+                return { ...head, kind: 'Other', value, share: { percent, basis: 'Your figure', source: `${LABELS[a.type]}: ${percent}% Zakatable (your figure)` } };
+            }
             return { ...head, kind: a.type, value };
         case 'Crypto':
             return { ...head, kind: 'Crypto', value, ...(a.cryptoIntent ? { cryptoIntent: a.cryptoIntent } : {}) };
@@ -109,7 +116,9 @@ export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string,
                     weight: {
                         amount: a.weightGrams * f,
                         unit: 'grams',
-                        ...(a.type === 'Gold' && finite(a.goldPurity) && a.goldPurity > 0 ? { karat: a.goldPurity } : {}),
+                        ...(a.type === 'Gold' && finite(a.goldPurity) && a.goldPurity > 0
+                            ? { karat: a.goldPurity }
+                            : finite(a.fineness) && a.fineness > 0 && a.fineness <= 1 ? { fineness: a.fineness } : {}),
                     },
                     ...jewelry,
                 };
@@ -141,7 +150,8 @@ export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string,
             const local = calculateAssetNetValue(a, settings, rates, prices, retirementNets);
             // Approach B (noted, paid on access) and C (not until penalty-free): not due this year.
             const deferred = local.deferredZakatable !== undefined;
-            const notYet = rules.retirementApproach === 'Penalty_Free' && local.netZakatable === 0 && local.computedGrossInBase > 0;
+            const excluded = local.excludedReason;
+            const notYet = !excluded && rules.retirementApproach === 'Penalty_Free' && local.netZakatable === 0 && local.computedGrossInBase > 0;
             const zakatableInBase = deferred ? local.deferredZakatable! : local.netZakatable;
             const ratio = local.computedGrossInBase > 0 ? zakatableInBase / local.computedGrossInBase : 0;
             return {
@@ -150,8 +160,9 @@ export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string,
                 value,
                 account: {
                     zakatable: { amount: Math.max(0, value.amount * ratio), currency: value.currency, ...(value.locked ? { locked: value.locked } : {}) },
-                    due: !deferred && !notYet,
-                    approximate: true,
+                    due: !deferred && !notYet && !excluded,
+                    approximate: local.retirementTax?.approximate ?? true,
+                    ...(excluded && !deferred ? { lockedReason: excluded.slice(0, 300) } : {}),
                     ...(deferred ? { lockedReason: 'Noted this year; paid when you take the money out (your setting).' } : {}),
                     ...(notYet ? { lockedReason: 'Not due while an early-withdrawal penalty applies (your setting).' } : {}),
                 },
@@ -203,6 +214,17 @@ export function toZakatLiability(l: Liability, base: string, settings?: Settings
     };
 }
 
+/** The user's own price per gram of pure gold/silver (base currency), when set. */
+export function userMetalPrices(settings: Pick<Settings, 'goldPricePerGram' | 'silverPricePerGram'>): { goldPerGram?: number; silverPerGram?: number } | undefined {
+    const g = settings.goldPricePerGram;
+    const s = settings.silverPricePerGram;
+    const out = {
+        ...(finite(g) && g > 0 ? { goldPerGram: g } : {}),
+        ...(finite(s) && s > 0 ? { silverPerGram: s } : {}),
+    };
+    return Object.keys(out).length ? out : undefined;
+}
+
 /** Gold/silver by weight, valued in its own currency at today's price, for items sent as Other. */
 function weightValue(a: Asset, settings: Settings, rates: Record<string, number>, prices: PriceData | undefined, f: number): Money | undefined {
     if (a.isETF || !finite(a.weightGrams) || !(a.weightGrams > 0)) return undefined;
@@ -219,13 +241,18 @@ export function toZakatInput(args: {
     /** The app's rates, used only for the retirement-account rules. */
     rates: Record<string, number>;
     prices?: PriceData;
+    /** Interest earned and not yet given away, in the base currency: deducted like a debt due now. */
+    interestToGiveAway?: number;
 }): ZakatInput {
     const { settings, assets, liabilities, asOf, rates, prices } = args;
+    const interest = finite(args.interestToGiveAway) && args.interestToGiveAway > 0 ? args.interestToGiveAway : 0;
     const base = (settings.baseCurrency || 'USD').toUpperCase();
     const userRates = parseFxRates(settings.fxRates);
+    const metalPrices = userMetalPrices(settings);
     // Retirement tax for all accounts together (stacked), as on the dashboard.
     const fx = effectiveRates(rates, settings.fxRates, settings.baseCurrency);
-    const retirementNets = estimateRetirementNets(assets, settings, fx, (x) => assetGrossInBase(x, settings, fx, prices));
+    // At the Zakat date's rate when the user chose that (locks ignored), as on the dashboard.
+    const retirementNets = estimateRetirementNets(assets.map((a) => withValuation(a, settings)), settings, fx, (x) => assetGrossInBase(x, settings, fx, prices));
     return {
         settings: {
             baseCurrency: base,
@@ -234,8 +261,16 @@ export function toZakatInput(args: {
             nisabStandard: settings.nisabStandard,
             madhab: settings.madhab,
             ...(Object.keys(userRates).length ? { userRates } : {}),
+            ...(metalPrices ? { metalPrices } : {}),
+            ...(settings.currencyValuation === 'zakat_date' ? { currencyValuation: 'zakat_date' as const } : {}),
         },
         assets: assets.map((a) => toZakatAsset(a, settings, rates, prices, retirementNets)),
-        liabilities: liabilities.map((l) => toZakatLiability(l, base, settings)).filter((l): l is ZakatLiabilityInput => l !== null),
+        liabilities: [
+            ...liabilities.map((l) => toZakatLiability(l, base, settings)).filter((l): l is ZakatLiabilityInput => l !== null),
+            // Interest must be given away in full, so it isn't the owner's wealth (lib/donations.ts).
+            ...(interest > 0
+                ? [{ id: INTEREST_LINE_ID, name: 'Interest to give away', kind: 'Other', total: { amount: interest, currency: base }, dueNow: true }]
+                : []),
+        ],
     };
 }

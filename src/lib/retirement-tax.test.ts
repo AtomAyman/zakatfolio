@@ -38,7 +38,7 @@ describe('retirement tax', () => {
         expect(calls[0][0].map((a) => a.balance)).toEqual([10_000, 30_000]);
         expect(calls[0][1]).toMatchObject({ residence: { country: 'US', region: 'TX' }, usPerson: true, age: 40, annualIncome: 50_000 });
         expect(d.netZakatableWealth).toBeCloseTo(28_000);
-        const n = estimateRetirementNets([k401('a', 10_000)], us, prices.exchangeRates, (a) => a.grossValue).get('a')!;
+        const n = estimateRetirementNets([k401('a', 10_000)], us, prices.exchangeRates, (a) => a.grossValue, '2026-12-01').get('a')!;
         expect(n).toMatchObject({ approximate: false, netInBase: 7_000 });
         expect(n.source).toContain('IRS Rev. Proc. 2025-32');
     });

@@ -46,11 +46,57 @@ export class MetalPricesUnavailableError extends Error {
     }
 }
 
+// ─── Second source: gold-api.com (spot, free, no key) ─────
+
+type Quote = { price: number; time: string | null };
+
+async function goldApiQuote(symbol: 'XAU' | 'XAG'): Promise<Quote | null> {
+    try {
+        const res = await fetch(`https://api.gold-api.com/price/${symbol}`, { next: { revalidate: 300 } });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const price = Number(data?.price);
+        if (!Number.isFinite(price) || !(price > 0)) return null;
+        const t = typeof data?.updatedAt === 'string' && !Number.isNaN(Date.parse(data.updatedAt)) ? new Date(data.updatedAt).toISOString() : null;
+        return { price, time: t };
+    } catch {
+        return null;
+    }
+}
+
+/** Futures vs spot plus a little lag; beyond this one of the sources is wrong. */
+export const METAL_TOLERANCE = { gold: 0.04, silver: 0.07 } as const;
+
+/**
+ * One metal's price from Yahoo (futures) and gold-api.com (spot). Both: they
+ * must agree, else there is no price (we can't tell which is wrong, and a wrong
+ * one can move someone across the Nisab). One: that one. None: null.
+ */
+export function pickMetalQuote(metal: 'gold' | 'silver', yahoo: Quote | null, spot: Quote | null): Quote | null {
+    if (yahoo && spot) {
+        const diff = Math.abs(yahoo.price - spot.price) / spot.price;
+        if (diff > METAL_TOLERANCE[metal]) {
+            console.error(`Metal prices disagree: ${metal} Yahoo ${yahoo.price} vs gold-api.com ${spot.price} (${(diff * 100).toFixed(1)}%)`);
+            return null;
+        }
+        return yahoo;
+    }
+    return yahoo ?? spot;
+}
+
 async function fetchMetalPrices(): Promise<{ goldPerGram: number; silverPerGram: number; asOf: string }> {
     const TROY_OZ_TO_GRAMS = 31.1035;
 
-    // Gold futures (GC=F) and Silver futures (SI=F) on Yahoo Finance
-    const [gold, silver] = await Promise.all([yahooQuoteWithTime('GC=F'), yahooQuoteWithTime('SI=F')]);
+    // Gold futures (GC=F) and silver futures (SI=F) on Yahoo Finance, checked
+    // against (or replaced by, when Yahoo fails) gold-api.com spot prices.
+    const [yGold, ySilver, sGold, sSilver] = await Promise.all([
+        yahooQuoteWithTime('GC=F'),
+        yahooQuoteWithTime('SI=F'),
+        goldApiQuote('XAU'),
+        goldApiQuote('XAG'),
+    ]);
+    const gold = pickMetalQuote('gold', yGold, sGold);
+    const silver = pickMetalQuote('silver', ySilver, sSilver);
 
     // Nisab depends on these prices, so a missing one is an error, never an old
     // hard-coded figure: a stale price can put someone on the wrong side of Nisab.

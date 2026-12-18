@@ -21,10 +21,12 @@ import type {
     Settings,
 } from '../types';
 import { DEFAULT_SETTINGS } from '../types';
+import { ACCOUNT_TYPES } from '../accounts';
 
 /** Bump when the layout changes; older sheets are upgraded on next load. */
 /** v5 = v4 (onboarding, rate locks, filings) + v3 from the rules branch (ownership, calculation rules). */
-export const SCHEMA_VERSION = 5;
+/** v6 = v5 + the backend's 33 account types and their details, metal fineness, birth month, US person, own metal prices, currency valuation. */
+export const SCHEMA_VERSION = 6;
 
 export type ColumnType = 'string' | 'number' | 'money' | 'percent' | 'year' | 'boolean' | 'enum' | 'date';
 
@@ -97,6 +99,13 @@ const RETIREMENT_ACCOUNT_OPTIONS = opts([
     ['NonTaxable_Roth', 'Roth'],
     ['NonTaxable_TFSA', 'TFSA'],
     ['NonTaxable_Brokerage', 'Brokerage'],
+]);
+
+const ACCOUNT_TYPE_OPTIONS: EnumOption[] = ACCOUNT_TYPES.map((a) => ({ value: a.type, label: `${a.label} (${a.country})` }));
+
+const CURRENCY_VALUATION_OPTIONS = opts([
+    ['locked', 'Rate when added'],
+    ['zakat_date', 'Rate on Zakat date'],
 ]);
 
 const CRYPTO_INTENT_OPTIONS = opts([
@@ -264,6 +273,12 @@ export const SETTINGS_TAB: TabSchema = {
         { key: 'debtRule', header: 'Debts Deducted', type: 'enum', options: DEBT_RULE_OPTIONS },
         { key: 'hawlPausedSince', header: 'Zakat Year Paused Since', type: 'date' },
         { key: 'nisabDropReportedOn', header: 'Below Nisab Reported', type: 'date' },
+        // v6: the backend engine's tax profile, own metal prices and currency valuation
+        { key: 'birthMonth', header: 'Birth Month (YYYY-MM)', type: 'string' },
+        { key: 'usPerson', header: 'US Citizen or Green Card', type: 'boolean' },
+        { key: 'goldPricePerGram', header: 'My Gold Price per Gram', type: 'money' },
+        { key: 'silverPricePerGram', header: 'My Silver Price per Gram', type: 'money' },
+        { key: 'currencyValuation', header: 'Other Currencies Valued At', type: 'enum', options: CURRENCY_VALUATION_OPTIONS },
     ],
 };
 
@@ -296,6 +311,18 @@ export const ASSETS_TAB: TabSchema = {
         { key: 'netZakatableValue', header: 'Zakatable (base currency)', legacy: ['Net_Zakatable_Value'], type: 'money' },
         { key: 'retirementAccountType', header: 'Retirement Account', legacy: ['Retirement_Account_Type'], type: 'enum', options: RETIREMENT_ACCOUNT_OPTIONS },
         { key: 'earnsInterest', header: 'Earns Interest', type: 'boolean' },
+        // v6: exact account type and the details its tax estimate uses
+        { key: 'accountType', header: 'Account Type', type: 'enum', options: ACCOUNT_TYPE_OPTIONS },
+        { key: 'accountUnvested', header: 'Unvested Amount', type: 'money' },
+        { key: 'accountContributions', header: 'Contributions', type: 'money' },
+        { key: 'accountGrantsToRepay', header: 'Grants to Repay', type: 'money' },
+        { key: 'accountQualifyingUse', header: 'For Qualifying Use', type: 'boolean' },
+        { key: 'accountSeparatedAt55', header: 'Left Employer at 55+', type: 'boolean' },
+        { key: 'accountSimpleFirstTwoYears', header: 'SIMPLE IRA Under 2 Years', type: 'boolean' },
+        { key: 'accountLocked', header: 'Cannot Withdraw', type: 'boolean' },
+        { key: 'accountInHand', header: 'Plan Payout Quote', type: 'money' },
+        { key: 'accountNotMine', header: 'Belongs to Someone Else', type: 'boolean' },
+        { key: 'fineness', header: 'Fineness (0-1)', type: 'number' },
         // v4: evidence for a figure taken from filings
         { key: 'filingsMethod', header: 'Filings Method', type: 'enum', options: FILINGS_METHOD_OPTIONS },
         { key: 'filingPeriodEnd', header: 'Balance Sheet Date', type: 'date' },
@@ -436,6 +463,55 @@ export function columnForHeader(tab: TabSchema, header: CellValue): Column | und
     return tab.columns.find((c) => c.header === text || c.legacy?.includes(text));
 }
 
+const TRUE_WORDS = new Set(['true', 'yes', 'y', '1', 'x', '✓', '✔']);
+const FALSE_WORDS = new Set(['false', 'no', 'n', '0']);
+
+/**
+ * A number typed as text into the sheet: "1,250.50", "$1,250", "CAD 1250",
+ * "40%". Thousands commas, spaces, currency symbols and a 3-letter code are
+ * dropped; a trailing % is allowed in percent columns. Anything else (e.g.
+ * "1.250,50" or "about 500") is NaN, never a guess.
+ */
+export function parseNumberText(text: string, percent = false): number {
+    let t = text.trim().replace(/[\s\u00a0]/g, '');
+    t = t.replace(/^[A-Za-z]{3}(?=[-\d$€£¥₹₨.])/, '').replace(/(?<=\d)[A-Za-z]{3}$/, '');
+    t = t.replace(/[$€£¥₹₨]/g, '');
+    if (percent) t = t.replace(/%$/, '');
+    // Commas only as thousands separators (1,234 or 1,234,567.89).
+    if (t.includes(',')) {
+        if (!/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return NaN;
+        t = t.replace(/,/g, '');
+    }
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
+    return Number(t);
+}
+
+/** A cell the app can't read, or reads in a way that is probably not what was meant. */
+export interface CellIssue {
+    /** Tab title, e.g. "Assets". */
+    tab: string;
+    /** Row number as shown in Google Sheets (header is row 1). */
+    row: number;
+    /** Column header, e.g. "Value". */
+    column: string;
+    /** The cell as it is in the sheet. */
+    value: string;
+    problem: 'unreadable' | 'fraction_percent';
+}
+
+/**
+ * Whether a non-empty cell has a problem: it can't be read at all (the app
+ * would treat it as empty), or it's a percent between 0 and 1, which is how
+ * Google Sheets stores "40%" typed into a cell (0.4), not 40.
+ */
+export function cellProblem(column: Column, raw: CellValue): CellIssue['problem'] | null {
+    if (raw === null || raw === undefined || (typeof raw === 'string' && raw.trim() === '')) return null;
+    const v = parseCell(column, raw);
+    if (v === undefined) return 'unreadable';
+    if (column.type === 'percent' && typeof raw === 'number' && raw > 0 && raw < 1) return 'fraction_percent';
+    return null;
+}
+
 export function parseCell(column: Column, raw: CellValue): unknown {
     if (raw === null || raw === undefined) return undefined;
     const text = typeof raw === 'string' ? raw.trim() : raw;
@@ -453,16 +529,22 @@ export function parseCell(column: Column, raw: CellValue): unknown {
         case 'number':
         case 'money':
         case 'percent': {
-            const n = typeof text === 'number' ? text : Number(String(text).replace(/[,\s]/g, ''));
+            const n = typeof text === 'number' ? text : parseNumberText(String(text), column.type === 'percent');
             return Number.isFinite(n) ? n : undefined;
         }
         case 'year': {
             const n = Number(text);
             return Number.isFinite(n) ? String(Math.trunc(n)) : String(text);
         }
-        case 'boolean':
+        case 'boolean': {
             if (typeof text === 'boolean') return text;
-            return String(text).toLowerCase() === 'true';
+            if (typeof text === 'number') return text === 1 ? true : text === 0 ? false : undefined;
+            const b = String(text).trim().toLowerCase();
+            if (TRUE_WORDS.has(b)) return true;
+            if (FALSE_WORDS.has(b)) return false;
+            // Anything else ("maybe", a typo) is unreadable, not a silent "no".
+            return undefined;
+        }
         case 'enum': {
             const s = String(text).toLowerCase();
             const match = column.options?.find(
@@ -544,7 +626,10 @@ export function recordToRow(
     for (const column of tab.columns) {
         const index = map.indexByKey[column.key];
         if (index === undefined) continue;
-        row[index] = serializeCell(column, record[column.key]);
+        const value = record[column.key];
+        // No value in the app for a cell the app couldn't read: keep the user's text.
+        if ((value === undefined || value === null) && cellProblem(column, row[index]) === 'unreadable') continue;
+        row[index] = serializeCell(column, value);
     }
     // Trim trailing empties so we don't write past the user's data.
     while (row.length > 0 && row[row.length - 1] === null) row.pop();

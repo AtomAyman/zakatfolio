@@ -39,6 +39,8 @@ export interface ZakatSettingsInput {
     metalPrices?: { goldPerGram?: number; silverPerGram?: number };
     /** Base-currency value of one unit; wins over published rates. */
     userRates?: Record<string, number>;
+    /** Items in other currencies: at the rate locked when added (default) or the Zakat date's rate. */
+    currencyValuation?: 'locked' | 'zakat_date';
 }
 
 export type AssetKind =
