@@ -551,8 +551,44 @@ export function recordToRow(
     return row;
 }
 
+/** A cell with nothing in it. */
+function isEmptyCell(c: CellValue | undefined): boolean {
+    return c === null || c === undefined || String(c).trim() === '';
+}
+
+/**
+ * A cell that holds no data: empty, or an unticked checkbox. Sheets made by
+ * the first version of the app have FALSE written down whole checkbox columns,
+ * hundreds of rows past the last real entry.
+ */
+function holdsNothing(c: CellValue | undefined): boolean {
+    return isEmptyCell(c) || c === false || (typeof c === 'string' && c.trim().toLowerCase() === 'false');
+}
+
+/** A row that holds no data (unticked checkboxes count as nothing). */
 export function isBlankRow(row: CellValue[]): boolean {
-    return row.every((c) => c === null || c === undefined || String(c).trim() === '');
+    return row.every(holdsNothing);
+}
+
+/** A row with no cell set at all, not even an unticked checkbox. */
+export function isEmptyRow(row: CellValue[]): boolean {
+    return row.every(isEmptyCell);
+}
+
+/**
+ * A row that is not a record: blank, or blank apart from the ID and Zakat Year
+ * an earlier upgrade stamped onto rows of unticked checkboxes. Every record
+ * the app writes has a type, name and currency, so this never matches one.
+ */
+export function isEmptyRecordRow(tab: TabSchema, map: HeaderMap, row: CellValue[]): boolean {
+    const stamped = new Set<number>();
+    if (tab.keyField === 'id') {
+        for (const key of ['id', 'zakatYear']) {
+            const index = map.indexByKey[key];
+            if (index !== undefined) stamped.add(index);
+        }
+    }
+    return row.every((c, i) => stamped.has(i) || holdsNothing(c));
 }
 
 // ─── Records → app types (with defaults) ──────────────────
