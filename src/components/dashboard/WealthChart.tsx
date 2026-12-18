@@ -155,13 +155,17 @@ function FlowView({ flow, format, highlightZakat }: { flow: WealthFlow; format: 
     const [hover, setHover] = useState<string | null>(null);
 
     const W = 760;
-    const H = Math.max(260, 64 * flow.groups.length + 40);
-    const PAD_Y = 8;
+    const H = Math.max(340, 84 * flow.groups.length + 60);
+    const PAD_Y = 16;
     const NODE_W = 10;
     const LEFT_X = 170;
     const RIGHT_X = W - 190;
-    const GAP_L = 12;
-    const GAP_R = 18;
+    const GAP_L = 20;
+    const GAP_R = 24;
+    // A label is two lines (name, amount); keep them this far apart so small
+    // items next to each other don't overlap, and leave room below the last.
+    const LABEL_GAP = 36;
+    const LABEL_BELOW = 22;
 
     const layout = useMemo(() => {
         const total = flow.totalGross || 1;
@@ -205,8 +209,16 @@ function FlowView({ flow, format, highlightZakat }: { flow: WealthFlow; format: 
                 r.cursor += rw;
             }
         }
-        return { left, right, links, activeSinks, sinkTotals };
-    }, [flow, H]);
+        const spread = (centres: number[]) => {
+            const out: number[] = [];
+            for (const c of centres) out.push(out.length ? Math.max(c, out[out.length - 1] + LABEL_GAP) : c);
+            return out;
+        };
+        const leftLabels = spread(left.map((n) => n.y + n.h / 2));
+        const rightLabels = spread(activeSinks.map((s) => { const r = right.get(s.key)!; return r.y + r.h / 2; }));
+        const height = Math.max(H, ...leftLabels.map((y) => y + LABEL_BELOW), ...rightLabels.map((y) => y + LABEL_BELOW));
+        return { left, right, links, activeSinks, sinkTotals, leftLabels, rightLabels, height };
+    }, [flow, H, LABEL_GAP, LABEL_BELOW]);
 
     const mid = (LEFT_X + NODE_W + RIGHT_X) / 2;
     const path = (y0: number, y1: number) =>
@@ -214,7 +226,7 @@ function FlowView({ flow, format, highlightZakat }: { flow: WealthFlow; format: 
 
     return (
         <div ref={setBox} className="relative -mx-4 sm:mx-0 overflow-x-auto">
-            <svg viewBox={`0 0 ${W} ${H}`} className="block w-full min-w-[560px] h-auto" role="img" aria-label="How each asset splits into retained wealth, Zakat due and exempt amounts. The Breakdown view has the same figures as a table.">
+            <svg viewBox={`0 0 ${W} ${layout.height}`} className="block w-full min-w-[560px] h-auto" role="img" aria-label="How each asset splits into retained wealth, Zakat due and exempt amounts. The Breakdown view has the same figures as a table.">
                 {layout.links.map((l) => {
                     const isZakat = l.sink === 'zakat';
                     const dim = (hover && hover !== l.id) || (highlightZakat && !isZakat);
@@ -243,27 +255,28 @@ function FlowView({ flow, format, highlightZakat }: { flow: WealthFlow; format: 
                         />
                     );
                 })}
-                {layout.left.map((n) => (
+                {layout.left.map((n, i) => (
                     <g key={n.g.key}>
                         <rect x={LEFT_X} y={n.y} width={NODE_W} height={n.h} rx={2} style={{ fill: n.g.color }} />
-                        <text x={LEFT_X - 10} y={n.y + n.h / 2 - 7} textAnchor="end" className="fill-foreground text-[13px] font-medium">
+                        <text x={LEFT_X - 10} y={layout.leftLabels[i] - 7} textAnchor="end" className="fill-foreground text-[13px] font-medium">
                             {n.g.label}
                         </text>
-                        <text x={LEFT_X - 10} y={n.y + n.h / 2 + 10} textAnchor="end" className="fill-muted-foreground text-[12px] tabular-nums">
+                        <text x={LEFT_X - 10} y={layout.leftLabels[i] + 10} textAnchor="end" className="fill-muted-foreground text-[12px] tabular-nums">
                             {format(n.g.gross)}
                         </text>
                     </g>
                 ))}
-                {layout.activeSinks.map((s) => {
+                {layout.activeSinks.map((s, i) => {
                     const r = layout.right.get(s.key)!;
+                    const ly = layout.rightLabels[i];
                     const isZakat = s.key === 'zakat';
                     return (
                         <g key={s.key}>
                             <rect x={RIGHT_X} y={r.y} width={NODE_W} height={r.h} rx={2} style={{ fill: s.color }} />
-                            <text x={RIGHT_X + NODE_W + 10} y={r.y + r.h / 2 - 7} className={cn('text-[13px]', isZakat ? 'fill-brass-ink font-semibold' : 'fill-foreground font-medium')}>
+                            <text x={RIGHT_X + NODE_W + 10} y={ly - 7} className={cn('text-[13px]', isZakat ? 'fill-brass-ink font-semibold' : 'fill-foreground font-medium')}>
                                 {s.label}
                             </text>
-                            <text x={RIGHT_X + NODE_W + 10} y={r.y + r.h / 2 + 10} className="fill-muted-foreground text-[12px] tabular-nums">
+                            <text x={RIGHT_X + NODE_W + 10} y={ly + 10} className="fill-muted-foreground text-[12px] tabular-nums">
                                 {isZakat ? `${format(r.total)} · 2.5% of ${format(flow.totalZakatable)}` : format(r.total)}
                             </text>
                         </g>
