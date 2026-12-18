@@ -10,7 +10,7 @@ import HoldingLookup from '@/components/flow/HoldingLookup';
 import { lookupDate, percentOr } from '@/lib/format';
 import { describeLock } from '@/lib/zakat-data/currency';
 import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
-import { assetGrossInBase, ownershipFraction, resolveRules } from '@/lib/zakat-engine';
+import { assetGrossInBase, ownershipFraction, resolveRules, userMetalPrice } from '@/lib/zakat-engine';
 import {
     DollarSign,
     Trash2,
@@ -32,7 +32,6 @@ import {
     type AssetType,
     type StockHoldingType,
     type RetirementType,
-    type RetirementAccountType,
     type CryptoIntent,
     type ZakatMethod,
     type WeightUnit,
@@ -41,6 +40,8 @@ import {
     metalPricesKnown,
 } from '@/lib/types';
 import { estimateRetirementNets } from '@/lib/retirement-tax';
+import { accountTypeOf, accountTypeToLegacy } from '@/lib/accounts';
+import AccountFields, { accountFieldsOf, accountFormFrom, emptyAccountForm, type AccountFormValue } from '@/components/flow/AccountFields';
 import { v4 as uuid } from 'uuid';
 import YearSelector from '@/components/YearSelector';
 import MoneyInput from '@/components/ui/money-input';
@@ -110,6 +111,14 @@ const WEIGHT_UNITS: { value: WeightUnit; label: string; toGrams: number }[] = [
     { value: 'tola', label: 'Tola', toGrams: 11.6638038 },
 ];
 
+/** Silver purity: fine (999), Britannia (958), sterling (925), coin silver (900). */
+const SILVER_FINENESS = [
+    { value: 0.999, label: 'Fine 999' },
+    { value: 0.958, label: '958' },
+    { value: 0.925, label: 'Sterling 925' },
+    { value: 0.9, label: 'Coin 900' },
+];
+
 const GOLD_PURITIES = [
     { value: 24, label: '24k pure' },
     { value: 22, label: '22k' },
@@ -143,10 +152,11 @@ export default function AssetsPage() {
     const [weightInput, setWeightInput] = useState('');
     const [weightUnit, setWeightUnit] = useState<WeightUnit>('grams');
     const [goldPurity, setGoldPurity] = useState(24);
+    const [silverFineness, setSilverFineness] = useState(SILVER_FINENESS[0].value);
     const [stockHoldingType, setStockHoldingType] = useState<StockHoldingType>('Short_Term');
     const [zakatableAssetPercent, setZakatableAssetPercent] = useState('40');
     const [retirementType, setRetirementType] = useState<RetirementType>('Voluntary');
-    const [retirementAccountType, setRetirementAccountType] = useState<RetirementAccountType>('Taxable_401k');
+    const [account, setAccount] = useState<AccountFormValue>(() => emptyAccountForm(settings.country));
     const [zakatMethod, setZakatMethod] = useState<ZakatMethod>('Market');
     // Long-term holdings: ticker and the filings evidence behind the figure (if any)
     const [ticker, setTicker] = useState('');
@@ -163,15 +173,23 @@ export default function AssetsPage() {
 
     const isGoldSilver = newType === 'Gold' || newType === 'Silver';
 
+    // Value of the metal by weight in the base currency, as the engine works it out.
     const computedValue = useMemo(() => {
         if (!isGoldSilver || isETF || !weightInput) return null;
         const unitInfo = WEIGHT_UNITS.find((u) => u.value === weightUnit);
         if (!unitInfo) return null;
-        const grams = Number(weightInput) * unitInfo.toGrams;
-        const pricePerGram = newType === 'Gold' ? prices.goldPerGram : prices.silverPerGram;
-        const purityMult = newType === 'Gold' ? goldPurity / 24 : 1;
-        return grams * pricePerGram * purityMult;
-    }, [isGoldSilver, isETF, weightInput, weightUnit, goldPurity, newType, prices]);
+        const weightGrams = Number(weightInput) * unitInfo.toGrams;
+        if (!(weightGrams > 0)) return null;
+        const draft = {
+            id: 'preview', zakatYear: selectedYear, type: newType, name: '', currency: settings.baseCurrency || 'USD', grossValue: 0,
+            zakatMethod: 'Market', valuationPercent: 100, weightGrams,
+            ...(newType === 'Gold' ? { goldPurity } : { fineness: silverFineness }),
+            deductibleTaxPenalty: 0, netZakatableValue: 0,
+        } as Asset;
+        return assetGrossInBase(draft, settings, prices.exchangeRates, prices);
+    }, [isGoldSilver, isETF, weightInput, weightUnit, goldPurity, silverFineness, newType, prices, settings, selectedYear]);
+
+    const ownMetalPrice = isGoldSilver ? userMetalPrice(settings, newType === 'Gold' ? 'Gold' : 'Silver') : undefined;
 
     const formatCurrency = (n: number) =>
         new Intl.NumberFormat('en-US', {
@@ -189,10 +207,11 @@ export default function AssetsPage() {
         setWeightInput('');
         setWeightUnit('grams');
         setGoldPurity(24);
+        setSilverFineness(SILVER_FINENESS[0].value);
         setStockHoldingType('Short_Term');
         setZakatableAssetPercent('40');
         setRetirementType('Voluntary');
-        setRetirementAccountType('Taxable_401k');
+        setAccount(emptyAccountForm(settings.country));
         setZakatMethod('Market');
         setTicker('');
         setFilings({});
@@ -241,10 +260,11 @@ export default function AssetsPage() {
         setNewValuation(asset.valuationPercent.toString());
         setIsJewelry(asset.isJewelry || false);
         setIsETF(asset.isETF || false);
+        setSilverFineness(asset.type === 'Silver' && typeof asset.fineness === 'number' && asset.fineness > 0 && asset.fineness <= 1 ? asset.fineness : 1);
         setStockHoldingType(asset.stockHoldingType || 'Short_Term');
         setZakatableAssetPercent((asset.zakatableAssetPercent ?? 40).toString());
         setRetirementType(asset.retirementType || 'Voluntary');
-        setRetirementAccountType(asset.retirementAccountType || 'Taxable_401k');
+        setAccount(accountFormFrom(asset, accountTypeOf(asset, settings.country), settings.country));
         setZakatMethod(asset.zakatMethod || 'Market');
         setTicker(asset.ticker || '');
         setFilings({ filingsMethod: asset.filingsMethod, filingPeriodEnd: asset.filingPeriodEnd, filingAccession: asset.filingAccession });
@@ -305,12 +325,14 @@ export default function AssetsPage() {
                     : zakatMethod === 'Passive_Proxy' ? 30
                         : zakatMethod === 'Commodity_ETF' ? 100
                             : percentOr(newValuation, 100)
-                    : percentOr(newValuation, 100),
+                    // Shares bought to sell count in full (both engines): no % to save.
+                    : newType === 'Stock' ? 100 : percentOr(newValuation, 100),
             isJewelry: isGoldSilver ? isJewelry : undefined,
             isETF: isGoldSilver ? isETF : undefined,
             weightGrams: isGoldSilver && !isETF ? weightGrams : undefined,
             weightUnit: isGoldSilver && !isETF ? weightUnit : undefined,
             goldPurity: newType === 'Gold' ? goldPurity : undefined,
+            fineness: newType === 'Silver' && !isETF ? silverFineness : undefined,
             stockHoldingType: newType === 'Stock' ? stockHoldingType : undefined,
             ticker: newType === 'Stock' && ticker.trim() ? ticker.trim().toUpperCase() : undefined,
             ...(newType === 'Stock' && stockHoldingType === 'Long_Term' && zakatMethod === 'Filings' ? filings : {}),
@@ -326,7 +348,10 @@ export default function AssetsPage() {
                         : undefined,
             retirementType: newType === 'Retirement' ? retirementType : undefined,
             retirementAccountType: newType === 'Retirement' && retirementType === 'Voluntary'
-                ? retirementAccountType : undefined,
+                ? accountTypeToLegacy(account.accountType) : undefined,
+            ...(newType === 'Retirement' && retirementType === 'Voluntary'
+                ? accountFieldsOf(account)
+                : { accountType: undefined, accountUnvested: undefined, accountContributions: undefined, accountGrantsToRepay: undefined, accountQualifyingUse: undefined, accountSeparatedAt55: undefined, accountSimpleFirstTwoYears: undefined, accountLocked: undefined, accountInHand: undefined, accountNotMine: undefined }),
             cryptoIntent: newType === 'Crypto' ? cryptoIntent : undefined,
             debtStrength: newType === 'Debt_Receivable' ? debtStrength : undefined,
             earnsInterest: canEarnInterest ? earnsInterest : undefined,
@@ -397,7 +422,7 @@ export default function AssetsPage() {
         if (asset.cryptoIntent === 'Platform_Token') bits.push('platform token, not zakatable');
         if (asset.type === 'Real_Estate') bits.push(asset.isForSale ? 'held to sell' : 'not for sale, not zakatable');
         if (asset.debtStrength) bits.push(`${asset.debtStrength.toLowerCase()} debt`);
-        if (asset.valuationPercent < 100) bits.push(`${asset.valuationPercent}% zakatable`);
+        if (asset.valuationPercent < 100 && ['Cash', 'Bank', 'Merchandise'].includes(asset.type)) bits.push(`${asset.valuationPercent}% zakatable`);
         if (asset.ownership === 'Joint') bits.push(`joint, my share ${Math.round(ownershipFraction(asset) * 100)}%${asset.coOwnerName ? ` with ${asset.coOwnerName}` : ''}`);
         const lock = describeLock(asset, settings.baseCurrency);
         if (lock) bits.push(`${asset.currency} ${asset.grossValue.toLocaleString()} at ${lock}`);
@@ -713,19 +738,37 @@ export default function AssetsPage() {
                                                     </div>
                                                 </div>
                                             )}
+                                            {newType === 'Silver' && (
+                                                <div>
+                                                    <label className="field-label">Purity</label>
+                                                    <div className="grid grid-cols-4 gap-2">
+                                                        {SILVER_FINENESS.map((p) => (
+                                                            <button key={p.value} type="button" onClick={() => setSilverFineness(p.value)}
+                                                                className={`px-2 py-2 rounded-lg text-[13px] font-medium transition-all ${silverFineness === p.value
+                                                                    ? 'border border-primary bg-primary/8 font-medium text-foreground'
+                                                                    : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
+                                                            >{p.label}</button>
+                                                        ))}
+                                                    </div>
+                                                    <p className="field-help">Only the pure silver counts: sterling is 92.5% silver.</p>
+                                                </div>
+                                            )}
                                             {computedValue !== null && (
                                                 <div className="mt-4 rounded-lg border border-border px-4 py-3">
                                                     <p className="text-[13px] text-muted-foreground">Worth today</p>
                                                     <p className="text-total font-medium tabular-nums text-foreground">
-                                                        {metalPricesKnown(prices)
-                                                            ? `$${computedValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+                                                        {ownMetalPrice !== undefined || metalPricesKnown(prices)
+                                                            ? formatCurrency(computedValue)
                                                             : '—'}
                                                     </p>
                                                     <p className="field-help">
-                                                        {!metalPricesKnown(prices)
+                                                        {ownMetalPrice !== undefined
+                                                            ? `Your price: ${formatCurrency(ownMetalPrice)}/g of pure ${newType === 'Gold' ? 'gold' : 'silver'} (Settings)`
+                                                            : !metalPricesKnown(prices)
                                                             ? 'Today’s price hasn’t loaded. The weight is saved and valued once it does.'
-                                                            : newType === 'Gold' ? `Gold $${prices.goldPerGram.toFixed(2)}/g` : `Silver $${prices.silverPerGram.toFixed(2)}/g`}
+                                                            : newType === 'Gold' ? `Gold US$${prices.goldPerGram.toFixed(2)}/g` : `Silver US$${prices.silverPerGram.toFixed(2)}/g`}
                                                         {newType === 'Gold' && goldPurity < 24 && ` · ${goldPurity}k (${((goldPurity / 24) * 100).toFixed(0)}% pure)`}
+                                                        {newType === 'Silver' && silverFineness < 1 && ` · ${(silverFineness * 1000).toFixed(0)} (${(silverFineness * 100).toFixed(1)}% pure)`}
                                                     </p>
                                                 </div>
                                             )}
@@ -891,7 +934,7 @@ export default function AssetsPage() {
                                             className={`h-11 px-3 rounded-lg text-[13px] transition-all ${retirementType === 'Voluntary'
                                                 ? 'border border-primary bg-primary/8 font-medium text-foreground'
                                                 : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'}`}
-                                        >Voluntary (401k/IRA)</button>
+                                        >Voluntary (401(k), IRA, RRSP, ISA…)</button>
                                     </div>
                                     {retirementType === 'Mandatory' && (
                                         <p className="text-[13px] leading-5 text-muted-foreground border-l-2 border-warning/50 pl-3">
@@ -900,78 +943,30 @@ export default function AssetsPage() {
                                     )}
                                     {retirementType === 'Voluntary' && (
                                         <>
-                                            {/* Account Type */}
-                                            <label className="field-label">Account type</label>
-                                            <div className="grid grid-cols-2 gap-2">
-                                                {([
-                                                    { val: 'Taxable_401k' as RetirementAccountType, label: '401(k) / IRA', tag: 'Taxable' },
-                                                    { val: 'Taxable_RRSP' as RetirementAccountType, label: 'RRSP (Canada)', tag: 'Taxable' },
-                                                    { val: 'NonTaxable_Roth' as RetirementAccountType, label: 'Roth IRA', tag: 'Tax-Free' },
-                                                    { val: 'NonTaxable_TFSA' as RetirementAccountType, label: 'TFSA (Canada)', tag: 'Tax-Free' },
-                                                    { val: 'NonTaxable_Brokerage' as RetirementAccountType, label: 'Brokerage', tag: 'Tax-Free' },
-                                                ]).map((a) => (
-                                                    <button key={a.val} type="button"
-                                                        onClick={() => setRetirementAccountType(a.val)}
-                                                        className={`p-2.5 rounded-lg text-left transition-all ${
-                                                            retirementAccountType === a.val
-                                                                ? a.val.startsWith('Taxable')
-                                                                    ? 'border border-primary bg-primary/8 font-medium text-foreground'
-                                                                    : 'border border-primary bg-primary/8 font-medium text-foreground'
-                                                                : 'border border-border text-muted-foreground hover:bg-accent hover:text-foreground'
-                                                        }`}
-                                                    >
-                                                        <p className="text-[13px]">{a.label}</p>
-                                                        <p className={`text-[11px] mt-0.5 font-normal text-muted-foreground`}>{a.tag}</p>
-                                                    </button>
-                                                ))}
-                                            </div>
+                                            <AccountFields
+                                                value={account}
+                                                onChange={setAccount}
+                                                country={settings.country}
+                                                currency={newCurrency}
+                                                formatMoney={formatCurrency}
+                                                estimate={(() => {
+                                                    const draft: Asset = {
+                                                        id: editingAsset?.id ?? 'preview', zakatYear: selectedYear, type: 'Retirement', name: '',
+                                                        currency: newCurrency, grossValue: Number(newValue) || 0, zakatMethod: 'Market', valuationPercent: 100,
+                                                        retirementType: 'Voluntary', ...accountFieldsOf(account), deductibleTaxPenalty: 0, netZakatableValue: 0,
+                                                    };
+                                                    if (!(draft.grossValue > 0)) return undefined;
+                                                    const gross = assetGrossInBase(draft, settings, prices.exchangeRates, prices);
+                                                    return estimateRetirementNets([draft], settings, prices.exchangeRates, () => gross, lookupDate(selectedYear)).get(draft.id);
+                                                })()}
+                                            />
 
-                                            {/* Tax Preview for taxable accounts */}
-                                            {retirementAccountType?.startsWith('Taxable') && (
-                                                <div className="rounded-lg bg-secondary/40 border border-border p-3 space-y-1">
-                                                    <p className="text-[11px] font-medium text-foreground">If you cashed it out today</p>
-                                                    {(() => {
-                                                        const draft: Asset = {
-                                                            id: editingAsset?.id ?? 'preview', zakatYear: selectedYear, type: 'Retirement', name: '',
-                                                            currency: newCurrency, grossValue: Number(newValue) || 0, zakatMethod: 'Market', valuationPercent: 100,
-                                                            retirementType: 'Voluntary', retirementAccountType, deductibleTaxPenalty: 0, netZakatableValue: 0,
-                                                        };
-                                                        const gross = assetGrossInBase(draft, settings, prices.exchangeRates, prices);
-                                                        const est = estimateRetirementNets([draft], settings, prices.exchangeRates, () => gross).get(draft.id);
-                                                        if (!est) return null;
-                                                        return (
-                                                            <>
-                                                                {est.lines.filter((l) => l.amount > 0).map((l) => (
-                                                                    <div key={l.label} className="flex justify-between gap-3 text-[11px]">
-                                                                        <span className="text-muted-foreground">{l.label}</span>
-                                                                        <span className="text-destructive tabular-nums">−{formatCurrency(l.amount)}</span>
-                                                                    </div>
-                                                                ))}
-                                                                <div className="flex justify-between text-[11px] font-semibold pt-1 border-t border-border">
-                                                                    <span className="text-foreground">In hand</span>
-                                                                    <span className="text-foreground tabular-nums">{formatCurrency(est.netInBase)}</span>
-                                                                </div>
-                                                                <p className="text-[13px] text-muted-foreground mt-1">
-                                                                    {est.approximate ? 'Estimate. ' : ''}{est.source}. Income, state/province and age are set in Settings.
-                                                                </p>
-                                                            </>
-                                                        );
-                                                    })()}
-                                                </div>
-                                            )}
-
-                                            {retirementAccountType && !retirementAccountType.startsWith('Taxable') && (
-                                                <p className="text-[10px] text-primary/60 bg-primary/5 p-2 rounded-lg">
-                                                    Tax-free account — full value is zakatable with no penalty deductions.
-                                                </p>
-                                            )}
-
-                                            <div className="mt-4">
+                                            {!account.notMine && <div className="mt-4">
                                                 <label className="field-label">Zakatable share, %</label>
                                                 <input type="number" value={zakatableAssetPercent} onChange={(e) => setZakatableAssetPercent(e.target.value)} placeholder="40"
                                                     className="field w-full"
                                                 />
-                                            </div>
+                                            </div>}
                                         </>
                                     )}
                                 </div>
@@ -1095,7 +1090,7 @@ export default function AssetsPage() {
                             <JointOwnershipFields value={joint} onChange={setJoint} kind="asset" />
 
                             {/* Valuation % */}
-                            {!isGoldSilver && newType !== 'Retirement' && newType !== 'Crypto' && newType !== 'Debt_Receivable' && newType !== 'Real_Estate' && (
+                            {!isGoldSilver && newType !== 'Retirement' && newType !== 'Stock' && newType !== 'Crypto' && newType !== 'Debt_Receivable' && newType !== 'Real_Estate' && (
                                 <div className="mt-4">
                                     <label className="field-label">Zakatable % (default 100%)</label>
                                     <input type="number" value={newValuation} onChange={(e) => setNewValuation(e.target.value)} placeholder="100"

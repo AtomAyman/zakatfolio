@@ -14,6 +14,10 @@ import { cn } from '@/lib/utils';
 import { Save, Check, ExternalLink, MapPin, Wrench, ShieldCheck } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import CalculationRules from '@/components/CalculationRules';
+import Switch from '@/components/ui/switch';
+import MoneyInput from '@/components/ui/money-input';
+import { ASSUMED_INCOME } from '@/lib/retirement-tax';
+import type { Settings } from '@/lib/types';
 import ReminderSetting from '@/components/ReminderSetting';
 
 export default function SettingsPage() {
@@ -308,8 +312,29 @@ export default function SettingsPage() {
                     </h2>
                 </div>
                 <p className="text-xs text-muted-foreground mb-5">
-                    Used for estimating early withdrawal penalties and marginal tax on retirement accounts (401k, RRSP).
+                    Used to estimate what you&apos;d have in hand from retirement and investment accounts (401(k), IRA, RRSP, ISA, pensions and more):
+                    income tax, early-withdrawal penalties and grant repayments, from the published tax tables.
                 </p>
+
+                {/* Country of tax residence */}
+                <div className="mb-5">
+                    <label className="field-label" htmlFor="tax-country">Where you pay tax</label>
+                    <select
+                        id="tax-country"
+                        value={settings.country ?? ''}
+                        onChange={(e) => updateSetting('country', (e.target.value || undefined) as Settings['country'])}
+                        className="field w-full"
+                    >
+                        <option value="">Not set</option>
+                        <option value="US">United States</option>
+                        <option value="CA">Canada</option>
+                        <option value="UK">United Kingdom</option>
+                        <option value="Other">Somewhere else</option>
+                    </select>
+                    {(!settings.country || settings.country === 'Other') && (
+                        <p className="field-help">Tax tables cover the US, Canada and the UK. Elsewhere, account values are a rough estimate.</p>
+                    )}
+                </div>
 
                 {/* Income Level */}
                 <div className="mb-5">
@@ -320,16 +345,17 @@ export default function SettingsPage() {
                             min={0}
                             max={500000}
                             step={5000}
-                            value={settings.incomeLevel ?? 75000}
+                            value={settings.incomeLevel ?? ASSUMED_INCOME}
                             onChange={(e) => updateSetting('incomeLevel', parseInt(e.target.value))}
                             className="flex-1 h-2 rounded-full appearance-none bg-secondary border border-border accent-primary cursor-pointer"
                         />
                         <span className="text-sm font-mono font-medium text-foreground min-w-[80px] text-right">
-                            ${((settings.incomeLevel ?? 75000) / 1000).toFixed(0)}k
+                            {settings.incomeLevel === undefined ? 'Not set' : `${(settings.incomeLevel / 1000).toFixed(0)}k`}
                         </span>
                     </div>
                     <p className="text-[13px] text-muted-foreground mt-2">
-                        This is used to estimate your marginal tax rate. It is not stored externally.
+                        Other income this year, in your local currency, to work out the tax on a withdrawal.
+                        {settings.incomeLevel === undefined && ` Until you set it, ${(ASSUMED_INCOME / 1000).toFixed(0)}k is assumed and account figures are marked as estimates.`}
                     </p>
                 </div>
 
@@ -368,37 +394,109 @@ export default function SettingsPage() {
                     </select>
                 </div>
 
-                {/* Retirement Age Toggle */}
-                <div>
-                    <label className="flex items-center gap-3 cursor-pointer group">
-                        <button
-                            onClick={() =>
-                                updateSetting('isUnderRetirementAge', !settings.isUnderRetirementAge)
-                            }
-                            className={`relative w-10 h-5 rounded-full transition-all border ${
-                                settings.isUnderRetirementAge
-                                    ? 'bg-primary border-primary'
-                                    : 'bg-secondary border-border'
-                            }`}
-                        >
-                            <div
-                                className={`absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-all ${
-                                    settings.isUnderRetirementAge ? 'left-[22px]' : 'left-0.5'
-                                }`}
-                            />
-                        </button>
+                {/* Age */}
+                <div className="mb-5">
+                    <label className="field-label" htmlFor="birth-month">Month and year you were born</label>
+                    <input
+                        id="birth-month"
+                        type="month"
+                        value={settings.birthMonth ?? ''}
+                        onChange={(e) => updateSetting('birthMonth', e.target.value || undefined)}
+                        className="field w-full"
+                    />
+                    <p className="field-help">
+                        Penalties end at different ages: 55 (rule of 55, UK pensions), 59½ (US), 60 (Lifetime ISA), 65 (HSA). Only used for those cut-offs.
+                    </p>
+                </div>
+
+                {!settings.birthMonth && (
+                    <div className="mb-5 flex items-start gap-3">
+                        <Switch
+                            checked={settings.isUnderRetirementAge !== false}
+                            onChange={(v) => updateSetting('isUnderRetirementAge', v)}
+                            label="Under retirement age"
+                            className="mt-0.5"
+                        />
                         <div>
-                            <p className="text-xs font-medium text-foreground transition-colors">
-                                Under retirement age (59½ in US / 65 in Canada)
-                            </p>
-                            <p className="text-[13px] text-muted-foreground mt-0.5">
-                                {settings.isUnderRetirementAge
-                                    ? 'Early withdrawal penalty will be applied to taxable retirement accounts'
-                                    : 'No early withdrawal penalty applied'}
+                            <p className="text-sm text-foreground">Under retirement age</p>
+                            <p className="field-help">
+                                Used only while your birth month isn&apos;t set.{' '}
+                                {settings.isUnderRetirementAge !== false
+                                    ? 'Early-withdrawal penalties are applied.'
+                                    : 'No early-withdrawal penalty is applied.'}
                             </p>
                         </div>
-                    </label>
+                    </div>
+                )}
+
+                {/* US person */}
+                <div className="flex items-start gap-3">
+                    <Switch
+                        checked={settings.usPerson ?? settings.country === 'US'}
+                        onChange={(v) => updateSetting('usPerson', v)}
+                        label="US citizen or green-card holder"
+                        className="mt-0.5"
+                    />
+                    <div>
+                        <p className="text-sm text-foreground">US citizen or green-card holder</p>
+                        <p className="field-help">The US taxes its citizens wherever they live, so withdrawals abroad can owe US tax too.</p>
+                    </div>
                 </div>
+            </section>
+
+            {/* Prices and other currencies */}
+            <section className="rounded-xl bg-card border border-border px-5 py-6 sm:px-7">
+                <h2 className="font-display text-[1.5rem] leading-none text-foreground mb-2">
+                    Prices and other currencies
+                </h2>
+                <p className="text-[15px] leading-6 text-muted-foreground mb-5">
+                    Leave the prices empty to use the published market price on your Zakat date.
+                </p>
+
+                <div className="grid gap-4 sm:grid-cols-2 mb-6">
+                    {(['Gold', 'Silver'] as const).map((metal) => {
+                        const key = metal === 'Gold' ? 'goldPricePerGram' : 'silverPricePerGram';
+                        const v = settings[key];
+                        return (
+                            <div key={metal}>
+                                <label className="field-label" htmlFor={key}>My {metal.toLowerCase()} price per gram (optional)</label>
+                                <MoneyInput
+                                    id={key}
+                                    currency={settings.baseCurrency || 'USD'}
+                                    value={v ?? ''}
+                                    placeholder="Market price"
+                                    onChange={(e) => {
+                                        const n = Number(e.target.value);
+                                        updateSetting(key, e.target.value.trim() !== '' && Number.isFinite(n) && n > 0 ? n : undefined);
+                                    }}
+                                />
+                                <p className="field-help">Per gram of pure {metal.toLowerCase()}, e.g. a local dealer&apos;s quote. Used for your Nisab and your {metal.toLowerCase()}.</p>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                <p className="text-xs font-semibold text-foreground mb-2">Amounts in other currencies are valued at</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                    {([
+                        { value: 'locked', label: 'The rate when you added them', desc: 'Each amount keeps the exchange rate saved when you entered it. The default.' },
+                        { value: 'zakat_date', label: 'The rate on your Zakat date', desc: 'Every amount is converted at the published rate for your Zakat date.' },
+                    ] as const).map((c) => {
+                        const active = (settings.currencyValuation ?? 'locked') === c.value;
+                        return (
+                            <button
+                                key={c.value}
+                                type="button"
+                                onClick={() => updateSetting('currencyValuation', c.value === 'locked' ? undefined : c.value)}
+                                className={`text-left p-3 rounded-lg transition-all ${active ? 'border border-primary bg-primary/8 ring-1 ring-primary' : 'bg-background border border-border hover:bg-accent'}`}
+                            >
+                                <p className="text-sm font-medium text-foreground">{c.label}</p>
+                                <p className="field-help">{c.desc}</p>
+                            </button>
+                        );
+                    })}
+                </div>
+                <p className="field-help mt-2">Which one the Guide intends is on our list of questions for the Muftī.</p>
             </section>
 
             {/* Data Storage & Backups */}

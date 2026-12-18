@@ -21,10 +21,12 @@ import type {
     Settings,
 } from '../types';
 import { DEFAULT_SETTINGS } from '../types';
+import { ACCOUNT_TYPES } from '../accounts';
 
 /** Bump when the layout changes; older sheets are upgraded on next load. */
 /** v5 = v4 (onboarding, rate locks, filings) + v3 from the rules branch (ownership, calculation rules). */
-export const SCHEMA_VERSION = 5;
+/** v6 = v5 + the backend's 33 account types and their details, metal fineness, birth month, US person, own metal prices, currency valuation. */
+export const SCHEMA_VERSION = 6;
 
 export type ColumnType = 'string' | 'number' | 'money' | 'percent' | 'year' | 'boolean' | 'enum' | 'date';
 
@@ -97,6 +99,13 @@ const RETIREMENT_ACCOUNT_OPTIONS = opts([
     ['NonTaxable_Roth', 'Roth'],
     ['NonTaxable_TFSA', 'TFSA'],
     ['NonTaxable_Brokerage', 'Brokerage'],
+]);
+
+const ACCOUNT_TYPE_OPTIONS: EnumOption[] = ACCOUNT_TYPES.map((a) => ({ value: a.type, label: `${a.label} (${a.country})` }));
+
+const CURRENCY_VALUATION_OPTIONS = opts([
+    ['locked', 'Rate when added'],
+    ['zakat_date', 'Rate on Zakat date'],
 ]);
 
 const CRYPTO_INTENT_OPTIONS = opts([
@@ -264,6 +273,12 @@ export const SETTINGS_TAB: TabSchema = {
         { key: 'debtRule', header: 'Debts Deducted', type: 'enum', options: DEBT_RULE_OPTIONS },
         { key: 'hawlPausedSince', header: 'Zakat Year Paused Since', type: 'date' },
         { key: 'nisabDropReportedOn', header: 'Below Nisab Reported', type: 'date' },
+        // v6: the backend engine's tax profile, own metal prices and currency valuation
+        { key: 'birthMonth', header: 'Birth Month (YYYY-MM)', type: 'string' },
+        { key: 'usPerson', header: 'US Citizen or Green Card', type: 'boolean' },
+        { key: 'goldPricePerGram', header: 'My Gold Price per Gram', type: 'money' },
+        { key: 'silverPricePerGram', header: 'My Silver Price per Gram', type: 'money' },
+        { key: 'currencyValuation', header: 'Other Currencies Valued At', type: 'enum', options: CURRENCY_VALUATION_OPTIONS },
     ],
 };
 
@@ -296,6 +311,18 @@ export const ASSETS_TAB: TabSchema = {
         { key: 'netZakatableValue', header: 'Zakatable (base currency)', legacy: ['Net_Zakatable_Value'], type: 'money' },
         { key: 'retirementAccountType', header: 'Retirement Account', legacy: ['Retirement_Account_Type'], type: 'enum', options: RETIREMENT_ACCOUNT_OPTIONS },
         { key: 'earnsInterest', header: 'Earns Interest', type: 'boolean' },
+        // v6: exact account type and the details its tax estimate uses
+        { key: 'accountType', header: 'Account Type', type: 'enum', options: ACCOUNT_TYPE_OPTIONS },
+        { key: 'accountUnvested', header: 'Unvested Amount', type: 'money' },
+        { key: 'accountContributions', header: 'Contributions', type: 'money' },
+        { key: 'accountGrantsToRepay', header: 'Grants to Repay', type: 'money' },
+        { key: 'accountQualifyingUse', header: 'For Qualifying Use', type: 'boolean' },
+        { key: 'accountSeparatedAt55', header: 'Left Employer at 55+', type: 'boolean' },
+        { key: 'accountSimpleFirstTwoYears', header: 'SIMPLE IRA Under 2 Years', type: 'boolean' },
+        { key: 'accountLocked', header: 'Cannot Withdraw', type: 'boolean' },
+        { key: 'accountInHand', header: 'Plan Payout Quote', type: 'money' },
+        { key: 'accountNotMine', header: 'Belongs to Someone Else', type: 'boolean' },
+        { key: 'fineness', header: 'Fineness (0-1)', type: 'number' },
         // v4: evidence for a figure taken from filings
         { key: 'filingsMethod', header: 'Filings Method', type: 'enum', options: FILINGS_METHOD_OPTIONS },
         { key: 'filingPeriodEnd', header: 'Balance Sheet Date', type: 'date' },

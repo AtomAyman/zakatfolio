@@ -76,7 +76,16 @@ export interface Settings {
   anniversaryHijri?: string; // "M-D" e.g. "9-1" for 1st Ramadan
   incomeLevel?: number; // annual income for marginal tax estimation
   stateProvince?: string; // US state or Canadian province code
-  isUnderRetirementAge?: boolean; // for early withdrawal penalty
+  isUnderRetirementAge?: boolean; // for early withdrawal penalty (used when birthMonth is unset)
+  /** YYYY-MM: gives the exact age for penalty cut-offs (59½, 55, 65, UK pension age). */
+  birthMonth?: string;
+  /** US citizen or green-card holder: taxed by the US wherever they live. Unset: true only when living in the US. */
+  usPerson?: boolean;
+  /** The user's own price per gram of pure gold / silver in the base currency (e.g. a dealer's quote). Wins over the market price. */
+  goldPricePerGram?: number;
+  silverPricePerGram?: number;
+  /** Items in other currencies: at the rate locked when added (default) or at the Zakat date's rate. [Confirm with Muftī] */
+  currencyValuation?: CurrencyValuation;
   // Set in onboarding (sheet layout v4)
   country?: Country;
   /** Opted in to Zakat-date reminder emails (sent once Phase 3 reminders ship). */
@@ -98,6 +107,7 @@ export interface Settings {
 }
 
 export type Country = 'CA' | 'US' | 'UK' | 'Other';
+export type CurrencyValuation = 'locked' | 'zakat_date';
 
 export const DEFAULT_SETTINGS: Settings = {
   madhab: 'Hanafi',
@@ -150,10 +160,26 @@ export interface Asset extends JointOwnership {
 
   // Retirement-specific
   retirementType?: RetirementType;
+  /** Older five choices; still written (closest match) so older app versions read it. */
   retirementAccountType?: RetirementAccountType;
+  /** The account's exact type (backend AccountType, 33 types; see lib/accounts.ts). Wins over retirementAccountType. */
+  accountType?: import('./accounts').EngineAccountType;
+  /** Optional account details the tax and penalty estimate uses, in the asset's currency. */
+  accountUnvested?: number;      // unvested employer contributions included in the value
+  accountContributions?: number; // contributions that come back tax- and penalty-free (Roth, 529, RESP, RDSP)
+  accountGrantsToRepay?: number; // government grants repaid on withdrawal (RESP, RDSP)
+  accountQualifyingUse?: boolean; // money will go to the account's qualifying use (home, education, medical)
+  accountSeparatedAt55?: boolean; // left the employer in or after the year of turning 55 (rule of 55)
+  accountSimpleFirstTwoYears?: boolean; // SIMPLE IRA opened less than two years ago
+  accountLocked?: boolean;       // the plan allows no withdrawal right now
+  accountInHand?: number;        // what the plan says you'd receive if you took it all out today
+  /** The account legally belongs to someone else (a child, a beneficiary, a spouse): not counted. */
+  accountNotMine?: boolean;
 
   // Gold/Silver-specific
   goldPurity?: number;        // 24, 22, 18
+  /** Purity as a fraction, e.g. 0.925 sterling silver. Used when no karat is set. */
+  fineness?: number;
   weightGrams?: number;       // weight stored in grams (converted from any unit)
   weightUnit?: WeightUnit;    // original input unit
   isJewelry?: boolean;

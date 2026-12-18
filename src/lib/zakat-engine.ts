@@ -19,7 +19,7 @@ import {
     DEFAULT_JOINT_SHARE,
     metalPricesKnown,
 } from './types';
-import { estimateRetirementNets, isTaxedOnWithdrawal, type RetirementNet } from './retirement-tax';
+import { estimateRetirementNets, usesWithdrawalEstimate, type RetirementNet } from './retirement-tax';
 import { checkRates, effectiveRates, itemToBase, lockedRateInto } from './zakat-data/currency';
 
 // ─── Constants ────────────────────────────────────────────
@@ -184,6 +184,8 @@ export interface AssetNetValue {
     retirementTax?: RetirementNet;
     /** Retirement approach B: worked out now, paid when the money is taken out. Not in netZakatable. */
     deferredZakatable?: number;
+    /** Why nothing is Zakatable this year (locked account, someone else's account). */
+    excludedReason?: string;
 }
 
 /** A long-term holding set to use filings whose figure hasn't been found or entered. */
@@ -196,6 +198,39 @@ export function isPendingHolding(asset: Asset): boolean {
     );
 }
 
+/** Gold by karat (18K = 0.75), else the fineness typed (sterling silver 0.925), else pure. */
+export function metalPurity(asset: Pick<Asset, 'type' | 'goldPurity' | 'fineness'>): number {
+    if (asset.type === 'Gold' && typeof asset.goldPurity === 'number' && asset.goldPurity > 0 && asset.goldPurity <= 24) return asset.goldPurity / 24;
+    const f = asset.fineness;
+    if (typeof f === 'number' && Number.isFinite(f) && f > 0 && f <= 1) return f;
+    // Older rows: a karat saved on a non-gold item still counts as before.
+    if (typeof asset.goldPurity === 'number' && asset.goldPurity > 0 && asset.goldPurity <= 24) return asset.goldPurity / 24;
+    return 1;
+}
+
+/** The user's own price per gram of pure metal, in the base currency, when set. */
+export function userMetalPrice(settings: Pick<Settings, 'goldPricePerGram' | 'silverPricePerGram'>, metal: 'Gold' | 'Silver'): number | undefined {
+    const v = metal === 'Gold' ? settings.goldPricePerGram : settings.silverPricePerGram;
+    return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : undefined;
+}
+
+/** The Nisab in the base currency: the user's own metal price when set, else the market price. */
+export function nisabFor(settings: Pick<Settings, 'nisabStandard' | 'baseCurrency' | 'goldPricePerGram' | 'silverPricePerGram'>, prices: PriceData): number {
+    const own = userMetalPrice(settings, settings.nisabStandard === 'Gold' ? 'Gold' : 'Silver');
+    if (own !== undefined) return (settings.nisabStandard === 'Gold' ? NISAB_GOLD_GRAMS : NISAB_SILVER_GRAMS) * own;
+    return calculateNisab(settings.nisabStandard, prices, settings.baseCurrency);
+}
+
+const LOCK_FIELDS = ['lockedRate', 'lockedRateTo', 'lockedRateDate', 'lockedRateSource', 'lockedRateOfficial', 'lockedRateNote'] as const;
+
+/** With "value other currencies at the Zakat date's rate", locks are ignored. */
+export function withValuation<T extends object>(item: T, settings: Pick<Settings, 'currencyValuation'>): T {
+    if (settings.currencyValuation !== 'zakat_date') return item;
+    const out = { ...item } as Record<string, unknown>;
+    for (const k of LOCK_FIELDS) delete out[k];
+    return out as T;
+}
+
 /** An asset's full value in the base currency (gold/silver by weight at today's price). */
 export function assetGrossInBase(
     asset: Asset,
@@ -204,10 +239,13 @@ export function assetGrossInBase(
     prices?: PriceData
 ): number {
     if ((asset.type === 'Gold' || asset.type === 'Silver') && !asset.isETF && asset.weightGrams && prices) {
-        // Calculate value from weight × live price
+        // Weight × purity × price per gram of pure metal.
+        const purity = metalPurity(asset);
+        // The user's own price (e.g. a dealer's quote) is already in the base currency.
+        const own = userMetalPrice(settings, asset.type);
+        if (own !== undefined) return nonNegative(asset.weightGrams * purity * own);
         const pricePerGram = asset.type === 'Gold' ? prices.goldPerGram : prices.silverPerGram;
-        const purityMultiplier = asset.goldPurity ? asset.goldPurity / 24 : 1; // e.g. 18K = 0.75
-        const valueInUSD = asset.weightGrams * pricePerGram * purityMultiplier;
+        const valueInUSD = asset.weightGrams * pricePerGram * purity;
         // Convert USD to base currency
         // No base-currency rate: 0 (the base currency is listed as missing), never 1:1.
         const usdToBase = usdToBaseRate(exchangeRates, settings.baseCurrency);
@@ -228,6 +266,7 @@ export function calculateAssetNetValue(
     retirementNets?: Map<string, RetirementNet>
 ): AssetNetValue {
     const rules = resolveRules(settings);
+    asset = withValuation(asset, settings);
     // The user's own rates (Settings → My Exchange Rates) count alongside the published ones.
     exchangeRates = effectiveRates(exchangeRates, settings.fxRates, settings.baseCurrency);
     const grossInBase = assetGrossInBase(asset, settings, exchangeRates, prices);
@@ -238,25 +277,35 @@ export function calculateAssetNetValue(
             // Mandatory retirement (pension, cash balance): NOT zakatable until received
             return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase };
         }
-        // Voluntary (401k, IRA, RRSP, Roth, TFSA, Brokerage)
+        // Legally someone else's (a child's UTMA or Coverdell, an RDSP beneficiary's,
+        // a spouse's spousal RRSP): not the user's wealth (methodology accounts §8).
+        if (asset.accountNotMine) {
+            return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase, excludedReason: 'Belongs to someone else (a child, beneficiary or spouse): not counted in your Zakat.' };
+        }
+        // Voluntary accounts (401(k), IRA, RRSP, Roth, TFSA, ISA, pensions, brokerage...)
         const underAge = settings.isUnderRetirementAge !== false;
 
-        // Approach C: not due while a withdrawal penalty would apply.
-        if (rules.retirementApproach === 'Penalty_Free' && underAge) {
-            return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase };
+        // What you'd have in hand after tax, penalties and grant repayments, from the
+        // backend's account rules (33 account types; rough fallback until loaded).
+        let retirementTax: RetirementNet | undefined;
+        if (usesWithdrawalEstimate(asset, settings)) {
+            retirementTax = (retirementNets ?? estimateRetirementNets([asset], settings, exchangeRates, () => grossInBase)).get(asset.id);
+        }
+        const penalty = retirementTax ? retirementTax.penalty : underAge;
+
+        // Locked (no withdrawal right at all), methodology accounts §7: not due under
+        // A or C; under B worked out now and paid on access.
+        const locked = retirementTax?.locked === true;
+
+        // Approach C: not due while a withdrawal penalty would apply (or while locked).
+        if (rules.retirementApproach === 'Penalty_Free' && (penalty || locked)) {
+            return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase, retirementTax, excludedReason: locked ? retirementTax?.lockedReason : undefined };
         }
 
         const zakatablePercent = clampPercent(asset.zakatableAssetPercent, 40);
-        let effectiveGross = grossInBase;
-        let retirementTax: RetirementNet | undefined;
-
-        // Taxed on withdrawal (401k, RRSP): what you'd have after tax and any
-        // penalty, from the published 2026 tables (rough fallback until loaded).
-        if (isTaxedOnWithdrawal(asset)) {
-            retirementTax = (retirementNets ?? estimateRetirementNets([asset], settings, exchangeRates, () => grossInBase)).get(asset.id);
-            if (retirementTax) effectiveGross = retirementTax.netInBase;
-        }
-        // Non-taxable accounts: full value, no deductions
+        // A locked account's in-hand value is what it would be once accessible:
+        // the balance less tax, worked out by the estimate without the lock.
+        const effectiveGross = retirementTax && !locked ? retirementTax.netInBase : grossInBase;
 
         // Holdings (the Guide): the Zakatable part of what's inside, after the
         // cost of withdrawing. Accessible: all of what you could withdraw.
@@ -267,6 +316,9 @@ export function calculateAssetNetValue(
         // Approach B: worked out now, paid when you get access.
         if (rules.retirementApproach === 'Deferred') {
             return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase, deferredZakatable: netZakatable, retirementTax };
+        }
+        if (locked) {
+            return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase, retirementTax, excludedReason: retirementTax?.lockedReason ?? 'Locked: not due this year.' };
         }
         return { deductible: grossInBase - netZakatable, netZakatable, computedGrossInBase: grossInBase, retirementTax };
     }
@@ -367,7 +419,10 @@ export function calculateDashboard(
     // Published rates plus the user's own. A currency with neither converts to 0
     // and is listed in missingRates, so the total is never a 1:1 guess.
     prices = { ...prices, exchangeRates: effectiveRates(prices.exchangeRates, settings.fxRates, settings.baseCurrency) };
-    const nisabThreshold = calculateNisab(settings.nisabStandard, prices, settings.baseCurrency);
+    assets = assets.map((a) => withValuation(a, settings));
+    liabilities = liabilities.map((l) => withValuation(l, settings));
+    const nisabThreshold = nisabFor(settings, prices);
+    const ownNisabPrice = userMetalPrice(settings, settings.nisabStandard === 'Gold' ? 'Gold' : 'Silver') !== undefined;
     const usedCurrencies = [
         ...assets
             .filter((a) => !((a.type === 'Gold' || a.type === 'Silver') && !a.isETF && a.weightGrams) && a.grossValue)
@@ -448,7 +503,7 @@ export function calculateDashboard(
     const netZakatableWealth = Math.max(0, totalNetZakatableAssets - liabilityDeduction - interestDeduction);
     // Without live metal prices Nisab is unknown: don't say Zakat is or isn't due.
     // A base currency with no rate also leaves Nisab unknown (never priced 1:1).
-    const pricesMissing = !metalPricesKnown(prices) || !Number.isFinite(nisabThreshold);
+    const pricesMissing = (!ownNisabPrice && !metalPricesKnown(prices)) || !Number.isFinite(nisabThreshold);
     const isAboveNisab = !pricesMissing && netZakatableWealth >= nisabThreshold;
     const zakatDue = isAboveNisab ? netZakatableWealth * zakatRate : 0;
 

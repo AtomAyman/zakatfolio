@@ -16,9 +16,9 @@ const SETTING_LABELS: Record<PresetSetting, string> = {
 interface Choice<T extends string> { value: T; label: string; desc: string }
 
 const RETIREMENT_APPROACHES: Choice<RetirementApproach>[] = [
-    { value: 'Yearly', label: 'Pay every year', desc: 'Voluntary accounts (401k, IRA, RRSP) are Zakatable yearly. The Guide’s default.' },
+    { value: 'Yearly', label: 'Pay every year', desc: 'Voluntary accounts (401(k), IRA, RRSP, ISA and others) are Zakatable yearly. The Guide’s default.' },
     { value: 'Deferred', label: 'Note it yearly, pay on access', desc: 'Worked out every year and shown, but paid when you take the money out.' },
-    { value: 'Penalty_Free', label: 'Not until penalty-free', desc: 'No Zakat while an early-withdrawal penalty applies (uses “Under retirement age” below).' },
+    { value: 'Penalty_Free', label: 'Not until penalty-free', desc: 'No Zakat on an account while an early-withdrawal penalty or charge applies to it, or while it’s locked (uses your age below).' },
 ];
 
 const RETIREMENT_BASES: Choice<RetirementBasis>[] = [
