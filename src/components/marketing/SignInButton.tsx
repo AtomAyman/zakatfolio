@@ -32,7 +32,8 @@ export function SignedInRedirect() {
     const { data: session } = useSession();
     const router = useRouter();
     useEffect(() => {
-        if (session) router.replace('/dashboard');
+        // "/?site" (the app's "Zakatfolio website" link) shows the landing page signed in.
+        if (session && !new URLSearchParams(window.location.search).has('site')) router.replace('/dashboard');
     }, [session, router]);
     return null;
 }

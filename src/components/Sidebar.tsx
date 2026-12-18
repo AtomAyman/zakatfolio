@@ -143,6 +143,13 @@ export default function Sidebar() {
             </nav>
 
             <div className="border-t border-border px-4 pt-3 pb-4">
+                <Link
+                    href="/?site"
+                    onClick={close}
+                    className="mb-2 block rounded-lg px-1 py-1 text-xs text-muted-foreground transition-colors duration-[var(--duration-fast)] hover:text-foreground"
+                >
+                    {BRAND.name} website
+                </Link>
                 <SyncStatus />
                 <div className="flex items-center gap-3 px-1">
                     {session?.user?.image ? (
