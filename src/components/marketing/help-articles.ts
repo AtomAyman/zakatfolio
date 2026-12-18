@@ -16,7 +16,7 @@ export interface HelpTopic {
     articles: HelpArticle[];
 }
 
-export const HELP_TOPICS: HelpTopic[] = [
+const ALL_HELP_TOPICS: HelpTopic[] = [
     {
         id: 'getting-started',
         title: 'Getting started',
@@ -141,7 +141,7 @@ export const HELP_TOPICS: HelpTopic[] = [
                 id: 'retirement',
                 q: 'How are retirement accounts counted?',
                 a: [
-                    'By default, the zakatable part of what is in the account, after the estimated tax and any early-withdrawal penalty you would pay to take it out. That difference is shown as “Exempt”.',
+                    'By default, the zakatable part of what is in the account, after the estimated tax and any early-withdrawal penalty you would pay to take it out. That difference is shown as “Not zakatable”.',
                     'Scholars differ here, so Settings also offers paying on the value you could withdraw, noting it yearly and paying when you get access, or waiting until there is no penalty.',
                 ],
             },
@@ -227,3 +227,17 @@ export const HELP_TOPICS: HelpTopic[] = [
         ],
     },
 ];
+
+/**
+ * Opening a shared sheet needs Google's file picker, which is hidden when the
+ * deployment has no picker key (see lib/google-picker.ts). Don't describe a
+ * feature the user can't see.
+ */
+const PICKER_ON = Boolean(process.env.NEXT_PUBLIC_GOOGLE_PICKER_API_KEY && process.env.NEXT_PUBLIC_GOOGLE_APP_ID);
+const NEEDS_PICKER = new Set(['shared-sheet']);
+
+export const HELP_TOPICS: HelpTopic[] = ALL_HELP_TOPICS.map((t) => ({
+    ...t,
+    articles: t.articles.filter((a) => PICKER_ON || !NEEDS_PICKER.has(a.id)),
+})).filter((t) => t.articles.length > 0);
+

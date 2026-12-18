@@ -15,7 +15,7 @@ const NEWS = [
     {
         date: 'December 2026',
         title: 'Introducing Zakatfolio',
-        body: 'Zakat worked out clearly, with your numbers kept in your own spreadsheet. A folio is a page of a ledger, where an honest account is written down.',
+        body: 'Zakat worked out clearly, with your figures saved in your own Google Sheet. A folio is a page of a ledger, where an honest account is written down.',
     },
 ];
 

@@ -5,7 +5,7 @@
 export const BRAND = {
     name: 'Zakatfolio',
     tagline: 'Zakat, made clear.',
-    promise: 'Your numbers stay in your own spreadsheet.',
-    positioning: 'Calculate, track and pay your Zakat with confidence. Your numbers stay in your own spreadsheet.',
+    promise: 'Counted with care. Given with heart.',
+    positioning: 'Calculate, track and pay your Zakat with confidence. Your figures are saved to your own Google Sheet.',
     descriptor: 'Zakat calculator and tracker',
 } as const;

@@ -25,7 +25,7 @@ const STEPS: { n: string; h: string; p: string[] }[] = [
         h: 'Add what you own, and what you owe',
         p: [
             'Cash and bank balances, gold and silver by weight and karat, stocks and funds, retirement accounts and crypto. Then debts that are due.',
-            'Each line says whether it counts and why. Long-term investments are worked out from each company’s or fund’s own figures; retirement accounts after estimated tax and any early-withdrawal penalty.',
+            'Each line says whether it counts and why. Long-term investments count by each holding’s Zakatable figure, which you enter for now (look-ups from company filings are being added); retirement accounts after estimated tax and any early-withdrawal penalty.',
         ],
     },
     {
