@@ -20,10 +20,11 @@
  */
 
 import type { Asset, Liability, PriceData, Settings } from '../types';
-import { assetGrossInBase, calculateAssetNetValue, ownershipFraction, resolveRules } from '../zakat-engine';
+import { assetGrossInBase, calculateAssetNetValue, ownershipFraction, resolveRules, withValuation } from '../zakat-engine';
 import { estimateRetirementNets, type RetirementNet } from '../retirement-tax';
 import { effectiveRates } from './currency';
 import type { LockedRate, Money, ZakatAssetInput, ZakatInput, ZakatLiabilityInput } from './whole-wealth-types';
+import { INTEREST_LINE_ID } from './engine-dashboard';
 import { lockedRateInto, parseFxRates, USER_RATE_SOURCE, type RateLockFields } from './currency';
 
 const LABELS: Record<string, string> = {
@@ -240,14 +241,18 @@ export function toZakatInput(args: {
     /** The app's rates, used only for the retirement-account rules. */
     rates: Record<string, number>;
     prices?: PriceData;
+    /** Interest earned and not yet given away, in the base currency: deducted like a debt due now. */
+    interestToGiveAway?: number;
 }): ZakatInput {
     const { settings, assets, liabilities, asOf, rates, prices } = args;
+    const interest = finite(args.interestToGiveAway) && args.interestToGiveAway > 0 ? args.interestToGiveAway : 0;
     const base = (settings.baseCurrency || 'USD').toUpperCase();
     const userRates = parseFxRates(settings.fxRates);
     const metalPrices = userMetalPrices(settings);
     // Retirement tax for all accounts together (stacked), as on the dashboard.
     const fx = effectiveRates(rates, settings.fxRates, settings.baseCurrency);
-    const retirementNets = estimateRetirementNets(assets, settings, fx, (x) => assetGrossInBase(x, settings, fx, prices));
+    // At the Zakat date's rate when the user chose that (locks ignored), as on the dashboard.
+    const retirementNets = estimateRetirementNets(assets.map((a) => withValuation(a, settings)), settings, fx, (x) => assetGrossInBase(x, settings, fx, prices));
     return {
         settings: {
             baseCurrency: base,
@@ -260,6 +265,12 @@ export function toZakatInput(args: {
             ...(settings.currencyValuation === 'zakat_date' ? { currencyValuation: 'zakat_date' as const } : {}),
         },
         assets: assets.map((a) => toZakatAsset(a, settings, rates, prices, retirementNets)),
-        liabilities: liabilities.map((l) => toZakatLiability(l, base, settings)).filter((l): l is ZakatLiabilityInput => l !== null),
+        liabilities: [
+            ...liabilities.map((l) => toZakatLiability(l, base, settings)).filter((l): l is ZakatLiabilityInput => l !== null),
+            // Interest must be given away in full, so it isn't the owner's wealth (lib/donations.ts).
+            ...(interest > 0
+                ? [{ id: INTEREST_LINE_ID, name: 'Interest to give away', kind: 'Other', total: { amount: interest, currency: base }, dueNow: true }]
+                : []),
+        ],
     };
 }

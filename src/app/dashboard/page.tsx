@@ -161,7 +161,19 @@ export default function DashboardPage() {
                                 <Link href="/dashboard/zakat" className="underline decoration-brass underline-offset-4 text-foreground">Add the figure</Link>
                             </p>
                         )}
-                        {metalPricesKnown(prices) ? (
+                        {dashboard.source === 'engine' && dashboard.engine ? (
+                            <p className="tabular-nums">
+                                Worked out on your device with the published Zakatfolio engine
+                                {dashboard.engine.nisabPriceDate && <> · nisab at the {dashboard.engine.nisabPriceSource ?? 'published'} price of {dashboard.engine.nisabPriceDate}</>}
+                                {dashboard.engine.ratesDate && <> · exchange rates of {dashboard.engine.ratesDate}</>}
+                                {dashboard.engine.includesEstimates && (
+                                    <>
+                                        {' '}· includes estimates,{' '}
+                                        <Link href="/dashboard/zakat" className="underline decoration-brass underline-offset-4 text-foreground">marked on Review</Link>
+                                    </>
+                                )}
+                            </p>
+                        ) : metalPricesKnown(prices) ? (
                             <p className="tabular-nums">
                                 Gold US${prices.goldPerGram.toFixed(2)}/g · silver US${prices.silverPerGram.toFixed(2)}/g
                                 {prices.lastUpdated && (

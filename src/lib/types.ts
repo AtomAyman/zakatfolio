@@ -347,6 +347,20 @@ export interface DashboardSummary {
   missingRates?: string[];
   /** Gold or silver price couldn't be loaded: Nisab and Zakat due aren't worked out. */
   pricesMissing?: boolean;
+  /** Which engine gave these figures: the backend's (engine.mjs) or the app's own fallback. */
+  source?: 'engine' | 'app';
+  /** Set when source is 'engine'. */
+  engine?: {
+    asOf: string;
+    ratesDate: string | null;
+    nisabPriceSource: string | null;
+    nisabPriceDate: string | null;
+    includesEstimates: boolean;
+    /** Something couldn't be worked out: zakatDue is a minimum. */
+    incomplete: boolean;
+    summary: string;
+    warnings: string[];
+  };
 }
 
 // ─── Price Data ──────────────────────────────────────────

@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useZakatStore } from '../store';
-import { lookupDate } from '../format';
-import { toZakatInput } from './adapter';
+import { engineInputFor, useZakatStore } from '../store';
 import { zakatData, type WholeWealthResult } from './client';
 
 /**
@@ -19,18 +17,13 @@ export function useWholeWealth(year: string): {
     const allAssets = useZakatStore((s) => s.assets);
     const allLiabilities = useZakatStore((s) => s.liabilities);
     const prices = useZakatStore((s) => s.prices);
+    const donations = useZakatStore((s) => s.donations);
+    const interest = useZakatStore((s) => s.interest);
 
+    // The same input as Overview and History (store engineInputFor), interest to give away included.
     const input = useMemo(
-        () =>
-            toZakatInput({
-                settings,
-                assets: allAssets.filter((a) => a.zakatYear === year),
-                liabilities: allLiabilities.filter((l) => l.zakatYear === year),
-                asOf: lookupDate(year),
-                rates: prices.exchangeRates ?? {},
-                prices,
-            }),
-        [settings, allAssets, allLiabilities, prices, year]
+        () => engineInputFor({ settings, assets: allAssets, liabilities: allLiabilities, prices, donations, interest }, year).input,
+        [settings, allAssets, allLiabilities, prices, donations, interest, year]
     );
     const key = JSON.stringify(input);
 

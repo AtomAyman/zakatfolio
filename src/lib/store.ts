@@ -20,6 +20,10 @@ import { interestBalance, type Allocation } from './donations';
 import { needsRelock, setPublishedLocker, withRateLock } from './zakat-data/currency';
 import { zakatData } from './zakat-data/client';
 import { setPublishedTaxEstimator } from './retirement-tax';
+import { toZakatInput } from './zakat-data/adapter';
+import { dashboardFromEngine, engineAssetZakatable } from './zakat-data/engine-dashboard';
+import type { ZakatResult } from './zakat-data/whole-wealth-types';
+import { lookupDate } from './format';
 import type { ChangeOp, LoadResult, Person, RepairReport, StorageFile, SummaryPayload, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
 import { fetchReminderStatus, syncReminders } from './reminders/client';
@@ -49,6 +53,11 @@ interface ZakatStore {
     prices: PriceData;
     selectedYear: string;
     dashboard: DashboardSummary;
+    /**
+     * The backend engine's result per Zakat year, with the input it was worked
+     * out for. Used for the dashboard and History while the input still matches.
+     */
+    engineResults: Record<string, EngineYearResult>;
 
     // Storage
     file: StorageFile | null;
@@ -72,6 +81,8 @@ interface ZakatStore {
     setSettings: (settings: Settings) => void;
     setSelectedYear: (year: string) => void;
     recalculate: () => void;
+    /** Works out each year with the backend engine (engine.mjs) in the background. */
+    refreshEngine: () => void;
 
     // Edits (update UI immediately, then save)
     addAsset: (asset: Asset) => void;
@@ -161,6 +172,7 @@ const initialState = {
     prices: DEFAULT_PRICES,
     selectedYear: currentYear,
     dashboard: defaultDashboard,
+    engineResults: {},
     file: null as StorageFile | null,
     loadStatus: 'idle' as LoadStatus,
     loadError: null as string | null,
@@ -222,10 +234,48 @@ async function callApi<T>(url: string, body?: unknown): Promise<ApiResult<T>> {
     }
 }
 
+export interface EngineYearResult {
+    key: string;
+    result: ZakatResult;
+}
+
+type EngineState = Pick<ZakatStore, 'assets' | 'liabilities' | 'settings' | 'prices' | 'donations'> & Partial<Pick<ZakatStore, 'interest'>>;
+
+/** The backend engine's input for a Zakat year (as on Review), and its cache key. */
+export function engineInputFor(state: EngineState, year: string) {
+    const input = toZakatInput({
+        settings: state.settings,
+        assets: state.assets.filter((a) => a.zakatYear === year),
+        liabilities: state.liabilities.filter((l) => l.zakatYear === year),
+        asOf: lookupDate(year),
+        rates: state.prices.exchangeRates ?? {},
+        prices: state.prices,
+        interestToGiveAway: outstandingInterest(state, year),
+    });
+    return { input, key: JSON.stringify(input) };
+}
+
+/** The engine's result for a year if it was worked out for the data as it is now. */
+export function currentEngineResult(state: EngineState & Partial<Pick<ZakatStore, 'engineResults'>>, year: string): ZakatResult | null {
+    const cached = state.engineResults?.[year];
+    if (!cached) return null;
+    return cached.key === engineInputFor(state, year).key ? cached.result : null;
+}
+
+/** A year's figures: the backend engine's when worked out for this data, the app's own otherwise. */
+export function yearDashboard(state: EngineState & Partial<Pick<ZakatStore, 'engineResults'>>, year: string): DashboardSummary {
+    const assets = state.assets.filter((a) => a.zakatYear === year);
+    const app = calculateDashboard(assets, state.liabilities.filter((l) => l.zakatYear === year), state.settings, state.prices, outstandingInterest(state, year));
+    const engine = currentEngineResult(state, year);
+    return engine ? dashboardFromEngine(app, engine, assets) : app;
+}
+
+let engineTimer: ReturnType<typeof setTimeout> | null = null;
+
 /** Per-year rows for the spreadsheet's Summary tab. */
 export function buildSummary(
     state: Pick<ZakatStore, 'assets' | 'liabilities' | 'history' | 'donations' | 'settings' | 'prices'> &
-        Partial<Pick<ZakatStore, 'interest'>>
+        Partial<Pick<ZakatStore, 'interest' | 'engineResults'>>
 ): SummaryPayload {
     const years = new Set<string>();
     state.assets.forEach((a) => years.add(a.zakatYear));
@@ -248,13 +298,7 @@ export function buildSummary(
                 zakatDue: finalized.zakatPaid,
             };
         }
-        const d = calculateDashboard(
-            state.assets.filter((a) => a.zakatYear === year),
-            state.liabilities.filter((l) => l.zakatYear === year),
-            state.settings,
-            state.prices,
-            outstandingInterest(state, year)
-        );
+        const d = yearDashboard(state, year);
         return {
             year,
             totalAssets: d.totalGrossAssets,
@@ -521,16 +565,12 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
 
         // Recalculate dashboard (only for selectedYear's data)
         recalculate: () => {
-            const { assets, liabilities, settings, prices, selectedYear } = get();
-            const yearAssets = assets.filter((a) => a.zakatYear === selectedYear);
-            const yearLiabilities = liabilities.filter((l) => l.zakatYear === selectedYear);
-            const dashboard = calculateDashboard(
-                yearAssets,
-                yearLiabilities,
-                settings,
-                prices,
-                outstandingInterest(get(), selectedYear)
-            );
+            const state = get();
+            const { assets, settings, prices, selectedYear } = state;
+            // The backend engine's figures when it has worked out this data; the app's own until then.
+            const dashboard = yearDashboard(state, selectedYear);
+            const engine = dashboard.source === 'engine' ? currentEngineResult(state, selectedYear) : null;
+            const engineZakatable = engine ? engineAssetZakatable(engine) : null;
 
             // Stamp computed values back onto each asset for display
             const updatedAssets = assets.map((asset) => {
@@ -540,16 +580,48 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 );
                 // Your share only, so per-asset figures add up to the dashboard.
                 const mine = ownershipFraction(asset);
+                const fromEngine = engineZakatable?.get(asset.id);
+                const zakatable = typeof fromEngine === 'number' ? fromEngine : netZakatable * mine;
                 return {
                     ...asset,
-                    netZakatableValue: netZakatable * mine,
-                    deductibleTaxPenalty: deductible * mine,
+                    netZakatableValue: zakatable,
+                    deductibleTaxPenalty: typeof fromEngine === 'number' ? Math.max(0, computedGrossInBase * mine - fromEngine) : deductible * mine,
                     // Store computed gross in base currency for display (don't overwrite grossValue)
                     _computedGross: computedGrossInBase,
                 };
             });
 
             set({ dashboard, assets: updatedAssets });
+            get().refreshEngine();
+        },
+
+        refreshEngine: () => {
+            // Short pause so typing a figure doesn't recalculate on every key.
+            if (engineTimer) clearTimeout(engineTimer);
+            engineTimer = setTimeout(() => {
+                engineTimer = null;
+                const state = get();
+                if (state.loadStatus !== 'ready') return;
+                // The selected year, plus every year with data that isn't finalized (History).
+                const years = new Set<string>([state.selectedYear]);
+                state.assets.forEach((a) => years.add(a.zakatYear));
+                state.liabilities.forEach((l) => years.add(l.zakatYear));
+                for (const year of years) {
+                    if (!year || (year !== state.selectedYear && state.history.some((h) => h.year === year))) continue;
+                    const { input, key } = engineInputFor(state, year);
+                    if (state.engineResults[year]?.key === key) continue;
+                    void zakatData()
+                        .calculate(input)
+                        .then((r) => {
+                            // Not published yet, or couldn't load: the app's own figures stay.
+                            if (!r.ok) return;
+                            set({ engineResults: { ...get().engineResults, [year]: { key, result: r.result } } });
+                            // Still the data on screen: show the engine's figures.
+                            if (year === get().selectedYear && engineInputFor(get(), year).key === key) get().recalculate();
+                        })
+                        .catch(() => {});
+                }
+            }, 250);
         },
 
         // ── Lifecycle ──

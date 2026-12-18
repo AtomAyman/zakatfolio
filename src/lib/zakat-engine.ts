@@ -517,6 +517,7 @@ export function calculateDashboard(
         }));
 
     return {
+        source: 'app',
         totalGrossAssets,
         totalDeductions,
         totalNetZakatableAssets,
