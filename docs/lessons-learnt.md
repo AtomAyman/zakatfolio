@@ -80,3 +80,9 @@ naheed/zakah (zakatflow.org) and we-promise/sure are AGPL-3.0. Copying their cod
 ### 15. Check the name before you build the brand
 "ZakatFlow" turned out to be a live competitor's name after it had been in the repo names, code and copy for months.
 **Rule:** name clearance (domains, existing products, trademark indexes) comes before brand work. The remaining trademark searches are on Ayman's list.
+
+## Users' sheets
+
+### 16. An unticked checkbox is not data
+**What happened:** sheets made by the first version of the app had FALSE written down whole checkbox columns, about 1,000 rows. The upgrade treated each FALSE row as an entry typed in by hand and gave it an ID and this year, so a real sheet loaded with about 960 empty assets and 980 empty debts. Changing the home currency then re-locked all of them in one save of nearly 2,000 changes, over the server's 500 limit, so every save failed with "Malformed change batch". Repair saved first, so it failed the same way and never ran. (Found 18 Dec on Ayman's own sheet from last year, the first returning user on prod.)
+**Rule:** test upgrades against a real old sheet, not just a tidy fixture. A row counts as an entry only if it holds something besides unticked boxes and the ID and year we stamp. Batch limits are enforced by splitting on the client, never by failing. A repair tool must not depend on the thing it repairs.

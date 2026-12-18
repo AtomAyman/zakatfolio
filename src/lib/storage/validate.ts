@@ -1,7 +1,8 @@
 import type { ChangeOp, SummaryPayload } from './types';
 
 const KEYED = new Set(['assets', 'liabilities', 'donations', 'donationPlans', 'interest', 'history']);
-const MAX_OPS = 500;
+/** Most changes one save may carry; the app sends more in several saves. */
+export const MAX_CHANGE_OPS = 500;
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
     typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -12,7 +13,7 @@ export function parseChanges(body: unknown): { fileId: string; ops: ChangeOp[]; 
     if (!isObject(body)) return null;
     const { fileId, ops, summary } = body;
     if (typeof fileId !== 'string' || !/^[\w-]{10,200}$/.test(fileId)) return null;
-    if (!Array.isArray(ops) || ops.length > MAX_OPS) return null;
+    if (!Array.isArray(ops) || ops.length > MAX_CHANGE_OPS) return null;
 
     for (const op of ops) {
         if (!isObject(op)) return null;
