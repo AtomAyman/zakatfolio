@@ -63,3 +63,45 @@ describe('buildSummary with interest', () => {
         expect(y.zakatDue).toBeCloseTo(480);
     });
 });
+
+describe('saving many changes', () => {
+    it('splits them into saves the server accepts and keeps repair working', async () => {
+        const { vi } = await import('vitest');
+        const { useZakatStore } = await import('./store');
+        const { MAX_CHANGE_OPS, parseChanges } = await import('./storage/validate');
+        const sizes: number[] = [];
+        const urls: string[] = [];
+        let failSaves = false;
+        vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+            urls.push(url);
+            const body = JSON.parse(String(init.body ?? '{}'));
+            if (url === '/api/storage/changes') {
+                sizes.push(body.ops.length);
+                const ok = !failSaves && parseChanges(body) !== null;
+                return new Response(JSON.stringify(ok ? { data: {} } : { error: 'Malformed change batch' }), { status: ok ? 200 : 400 });
+            }
+            return new Response(JSON.stringify({ error: 'offline' }), { status: 500 });
+        });
+        try {
+            const assets = Array.from({ length: 1200 }, (_, i) => cash('2025', i + 1));
+            useZakatStore.setState({
+                file: { id: 'f'.repeat(20), url: '', providerName: 'Google Sheets' } as never,
+                assets, liabilities: [], history: [], donations: [], prices,
+            });
+            useZakatStore.getState().copyYearData('2025', '2026');
+            await useZakatStore.getState().flush();
+            // Before: one save of 1,200 changes, refused. After: 500 + 500 + 200, all saved.
+            expect(sizes).toEqual([MAX_CHANGE_OPS, MAX_CHANGE_OPS, 200]);
+            expect(useZakatStore.getState().pendingChanges).toBe(0);
+
+            // Repair is still asked for when a save is failing.
+            failSaves = true;
+            useZakatStore.getState().copyYearData('2025', '2027');
+            urls.length = 0;
+            await useZakatStore.getState().repairFile().catch(() => {});
+            expect(urls.slice(0, 2)).toEqual(['/api/storage/changes', '/api/storage/repair']);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+});

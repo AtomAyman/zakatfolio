@@ -115,6 +115,68 @@ describe('load', () => {
         expect(again.data.assets).toHaveLength(2);
     });
 
+    it('ignores rows of unticked checkboxes below the data and clears them', async () => {
+        // The first version of the app wrote FALSE down whole checkbox columns.
+        const unticked = ['', '', '', '', '', '', '', '', false];
+        const id = google.addLegacySpreadsheet('My_Zakat_Dashboard', {
+            Settings: [
+                ['Madhab', 'Nisab_Standard', 'Calculation_Basis', 'Base_Currency', 'Under_Retirement_Age'],
+                ['Hanafi', 'Gold', 'Hijri', 'USD', false],
+                ['', '', '', '', false],
+                ['', '', '', '', false],
+            ],
+            Assets: [
+                ['ID', 'Zakat_Year', 'Type', 'Name', 'Currency', 'Gross_Value', 'Zakat_Method', 'Valuation_Percent', 'Is_Jewelry'],
+                ['a1', '2025', 'Cash', 'Wallet', 'USD', 100, 'Market', 100, false],
+                ...Array.from({ length: 600 }, () => [...unticked]),
+            ],
+            Liabilities: [
+                ['ID', 'Zakat_Year', 'Type', 'Name', 'Currency', 'Total_Amount', 'Monthly_Payment', 'Is_Immediate'],
+                ...Array.from({ length: 600 }, () => ['', '', '', '', '', '', '', false]),
+            ],
+        });
+
+        const result = await provider.load();
+        // Before: 1 + 600 assets and 600 liabilities, each with a new ID. After: 1 and 0.
+        expect(result.data.assets.map((a) => a.id)).toEqual(['a1']);
+        expect(result.data.liabilities).toEqual([]);
+        expect(result.data.settings).toMatchObject({ madhab: 'Hanafi', baseCurrency: 'USD' });
+
+        // The checkbox rows are cleared, so new entries go straight below the data.
+        const assets = google.sheet(id, 'Assets')!.values;
+        expect(assets.slice(2).every((r) => r.every((c) => c === '' || c === null))).toBe(true);
+        expect(google.sheet(id, 'Settings')!.values.slice(2).every((r) => r.every((c) => c === '' || c === null))).toBe(true);
+    });
+
+    it('drops the empty entries an earlier upgrade made from checkbox rows', async () => {
+        // What the bug left behind: an ID and Zakat Year stamped on rows of FALSE.
+        const id = google.addLegacySpreadsheet('My_Zakat_Dashboard', {
+            Assets: [
+                ['ID', 'Zakat Year', 'Type', 'Name', 'Currency', 'Value', 'Jewelry'],
+                ['a1', 2026, 'Bank Account', 'Checking', 'USD', 1000, false],
+                ['p1', 2026, '', '', '', '', false],
+                ['p2', 2026, '', '', '', '', false],
+                // A real entry with only a name typed is kept.
+                ['n1', 2026, '', 'Typed name', '', '', false],
+            ],
+            Liabilities: [
+                ['ID', 'Zakat Year', 'Type', 'Name', 'Currency', 'Total Owed', 'Due Now'],
+                ['p3', 2026, '', '', '', '', false],
+            ],
+        });
+
+        const result = await provider.load();
+        // Before: 4 assets and 1 liability. After: 2 and 0.
+        expect(result.data.assets.map((a) => a.id)).toEqual(['a1', 'n1']);
+        expect(result.data.liabilities).toEqual([]);
+        expect(google.sheet(id, 'Assets')!.values[2].every((c) => c === '' || c === null)).toBe(true);
+
+        // Saving a change still works and nothing comes back on the next load.
+        await provider.applyChanges(id, [{ entity: 'assets', action: 'upsert', record: asset('a2') }]);
+        const again = await provider.load();
+        expect(again.data.assets.map((a) => a.id).sort()).toEqual(['a1', 'a2', 'n1']);
+    });
+
     it('keeps columns the user added themselves', async () => {
         const id = google.addLegacySpreadsheet('My_Zakat_Dashboard', {
             Assets: [

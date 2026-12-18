@@ -8,6 +8,7 @@ import {
     SETTINGS_TAB,
     SUMMARY_TITLE,
     isBlankRow,
+    isEmptyRecordRow,
     mapHeaders,
     rowToRecord,
     toAsset,
@@ -569,7 +570,7 @@ function toUserData(tabs: Partial<Record<EntityName, TabState>>): UserData {
         const state = tabs[entity];
         if (!state) return [];
         const tab = DATA_TABS.find((t) => t.entity === entity)!;
-        return state.rows.filter((r) => !isBlankRow(r)).map((r) => rowToRecord(tab, state.map, r));
+        return state.rows.filter((r) => !isEmptyRecordRow(tab, state.map, r)).map((r) => rowToRecord(tab, state.map, r));
     };
 
     return {
