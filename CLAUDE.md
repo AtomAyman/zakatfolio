@@ -1,6 +1,6 @@
 # Zakatfolio (app)
 
-Zakat calculator and tracker. Next.js 16 (App Router), React 19, Tailwind 4, shadcn/ui (Base UI), Zustand, Recharts, NextAuth (Google), Vitest. Users' data lives in **their own Google Sheet**, not in a Zakatfolio database.
+Zakat calculator and tracker. Next.js 16 (App Router), React 19, Tailwind 4, shadcn/ui (Base UI), Zustand, Recharts, NextAuth (Google only at launch), Vitest. Users' data lives in **their own Google Sheet**, not in a Zakatfolio database.
 
 This repo is **public**. Don't commit secrets, private strategy notes or anything about users.
 
@@ -48,7 +48,7 @@ These come from decisions Ayman made. The reasons are in [docs/decisions.md](doc
 1. **Fiqh is never invented.** Rulings, madhab defaults, presets and Zakatable percentages come only from sources Ayman supplies (currently Muftī Mohammed Wahaajuddin's *A Guide to Zakāt*, the PDF in the repo root) plus scholar review. Not from model training data, not from a web search. If a ruling is missing, mark it as an open question for the scholar and stop. See [docs/fiqh-sourcing.md](docs/fiqh-sourcing.md).
 2. **Nisab is exactly 87.48 g gold or 612.36 g silver.** Don't round, don't "correct" to 85 g or 595 g.
 3. **Never guess silently.** No stale metal price shown as live, no 1:1 rate for a currency with no rate, no hidden 30% for a stock with no figure. Missing data shows as missing, totals say "at least", and Finalize waits. ([lessons-learnt.md](docs/lessons-learnt.md) has the incidents.)
-4. **Privacy is the product.** Financial data stays in the user's Sheet (or, later, the end-to-end encrypted Vault). No server-side storage of amounts, no analytics on amounts, no bank linking by default. Screenshots are read on the device and never uploaded. The only server-side user data allowed today is the reminder opt-in (email + Hijri date) in Turso.
+4. **Privacy is the product.** Financial data stays in the user's Sheet (the end-to-end encrypted Vault comes in V2). No server-side storage of amounts, no analytics on amounts, no bank linking by default. Screenshots are read on the device and never uploaded. The only server-side user data allowed today is the reminder opt-in (email + Hijri date) in Turso.
 5. **Calculation changes need tests** showing before/after numbers. Any change to Zakat, nisab, hawl, currency or madhab logic.
 6. **Claims must match what ships.** Marketing copy, help articles, `llms.ts` ("not yet available" line) and the About page say only what works on `main` today. Update them in the same PR that ships or removes a feature.
 7. **Everything that changes the Zakat number is free.** Pro may only sell convenience (`plan.ts` throws at load if a core feature is set to Pro). Right now the whole product is free.
