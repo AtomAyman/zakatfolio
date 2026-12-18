@@ -229,7 +229,7 @@ export function PrivacySection() {
                     <div>
                         <SectionHead
                             id="privacy-title"
-                            title="Your numbers stay in your own spreadsheet"
+                            title="Your figures live in your own Google Sheet"
                             lead="We write to your Google Sheet, and that is where your figures live. We never connect to your bank, and we don't keep a copy of your numbers."
                         />
                         <Link href="/privacy" className="mt-6 inline-flex items-center gap-1.5 text-[15px] text-foreground underline decoration-brass underline-offset-[6px]">
@@ -399,7 +399,7 @@ export function FinalCTA() {
                         Ready before Ramadan
                     </h2>
                     <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed text-muted-foreground">
-                        Set up in five questions. Your numbers stay in your own spreadsheet.
+                        Set up in five questions, and keep every year’s record in your own Google Sheet.
                     </p>
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row">

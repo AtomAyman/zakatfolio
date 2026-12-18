@@ -6,6 +6,7 @@
  */
 
 import { appEnv } from '@/lib/infra/app-env';
+import { BRAND } from '@/lib/brand';
 
 export type EmailType = '30day' | '7day' | 'dayof' | 'receipt';
 
@@ -69,7 +70,7 @@ function layout(heading: string, body: string, cta: { label: string; href: strin
       </p>
     </div>
     <div style="padding:20px 32px;border-top:1px solid ${HAIRLINE};font-size:12px;line-height:1.6;color:${STONE};">
-      <strong style="color:${INK};">Zakat, made clear.</strong> Your numbers stay in your own spreadsheet.<br/>
+      <strong style="color:${INK};">${BRAND.tagline}</strong> ${BRAND.promise}<br/>
       Your financial details stay in your Google Sheet; this email contains none of them.<br/>
       ${off}
     </div>
