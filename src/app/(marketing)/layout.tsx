@@ -1,6 +1,7 @@
 import { SiteHeader } from '@/components/marketing/SiteHeader';
 import { SiteFooter } from '@/components/marketing/SiteFooter';
 import { CookieNotice } from '@/components/marketing/CookieNotice';
+import Analytics from '@/components/Analytics';
 
 /** Public marketing pages share the site header and footer. */
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
@@ -12,6 +13,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             </main>
             <SiteFooter />
             <CookieNotice />
+            <Analytics />
         </>
     );
 }
