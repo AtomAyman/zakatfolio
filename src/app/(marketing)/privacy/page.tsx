@@ -93,8 +93,9 @@ const SECTIONS: DocSection[] = [
                             fetched by our server. No personal information is sent.
                         </>,
                         <>
-                            <strong className="text-foreground">Investment data.</strong> When you look up a long-term holding, your browser downloads
-                            published company and fund figures from a public dataset hosted on GitHub Pages. GitHub can see your IP address, as with any
+                            <strong className="text-foreground">Investment data.</strong> In the signed-in app, your browser downloads published
+                            company and fund figures, and the calculator that uses them, from a public dataset hosted on GitHub Pages. The whole file is
+                            downloaded, so it doesn’t reveal what you hold. GitHub can see your IP address, as with any
                             website; your amounts are never sent.
                         </>,
                         <>
@@ -279,7 +280,7 @@ export default function PrivacyPage() {
             eyebrow="Privacy policy"
             title={
                 <>
-                    Your numbers stay in your own spreadsheet.
+                    Your figures are saved in your own Google Sheet.
                 </>
             }
             lead={`What ${BRAND.name} sees, what it keeps, and what it doesn't, in plain language.`}

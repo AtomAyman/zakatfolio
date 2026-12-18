@@ -11,7 +11,7 @@ const jsonLd = ldJson(graph(breadcrumbLd([{ name: 'About', path: '/about' }]), {
 
 export const metadata: Metadata = {
     title: 'About',
-    description: `Why ${BRAND.name} exists: a Zakat calculator and tracker that shows its working, follows your madhab, and keeps your numbers in your own spreadsheet.`,
+    description: `Why ${BRAND.name} exists: a Zakat calculator and tracker that shows its working, follows your madhab, and keeps your figures in your own Google Sheet.`,
     alternates: { canonical: '/about' },
 };
 

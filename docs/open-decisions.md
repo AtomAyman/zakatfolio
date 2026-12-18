@@ -32,7 +32,7 @@ A letter with 17 questions was drafted in Notion; some below came later. Ayman i
 - Search Console (domain TXT), Bing import, keep Cloudflare "Block AI bots" off ([seo-launch-checklist.md](seo-launch-checklist.md)).
 - GitHub: switch on Dependency graph so the dependency-review check can pass.
 - Trademark searches (USPTO, CIPO) and a lawyer's view on "FOLIO" in class 36; app store and social handle checks.
-- Legal entity, mailbox on the domain, Apple Developer account for Apple sign-in.
+- Legal entity, mailbox on the domain.
 
 ### Product choices
 - Scholar question as its own sixth wizard step, or inside the Madhab step (current)?
@@ -41,4 +41,8 @@ A letter with 17 questions was drafted in Notion; some below came later. Ayman i
 - Whether yearly Zakat should revalue foreign amounts at the Zakat date instead of the locked rate (backend supports `currencyValuation: 'zakat_date'`).
 - Pro pricing model, if Pro ever ships.
 - Post-launch gaps from the competitor review: equity compensation (RSU/ESPP/options), more presets with a named reviewing scholar, in-app giving, PWA/mobile app, more live FX currencies.
-- When to start Vault (encryption and passkey groundwork first) and when to test-deploy on Cloudflare (needs an API token).
+- When to test-deploy on Cloudflare (needs an API token).
+
+### V2 (decided 18 Dec 2026: not at launch)
+- Apple and email sign-in (Apple needs a Developer account, $99/yr).
+- Vault: when to start (encryption and passkey groundwork first).
